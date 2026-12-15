@@ -73,10 +73,10 @@ Return \`month\`, \`total_amount\`, \`prev_month_amount\`, and \`growth_pct\` (r
          / LAG(total_amount) OVER (ORDER BY month) * 100
        , 2)                                                                               AS growth_pct
   FROM (
-    SELECT strftime('%Y-%m', transaction_date) AS month,
-           ROUND(SUM(amount), 2)               AS total_amount
+    SELECT TO_CHAR(transaction_date, 'YYYY-MM') AS month,
+           ROUND(SUM(amount), 2)                AS total_amount
       FROM transactions
-     GROUP BY strftime('%Y-%m', transaction_date)
+     GROUP BY TO_CHAR(transaction_date, 'YYYY-MM')
   )
  ORDER BY month`,
     epoch: 'Advanced',
@@ -224,7 +224,7 @@ Return \`account_id\`, \`transaction_date\`, \`amount\`, and \`merchant_category
     description: `Retention analysis: calculate how many days each active account has been open as of 30 Jun 2024, to identify long-tenured customers for loyalty rewards.
 
 Return \`account_id\`, \`customer_name\`, \`opened_date\`, and \`days_open\`, ordered by days_open descending.`,
-    hint: 'Use CAST(julianday(\'2024-06-30\') - julianday(opened_date) AS INTEGER) AS days_open.',
+    hint: 'Subtracting one DATE from another gives whole days in PostgreSQL: DATE \'2024-06-30\' - opened_date AS days_open.',
     seedQuery: `SELECT
   FROM accounts a
   JOIN customers c ON
@@ -232,7 +232,7 @@ Return \`account_id\`, \`customer_name\`, \`opened_date\`, and \`days_open\`, or
     solutionQuery: `SELECT a.account_id,
        c.customer_name,
        a.opened_date,
-       CAST(julianday('2024-06-30') - julianday(a.opened_date) AS INTEGER) AS days_open
+       DATE '2024-06-30' - a.opened_date AS days_open
   FROM accounts a
   JOIN customers c ON a.customer_id = c.customer_id
  ORDER BY days_open DESC`,

@@ -1,10 +1,28 @@
-import type { Database } from 'sql.js';
+import { PGlite, types } from '@electric-sql/pglite';
+import { buildSeedSql } from './seed';
 import type { QueryResult } from '@/types';
 
+const asText = (v: string) => v;
+
 /**
- * Strips SQL comments and string/identifier literals so structural checks
- * (leading keyword, top-level clauses) can't be fooled by their contents.
+ * A fresh, seeded PostgreSQL instance. Numbers reach the UI as JS numbers and
+ * dates/timestamps as the ISO text Postgres prints, so results render and
+ * compare the same everywhere.
  */
+export async function createSeededDatabase(): Promise<PGlite> {
+  const pg = await PGlite.create({
+    parsers: {
+      [types.NUMERIC]: (v: string) => Number(v),
+      [types.INT8]: (v: string) => Number(v),
+      [types.DATE]: asText,
+      [types.TIMESTAMP]: asText,
+      [types.TIMESTAMPTZ]: asText,
+    },
+  });
+  await pg.exec(buildSeedSql());
+  return pg;
+}
+
 function stripCommentsAndLiterals(sql: string): string {
   return sql
     .replace(/'(?:[^']|'')*'/g, "''")
@@ -14,10 +32,8 @@ function stripCommentsAndLiterals(sql: string): string {
 }
 
 /**
- * The game only ever needs to read data: every level is answered with a
- * SELECT (optionally prefixed by WITH). Anything else — DML, DDL, PRAGMA,
- * ATTACH — would mutate or reconfigure the shared in-memory database and
- * silently corrupt validation for the rest of the session.
+ * Friendly up-front message for the common mistakes. The real guard is the
+ * read-only, rolled-back transaction in runReadOnlyQuery.
  */
 export function assertReadOnlyQuery(sql: string): void {
   const stripped = stripCommentsAndLiterals(sql).trim();
@@ -26,29 +42,33 @@ export function assertReadOnlyQuery(sql: string): void {
       'Only read-only queries are allowed in the terminal. Start your query with SELECT (or WITH for CTEs).'
     );
   }
-  // db.prepare() only compiles the first statement; reject trailing ones so a
-  // second statement is never silently ignored. (A ';' inside a string
-  // literal is already masked out above.)
   if (/;\s*\S/.test(stripped)) {
     throw new Error('Run one SQL statement at a time.');
   }
 }
 
 /**
- * Executes a single read-only statement and returns its full result set.
- * Uses prepare/step rather than db.exec so exactly one statement runs.
+ * Runs one statement inside a READ ONLY transaction that is always rolled
+ * back, so no query (including a data-modifying CTE or set_config call) can
+ * change the shared database or its session settings.
  */
-export function runReadOnlyQuery(db: Database, sql: string): QueryResult {
+export async function runReadOnlyQuery(pg: PGlite, sql: string): Promise<QueryResult> {
   assertReadOnlyQuery(sql);
-  const stmt = db.prepare(sql);
+  let result: QueryResult = { columns: [], values: [] };
   try {
-    const columns = stmt.getColumnNames();
-    const values: unknown[][] = [];
-    while (stmt.step()) {
-      values.push(stmt.get());
+    await pg.transaction(async (tx) => {
+      await tx.exec('SET TRANSACTION READ ONLY');
+      const res = await tx.query<unknown[]>(sql, [], { rowMode: 'array' });
+      result = { columns: res.fields.map((f) => f.name), values: res.rows };
+      await tx.rollback();
+    });
+  } catch (err) {
+    // 25006 read_only_sql_transaction: Postgres names the outer SELECT, which
+    // reads as nonsense when the write was hidden in a CTE.
+    if ((err as { code?: string }).code === '25006') {
+      throw new Error('The terminal is read-only: queries cannot change data.');
     }
-    return { columns, values };
-  } finally {
-    stmt.free();
+    throw err;
   }
+  return result;
 }

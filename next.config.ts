@@ -1,7 +1,13 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  turbopack: {
+    resolveAlias: {
+      // PGlite's Emscripten glue has a Node-only socket path that requires
+      // `ws`. It never runs in the browser, so resolve it to nothing.
+      ws: "./src/lib/empty-module.ts",
+    },
+  },
 };
 
 export default nextConfig;

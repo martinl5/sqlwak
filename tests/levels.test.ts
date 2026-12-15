@@ -1,25 +1,23 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import initSqlJs, { type Database } from 'sql.js';
+import type { PGlite } from '@electric-sql/pglite';
 import { levels } from '@/data/levels';
-import { seedDatabase } from '@/lib/seed';
-import { runReadOnlyQuery, assertReadOnlyQuery } from '@/lib/sqlRunner';
+import { createSeededDatabase, runReadOnlyQuery, assertReadOnlyQuery } from '@/lib/sqlRunner';
 import { compareResults, extractOrderKeyIndices, solutionRequiresOrder } from '@/lib/validator';
 import type { Epoch, QueryResult } from '@/types';
 
-let db: Database;
+
+let db: PGlite;
 
 beforeAll(async () => {
-  const SQL = await initSqlJs();
-  db = new SQL.Database();
-  seedDatabase(db);
+  db = await createSeededDatabase();
 });
 
 describe('level catalog integrity', () => {
-  it('has unique, contiguous ids starting at 1', () => {
+  it('has unique, contiguous ids starting at 1', async () => {
     expect(levels.map((l) => l.id)).toEqual(levels.map((_, i) => i + 1));
   });
 
-  it('keeps epochs contiguous and in difficulty order', () => {
+  it('keeps epochs contiguous and in difficulty order', async () => {
     const order: Epoch[] = ['Foundational', 'Intermediate', 'Advanced', 'Expert'];
     const seen = levels.map((l) => l.epoch).filter((e, i, arr) => i === 0 || arr[i - 1] !== e);
     expect(seen).toEqual(order.filter((e) => seen.includes(e)));
@@ -29,25 +27,31 @@ describe('level catalog integrity', () => {
 describe.each(levels)('level $id — $title', (level) => {
   let expected: QueryResult;
 
-  it('solution query is read-only and executes', () => {
+  it('solution query is read-only and executes', async () => {
     expect(() => assertReadOnlyQuery(level.solutionQuery)).not.toThrow();
-    expected = runReadOnlyQuery(db, level.solutionQuery);
+    expected = await runReadOnlyQuery(db, level.solutionQuery);
   });
 
-  it('solution returns a non-empty result', () => {
+  it('solution returns a non-empty result', async () => {
     expect(expected.columns.length).toBeGreaterThan(0);
     expect(expected.values.length).toBeGreaterThan(0);
   });
 
-  it('solution validates against itself', () => {
+  it('solution output matches the snapshot', () => {
+    // Pins what every level's answer returns. Changing a solution or the
+    // seed data on purpose? Review the diff, then run `npx vitest -u`.
+    expect(expected).toMatchSnapshot();
+  });
+
+  it('solution validates against itself', async () => {
     const orderMatters = level.orderMatters ?? solutionRequiresOrder(level.solutionQuery);
     expect(compareResults(expected, expected, orderMatters)).toBeNull();
   });
 
-  it('seed query is not already a passing answer', () => {
+  it('seed query is not already a passing answer', async () => {
     let seedResult: QueryResult;
     try {
-      seedResult = runReadOnlyQuery(db, level.seedQuery);
+      seedResult = await runReadOnlyQuery(db, level.seedQuery);
     } catch {
       return; // seed scaffold doesn't even parse — that's fine
     }
@@ -60,7 +64,7 @@ describe.each(levels)('level $id — $title', (level) => {
 });
 
 describe('order-only ties accept any tie order (level 20 regression)', () => {
-  it('accepts a correct query whose tied rows come out in a different order', () => {
+  it('accepts a correct query whose tied rows come out in a different order', async () => {
     const level = levels.find((l) => l.id === 20)!;
     const userQuery = `SELECT
   customer_name,
@@ -68,10 +72,10 @@ describe('order-only ties accept any tie order (level 20 regression)', () => {
   FROM customers c
   JOIN accounts a ON c.customer_id = a.customer_id
  GROUP BY customer_name
-HAVING account_count > 1
+HAVING count(distinct account_id) > 1
  ORDER BY account_count desc`;
-    const expected = runReadOnlyQuery(db, level.solutionQuery);
-    const user = runReadOnlyQuery(db, userQuery);
+    const expected = await runReadOnlyQuery(db, level.solutionQuery);
+    const user = await runReadOnlyQuery(db, userQuery);
     const orderMatters = level.orderMatters ?? solutionRequiresOrder(level.solutionQuery);
     const orderKeys = extractOrderKeyIndices(level.solutionQuery, expected.columns);
     expect(orderMatters).toBe(true);

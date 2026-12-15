@@ -218,7 +218,7 @@ export default function SQLPanel({ onQueryRun }: SQLPanelProps) {
 
   // Run: execute the query and show its results — no grading, no penalty.
   // Exploring the data is how analysts actually work, so it's free.
-  const handleRun = useCallback(() => {
+  const handleRun = useCallback(async () => {
     const activeQuery = getEditorText().trim();
     if (!activeQuery) {
       setError('Type a query first — try SELECT * FROM customers LIMIT 5');
@@ -228,7 +228,7 @@ export default function SQLPanel({ onQueryRun }: SQLPanelProps) {
     setError(null);
     setStoreError(null);
     try {
-      const result = executeQuery(activeQuery);
+      const result = await executeQuery(activeQuery);
       setQueryResult(result);
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Query execution failed';
@@ -242,7 +242,7 @@ export default function SQLPanel({ onQueryRun }: SQLPanelProps) {
   }, [getEditorText, setIsExecuting, setQueryResult, setStoreError, onQueryRun]);
 
   // Submit: grade the query against the level's expected report.
-  const handleSubmit = useCallback(() => {
+  const handleSubmit = useCallback(async () => {
     const activeQuery = getEditorText().trim();
     if (!activeQuery) {
       setError('Write your query before submitting — the Harbour Master expects a report.');
@@ -254,7 +254,7 @@ export default function SQLPanel({ onQueryRun }: SQLPanelProps) {
     setStoreError(null);
 
     try {
-      const result = validateQuery(activeQuery, level?.solutionQuery || '', {
+      const result = await validateQuery(activeQuery, level?.solutionQuery || '', {
         orderMatters: level?.orderMatters,
       });
       setQueryResult(result.userResult || null);
@@ -315,8 +315,21 @@ export default function SQLPanel({ onQueryRun }: SQLPanelProps) {
   const epoch = epochOf(currentLevel);
   // Escalating disclosure: after three failed attempts, reveal the expected
   // result's shape (columns + row count) without revealing its values.
+  const [shapeFor, setShapeFor] = useState<{
+    solution: string;
+    shape: { columns: string[]; rows: number } | null;
+  } | null>(null);
+  const shapeUnlocked = failedAttempts >= 3 && !!level;
+  useEffect(() => {
+    if (!shapeUnlocked || !level) return;
+    let live = true;
+    getExpectedShape(level.solutionQuery).then((shape) => {
+      if (live) setShapeFor({ solution: level.solutionQuery, shape });
+    });
+    return () => { live = false; };
+  }, [shapeUnlocked, level]);
   const expectedShape =
-    failedAttempts >= 3 && level ? getExpectedShape(level.solutionQuery) : null;
+    shapeUnlocked && shapeFor?.solution === level?.solutionQuery ? shapeFor.shape : null;
 
   const hintChunks = level?.hint ? splitHint(level.hint) : [];
 

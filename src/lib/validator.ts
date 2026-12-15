@@ -14,26 +14,32 @@ interface ValidateOptions {
 }
 
 // Expected results are cached per solution query. Safe because executeQuery
-// only permits read-only statements, so the seeded data never changes.
+// runs every statement in a rolled-back read-only transaction, so the seeded
+// data never changes.
 const expectedCache = new Map<string, QueryResult>();
 
-export function validateQuery(
+async function expectedFor(solutionQuery: string): Promise<QueryResult> {
+  let expected = expectedCache.get(solutionQuery);
+  if (!expected) {
+    expected = await executeQuery(solutionQuery);
+    expectedCache.set(solutionQuery, expected);
+  }
+  return expected;
+}
+
+export async function validateQuery(
   userQuery: string,
   solutionQuery: string,
   options: ValidateOptions = {}
-): ValidationResult {
+): Promise<ValidationResult> {
   let userResult: QueryResult;
   try {
-    userResult = executeQuery(userQuery);
+    userResult = await executeQuery(userQuery);
   } catch (error) {
     return { success: false, message: getErrorMessage(error) };
   }
 
-  let expectedResult = expectedCache.get(solutionQuery);
-  if (!expectedResult) {
-    expectedResult = executeQuery(solutionQuery);
-    expectedCache.set(solutionQuery, expectedResult);
-  }
+  const expectedResult = await expectedFor(solutionQuery);
 
   const orderMatters = options.orderMatters ?? solutionRequiresOrder(solutionQuery);
   const orderKeys = orderMatters
@@ -56,15 +62,11 @@ export function validateQuery(
  * Shape of a level's expected result (columns and row count) for escalating
  * hints — reveals structure without revealing values.
  */
-export function getExpectedShape(
+export async function getExpectedShape(
   solutionQuery: string
-): { columns: string[]; rows: number } | null {
+): Promise<{ columns: string[]; rows: number } | null> {
   try {
-    let expected = expectedCache.get(solutionQuery);
-    if (!expected) {
-      expected = executeQuery(solutionQuery);
-      expectedCache.set(solutionQuery, expected);
-    }
+    const expected = await expectedFor(solutionQuery);
     return { columns: expected.columns, rows: expected.values.length };
   } catch {
     return null;
@@ -233,7 +235,7 @@ export function valuesEqual(a: unknown, b: unknown): boolean {
     const scale = Math.max(Math.abs(a), Math.abs(b));
     return Math.abs(a - b) <= Math.max(1e-9, scale * 1e-9);
   }
-  // Strings compare exactly: SQLite's = is case-sensitive, and the game
+  // Strings compare exactly: PostgreSQL's = is case-sensitive, and the game
   // shouldn't teach otherwise.
   return false;
 }

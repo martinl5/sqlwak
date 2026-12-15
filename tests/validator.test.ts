@@ -25,7 +25,7 @@ describe('valuesEqual', () => {
     expect(valuesEqual(2.5, 2.51)).toBe(false);
   });
 
-  it('compares strings exactly — SQLite string equality is case-sensitive', () => {
+  it('compares strings exactly — PostgreSQL string equality is case-sensitive', () => {
     expect(valuesEqual('Active', 'active')).toBe(false);
     expect(valuesEqual(' Active', 'Active')).toBe(false);
   });
