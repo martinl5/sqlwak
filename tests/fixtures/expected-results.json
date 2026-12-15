@@ -1,0 +1,5478 @@
+{
+ "1": {
+  "columns": [
+   "customer_name",
+   "segment"
+  ],
+  "values": [
+   [
+    "Tan Wei Ling",
+    "Priority"
+   ],
+   [
+    "Aisha Binte Yusof",
+    "Priority"
+   ],
+   [
+    "Chen Mei Ling",
+    "Priority"
+   ],
+   [
+    "Kavitha Rajan",
+    "Priority"
+   ],
+   [
+    "Lim Boon Keng",
+    "Priority"
+   ],
+   [
+    "Michelle Koh",
+    "Priority"
+   ]
+  ]
+ },
+ "2": {
+  "columns": [
+   "total_customers"
+  ],
+  "values": [
+   [
+    20
+   ]
+  ]
+ },
+ "3": {
+  "columns": [
+   "branch_name",
+   "branch_type"
+  ],
+  "values": [
+   [
+    "LCB Marina Bay HQ",
+    "HQ"
+   ],
+   [
+    "LCB Orchard Road",
+    "High Street"
+   ],
+   [
+    "LCB Bugis",
+    "High Street"
+   ],
+   [
+    "LCB Toa Payoh",
+    "Community"
+   ],
+   [
+    "LCB Raffles Place",
+    "Business Centre"
+   ]
+  ]
+ },
+ "4": {
+  "columns": [
+   "transaction_id",
+   "transaction_date",
+   "merchant_category"
+  ],
+  "values": [
+   [
+    29,
+    "2024-02-01",
+    "Retail"
+   ],
+   [
+    30,
+    "2024-02-02",
+    "Utilities"
+   ],
+   [
+    31,
+    "2024-02-03",
+    "Hawker Centre"
+   ],
+   [
+    32,
+    "2024-02-04",
+    "MRT Top-up"
+   ],
+   [
+    33,
+    "2024-02-05",
+    "Grab"
+   ],
+   [
+    34,
+    "2024-02-06",
+    "HDB Town Council"
+   ],
+   [
+    35,
+    "2024-02-07",
+    "Salary Credit"
+   ],
+   [
+    36,
+    "2024-02-08",
+    "NTUC FairPrice"
+   ],
+   [
+    37,
+    "2024-02-09",
+    "Overseas"
+   ],
+   [
+    38,
+    "2024-02-10",
+    "Dining"
+   ],
+   [
+    39,
+    "2024-02-11",
+    "Retail"
+   ],
+   [
+    40,
+    "2024-02-12",
+    "Utilities"
+   ],
+   [
+    41,
+    "2024-02-13",
+    "Hawker Centre"
+   ],
+   [
+    42,
+    "2024-02-14",
+    "MRT Top-up"
+   ],
+   [
+    43,
+    "2024-02-15",
+    "Grab"
+   ],
+   [
+    44,
+    "2024-02-16",
+    "HDB Town Council"
+   ],
+   [
+    45,
+    "2024-02-17",
+    "Salary Credit"
+   ],
+   [
+    46,
+    "2024-02-18",
+    "NTUC FairPrice"
+   ],
+   [
+    47,
+    "2024-02-19",
+    "Overseas"
+   ],
+   [
+    48,
+    "2024-02-20",
+    "Dining"
+   ],
+   [
+    49,
+    "2024-02-21",
+    "Retail"
+   ],
+   [
+    50,
+    "2024-02-22",
+    "Utilities"
+   ],
+   [
+    26,
+    "2024-02-26",
+    "NTUC FairPrice"
+   ],
+   [
+    27,
+    "2024-02-27",
+    "Overseas"
+   ],
+   [
+    28,
+    "2024-02-28",
+    "Dining"
+   ]
+  ]
+ },
+ "5": {
+  "columns": [
+   "transaction_id",
+   "amount",
+   "transaction_date"
+  ],
+  "values": [
+   [
+    2,
+    50,
+    "2024-01-02"
+   ],
+   [
+    9,
+    186,
+    "2024-01-09"
+   ],
+   [
+    16,
+    175,
+    "2024-01-16"
+   ],
+   [
+    23,
+    30,
+    "2024-01-23"
+   ],
+   [
+    30,
+    209,
+    "2024-02-02"
+   ],
+   [
+    37,
+    1328,
+    "2024-02-09"
+   ],
+   [
+    44,
+    450,
+    "2024-02-16"
+   ],
+   [
+    51,
+    160,
+    "2024-03-23"
+   ],
+   [
+    58,
+    119,
+    "2024-03-02"
+   ],
+   [
+    65,
+    6750,
+    "2024-03-09"
+   ],
+   [
+    72,
+    50,
+    "2024-03-16"
+   ],
+   [
+    79,
+    376,
+    "2024-04-23"
+   ],
+   [
+    86,
+    145,
+    "2024-04-02"
+   ],
+   [
+    93,
+    10,
+    "2024-04-09"
+   ],
+   [
+    100,
+    229,
+    "2024-04-16"
+   ],
+   [
+    107,
+    938,
+    "2024-05-23"
+   ],
+   [
+    114,
+    450,
+    "2024-05-02"
+   ],
+   [
+    121,
+    130,
+    "2024-05-09"
+   ],
+   [
+    128,
+    159,
+    "2024-06-16"
+   ],
+   [
+    135,
+    5250,
+    "2024-06-23"
+   ],
+   [
+    142,
+    50,
+    "2024-06-02"
+   ],
+   [
+    149,
+    66,
+    "2024-06-09"
+   ]
+  ]
+ },
+ "6": {
+  "columns": [
+   "total_salary_credits"
+  ],
+  "values": [
+   [
+    87750
+   ]
+  ]
+ },
+ "7": {
+  "columns": [
+   "avg_credit_score"
+  ],
+  "values": [
+   [
+    702.75
+   ]
+  ]
+ },
+ "8": {
+  "columns": [
+   "account_id",
+   "customer_id",
+   "balance"
+  ],
+  "values": [
+   [
+    9,
+    5,
+    520
+   ],
+   [
+    13,
+    7,
+    890
+   ],
+   [
+    19,
+    10,
+    180
+   ],
+   [
+    25,
+    13,
+    750
+   ],
+   [
+    35,
+    18,
+    2100
+   ]
+  ]
+ },
+ "9": {
+  "columns": [
+   "product_name",
+   "product_type",
+   "interest_rate"
+  ],
+  "values": [
+   [
+    "LCB CPF Investment Account",
+    "Investment",
+    4
+   ]
+  ]
+ },
+ "10": {
+  "columns": [
+   "product_name",
+   "product_type",
+   "interest_rate"
+  ],
+  "values": [
+   [
+    "LCB HDB Home Loan",
+    "Loan",
+    2.5
+   ]
+  ]
+ },
+ "11": {
+  "columns": [
+   "account_id",
+   "balance",
+   "status"
+  ],
+  "values": [
+   [
+    31,
+    112000,
+    "Active"
+   ],
+   [
+    32,
+    18000,
+    "Active"
+   ],
+   [
+    33,
+    3100000,
+    "Active"
+   ],
+   [
+    34,
+    75000,
+    "Active"
+   ],
+   [
+    35,
+    2100,
+    "Dormant"
+   ],
+   [
+    36,
+    600,
+    "Active"
+   ],
+   [
+    37,
+    78500,
+    "Active"
+   ],
+   [
+    38,
+    11000,
+    "Active"
+   ],
+   [
+    39,
+    89000,
+    "Active"
+   ],
+   [
+    40,
+    14000,
+    "Active"
+   ]
+  ]
+ },
+ "12": {
+  "columns": [
+   "account_id",
+   "customer_id",
+   "balance"
+  ],
+  "values": [
+   [
+    33,
+    17,
+    3100000
+   ],
+   [
+    23,
+    12,
+    2250000
+   ],
+   [
+    7,
+    4,
+    1850000
+   ],
+   [
+    11,
+    6,
+    125000
+   ],
+   [
+    31,
+    16,
+    112000
+   ],
+   [
+    17,
+    9,
+    98000
+   ],
+   [
+    39,
+    20,
+    89000
+   ],
+   [
+    5,
+    3,
+    88760
+   ],
+   [
+    37,
+    19,
+    78500
+   ],
+   [
+    34,
+    17,
+    75000
+   ],
+   [
+    15,
+    8,
+    67500
+   ],
+   [
+    27,
+    14,
+    55000
+   ],
+   [
+    24,
+    12,
+    50000
+   ],
+   [
+    1,
+    1,
+    45230.5
+   ],
+   [
+    21,
+    11,
+    42100
+   ],
+   [
+    32,
+    16,
+    18000
+   ],
+   [
+    18,
+    9,
+    15000
+   ],
+   [
+    40,
+    20,
+    14000
+   ],
+   [
+    6,
+    3,
+    12000
+   ],
+   [
+    28,
+    14,
+    12000
+   ],
+   [
+    38,
+    19,
+    11000
+   ],
+   [
+    16,
+    8,
+    9800
+   ],
+   [
+    12,
+    6,
+    8500
+   ],
+   [
+    22,
+    11,
+    7200
+   ],
+   [
+    2,
+    1,
+    5000
+   ],
+   [
+    35,
+    18,
+    2100
+   ],
+   [
+    3,
+    2,
+    1200
+   ],
+   [
+    13,
+    7,
+    890
+   ],
+   [
+    25,
+    13,
+    750
+   ],
+   [
+    36,
+    18,
+    600
+   ],
+   [
+    9,
+    5,
+    520
+   ],
+   [
+    29,
+    15,
+    310
+   ],
+   [
+    4,
+    2,
+    300
+   ],
+   [
+    26,
+    13,
+    200
+   ],
+   [
+    19,
+    10,
+    180
+   ],
+   [
+    14,
+    7,
+    100
+   ],
+   [
+    20,
+    10,
+    50
+   ],
+   [
+    8,
+    4,
+    0
+   ],
+   [
+    10,
+    5,
+    0
+   ],
+   [
+    30,
+    15,
+    0
+   ]
+  ]
+ },
+ "13": {
+  "columns": [
+   "account_id",
+   "customer_id",
+   "balance"
+  ],
+  "values": [
+   [
+    33,
+    17,
+    3100000
+   ],
+   [
+    23,
+    12,
+    2250000
+   ],
+   [
+    7,
+    4,
+    1850000
+   ],
+   [
+    11,
+    6,
+    125000
+   ],
+   [
+    31,
+    16,
+    112000
+   ]
+  ]
+ },
+ "14": {
+  "columns": [
+   "channel",
+   "transaction_count"
+  ],
+  "values": [
+   [
+    "ATM",
+    22
+   ],
+   [
+    "FAST",
+    22
+   ],
+   [
+    "PayNow",
+    22
+   ],
+   [
+    "Branch",
+    21
+   ],
+   [
+    "Card",
+    21
+   ],
+   [
+    "GIRO",
+    21
+   ],
+   [
+    "Online",
+    21
+   ]
+  ]
+ },
+ "15": {
+  "columns": [
+   "customer_name",
+   "account_id",
+   "balance"
+  ],
+  "values": [
+   [
+    "Anand Krishnaswamy",
+    33,
+    3100000
+   ],
+   [
+    "Wong Ah Kow",
+    23,
+    2250000
+   ],
+   [
+    "James Lim",
+    7,
+    1850000
+   ],
+   [
+    "Zhang Wei",
+    11,
+    125000
+   ],
+   [
+    "Lim Boon Keng",
+    31,
+    112000
+   ],
+   [
+    "Suresh Pillai",
+    17,
+    98000
+   ],
+   [
+    "Michelle Koh",
+    39,
+    89000
+   ],
+   [
+    "Aisha Binte Yusof",
+    5,
+    88760
+   ],
+   [
+    "Rajan Selvam",
+    37,
+    78500
+   ],
+   [
+    "Anand Krishnaswamy",
+    34,
+    75000
+   ],
+   [
+    "Chen Mei Ling",
+    15,
+    67500
+   ],
+   [
+    "David Chua",
+    27,
+    55000
+   ],
+   [
+    "Wong Ah Kow",
+    24,
+    50000
+   ],
+   [
+    "Tan Wei Ling",
+    1,
+    45230.5
+   ],
+   [
+    "Kavitha Rajan",
+    21,
+    42100
+   ],
+   [
+    "Lim Boon Keng",
+    32,
+    18000
+   ],
+   [
+    "Suresh Pillai",
+    18,
+    15000
+   ],
+   [
+    "Michelle Koh",
+    40,
+    14000
+   ],
+   [
+    "Aisha Binte Yusof",
+    6,
+    12000
+   ],
+   [
+    "David Chua",
+    28,
+    12000
+   ],
+   [
+    "Rajan Selvam",
+    38,
+    11000
+   ],
+   [
+    "Chen Mei Ling",
+    16,
+    9800
+   ],
+   [
+    "Zhang Wei",
+    12,
+    8500
+   ],
+   [
+    "Kavitha Rajan",
+    22,
+    7200
+   ],
+   [
+    "Tan Wei Ling",
+    2,
+    5000
+   ],
+   [
+    "Fiona Tan",
+    35,
+    2100
+   ],
+   [
+    "Rajesh Nair",
+    3,
+    1200
+   ],
+   [
+    "Muhammad Farhan",
+    13,
+    890
+   ],
+   [
+    "Nur Hidayah",
+    25,
+    750
+   ],
+   [
+    "Fiona Tan",
+    36,
+    600
+   ],
+   [
+    "Priya Krishnamurthy",
+    9,
+    520
+   ],
+   [
+    "Siti Rahimah",
+    29,
+    310
+   ],
+   [
+    "Rajesh Nair",
+    4,
+    300
+   ],
+   [
+    "Nur Hidayah",
+    26,
+    200
+   ],
+   [
+    "Lee Hui Min",
+    19,
+    180
+   ],
+   [
+    "Muhammad Farhan",
+    14,
+    100
+   ],
+   [
+    "Lee Hui Min",
+    20,
+    50
+   ],
+   [
+    "James Lim",
+    8,
+    0
+   ],
+   [
+    "Priya Krishnamurthy",
+    10,
+    0
+   ],
+   [
+    "Siti Rahimah",
+    30,
+    0
+   ]
+  ]
+ },
+ "16": {
+  "columns": [
+   "branch_name",
+   "account_count",
+   "total_balance"
+  ],
+  "values": [
+   [
+    "LCB Toa Payoh",
+    4,
+    3112890
+   ],
+   [
+    "LCB Orchard Road",
+    4,
+    2277200
+   ],
+   [
+    "LCB Tampines Hub",
+    4,
+    1917200
+   ],
+   [
+    "LCB Bugis",
+    4,
+    249200
+   ],
+   [
+    "LCB One-North",
+    4,
+    203000
+   ],
+   [
+    "LCB Raffles Place",
+    4,
+    164280
+   ],
+   [
+    "LCB Jurong East",
+    4,
+    103560
+   ],
+   [
+    "LCB Marina Bay HQ",
+    4,
+    97730.5
+   ],
+   [
+    "LCB Changi Business Park",
+    4,
+    69600
+   ],
+   [
+    "LCB Woodlands",
+    4,
+    51130
+   ]
+  ]
+ },
+ "17": {
+  "columns": [
+   "segment",
+   "avg_balance"
+  ],
+  "values": [
+   [
+    "Private",
+    1220833.33
+   ],
+   [
+    "SME",
+    50375
+   ],
+   [
+    "Priority",
+    42549.21
+   ],
+   [
+    "Mass",
+    514.29
+   ]
+  ]
+ },
+ "18": {
+  "columns": [
+   "segment",
+   "account_count"
+  ],
+  "values": [
+   [
+    "Mass",
+    14
+   ],
+   [
+    "Priority",
+    12
+   ]
+  ]
+ },
+ "19": {
+  "columns": [
+   "risk_grade",
+   "loan_count",
+   "total_principal"
+  ],
+  "values": [
+   [
+    "A",
+    5,
+    1880000
+   ],
+   [
+    "B",
+    5,
+    315000
+   ],
+   [
+    "C",
+    4,
+    68000
+   ],
+   [
+    "D",
+    1,
+    60000
+   ]
+  ]
+ },
+ "20": {
+  "columns": [
+   "customer_name",
+   "account_count"
+  ],
+  "values": [
+   [
+    "Tan Wei Ling",
+    2
+   ],
+   [
+    "Rajesh Nair",
+    2
+   ],
+   [
+    "Aisha Binte Yusof",
+    2
+   ],
+   [
+    "James Lim",
+    2
+   ],
+   [
+    "Priya Krishnamurthy",
+    2
+   ],
+   [
+    "Zhang Wei",
+    2
+   ],
+   [
+    "Muhammad Farhan",
+    2
+   ],
+   [
+    "Chen Mei Ling",
+    2
+   ],
+   [
+    "Suresh Pillai",
+    2
+   ],
+   [
+    "Lee Hui Min",
+    2
+   ],
+   [
+    "Kavitha Rajan",
+    2
+   ],
+   [
+    "Wong Ah Kow",
+    2
+   ],
+   [
+    "Nur Hidayah",
+    2
+   ],
+   [
+    "David Chua",
+    2
+   ],
+   [
+    "Siti Rahimah",
+    2
+   ],
+   [
+    "Lim Boon Keng",
+    2
+   ],
+   [
+    "Anand Krishnaswamy",
+    2
+   ],
+   [
+    "Fiona Tan",
+    2
+   ],
+   [
+    "Rajan Selvam",
+    2
+   ],
+   [
+    "Michelle Koh",
+    2
+   ]
+  ]
+ },
+ "21": {
+  "columns": [
+   "account_id",
+   "customer_id",
+   "balance"
+  ],
+  "values": [
+   [
+    33,
+    17,
+    3100000
+   ],
+   [
+    23,
+    12,
+    2250000
+   ],
+   [
+    7,
+    4,
+    1850000
+   ]
+  ]
+ },
+ "22": {
+  "columns": [
+   "customer_name",
+   "segment",
+   "principal_amount",
+   "risk_grade"
+  ],
+  "values": [
+   [
+    "Chen Mei Ling",
+    "Priority",
+    60000,
+    "D"
+   ]
+  ]
+ },
+ "23": {
+  "columns": [
+   "month",
+   "total_amount",
+   "transaction_count"
+  ],
+  "values": [
+   [
+    "2024-01",
+    20354,
+    25
+   ],
+   [
+    "2024-02",
+    19571,
+    25
+   ],
+   [
+    "2024-03",
+    27454,
+    25
+   ],
+   [
+    "2024-04",
+    18031,
+    25
+   ],
+   [
+    "2024-05",
+    24004,
+    25
+   ],
+   [
+    "2024-06",
+    20341,
+    25
+   ]
+  ]
+ },
+ "24": {
+  "columns": [
+   "product_name",
+   "product_type"
+  ],
+  "values": [
+   [
+    "LCB CPF Investment Account",
+    "Investment"
+   ],
+   [
+    "LCB SRS Account",
+    "Investment"
+   ],
+   [
+    "LCB Trade Finance",
+    "Investment"
+   ],
+   [
+    "LCB Wealth Management",
+    "Investment"
+   ],
+   [
+    "LCB EasySave Account",
+    "Savings"
+   ],
+   [
+    "LCB Junior Savings",
+    "Savings"
+   ],
+   [
+    "LCB Premier Savings",
+    "Savings"
+   ]
+  ]
+ },
+ "25": {
+  "columns": [
+   "status",
+   "account_count"
+  ],
+  "values": [
+   [
+    "Active",
+    32
+   ],
+   [
+    "Dormant",
+    5
+   ]
+  ]
+ },
+ "26": {
+  "columns": [
+   "customer_name",
+   "merchant_category",
+   "amount",
+   "transaction_date"
+  ],
+  "values": [
+   [
+    "Lee Hui Min",
+    "Utilities",
+    219,
+    "2024-06-28"
+   ],
+   [
+    "Lee Hui Min",
+    "Retail",
+    396,
+    "2024-06-27"
+   ],
+   [
+    "Suresh Pillai",
+    "Dining",
+    79,
+    "2024-06-26"
+   ],
+   [
+    "Suresh Pillai",
+    "Overseas",
+    1628,
+    "2024-06-25"
+   ],
+   [
+    "Chen Mei Ling",
+    "NTUC FairPrice",
+    95,
+    "2024-06-24"
+   ],
+   [
+    "Chen Mei Ling",
+    "Salary Credit",
+    5250,
+    "2024-06-23"
+   ],
+   [
+    "Muhammad Farhan",
+    "HDB Town Council",
+    450,
+    "2024-06-22"
+   ],
+   [
+    "Muhammad Farhan",
+    "Grab",
+    20,
+    "2024-06-21"
+   ],
+   [
+    "Zhang Wei",
+    "MRT Top-up",
+    50,
+    "2024-06-20"
+   ],
+   [
+    "Zhang Wei",
+    "Hawker Centre",
+    40,
+    "2024-06-19"
+   ],
+   [
+    "Priya Krishnamurthy",
+    "Utilities",
+    209,
+    "2024-06-18"
+   ],
+   [
+    "Priya Krishnamurthy",
+    "Retail",
+    226,
+    "2024-06-17"
+   ],
+   [
+    "James Lim",
+    "Dining",
+    159,
+    "2024-06-16"
+   ],
+   [
+    "James Lim",
+    "Overseas",
+    1398,
+    "2024-06-15"
+   ],
+   [
+    "Aisha Binte Yusof",
+    "NTUC FairPrice",
+    185,
+    "2024-06-14"
+   ],
+   [
+    "Siti Rahimah",
+    "Utilities",
+    229,
+    "2024-06-10"
+   ],
+   [
+    "Siti Rahimah",
+    "Retail",
+    66,
+    "2024-06-09"
+   ],
+   [
+    "David Chua",
+    "Dining",
+    149,
+    "2024-06-08"
+   ],
+   [
+    "David Chua",
+    "Overseas",
+    1858,
+    "2024-06-07"
+   ],
+   [
+    "Nur Hidayah",
+    "NTUC FairPrice",
+    205,
+    "2024-06-06"
+   ]
+  ]
+ },
+ "27": {
+  "columns": [
+   "branch_name",
+   "tx_count",
+   "total_volume"
+  ],
+  "values": [
+   [
+    "LCB Changi Business Park",
+    15,
+    47422
+   ],
+   [
+    "LCB Jurong East",
+    15,
+    43463
+   ],
+   [
+    "LCB Tampines Hub",
+    16,
+    12384
+   ],
+   [
+    "LCB One-North",
+    14,
+    10086
+   ],
+   [
+    "LCB Woodlands",
+    16,
+    6108
+   ],
+   [
+    "LCB Raffles Place",
+    14,
+    5282
+   ],
+   [
+    "LCB Bugis",
+    15,
+    1940
+   ],
+   [
+    "LCB Marina Bay HQ",
+    15,
+    1285
+   ],
+   [
+    "LCB Orchard Road",
+    15,
+    923
+   ],
+   [
+    "LCB Toa Payoh",
+    15,
+    862
+   ]
+  ]
+ },
+ "28": {
+  "columns": [
+   "customer_name",
+   "credit_score",
+   "credit_band"
+  ],
+  "values": [
+   [
+    "Wong Ah Kow",
+    850,
+    "Excellent"
+   ],
+   [
+    "Anand Krishnaswamy",
+    830,
+    "Excellent"
+   ],
+   [
+    "James Lim",
+    820,
+    "Excellent"
+   ],
+   [
+    "Lim Boon Keng",
+    790,
+    "Very Good"
+   ],
+   [
+    "Tan Wei Ling",
+    780,
+    "Very Good"
+   ],
+   [
+    "Chen Mei Ling",
+    760,
+    "Very Good"
+   ],
+   [
+    "Michelle Koh",
+    755,
+    "Very Good"
+   ],
+   [
+    "Kavitha Rajan",
+    740,
+    "Very Good"
+   ],
+   [
+    "Aisha Binte Yusof",
+    720,
+    "Good"
+   ],
+   [
+    "David Chua",
+    710,
+    "Good"
+   ],
+   [
+    "Zhang Wei",
+    700,
+    "Good"
+   ],
+   [
+    "Rajan Selvam",
+    690,
+    "Good"
+   ],
+   [
+    "Suresh Pillai",
+    680,
+    "Good"
+   ],
+   [
+    "Rajesh Nair",
+    650,
+    "Fair"
+   ],
+   [
+    "Fiona Tan",
+    640,
+    "Fair"
+   ],
+   [
+    "Muhammad Farhan",
+    620,
+    "Fair"
+   ],
+   [
+    "Nur Hidayah",
+    610,
+    "Fair"
+   ],
+   [
+    "Priya Krishnamurthy",
+    590,
+    "Fair"
+   ],
+   [
+    "Siti Rahimah",
+    570,
+    "Poor"
+   ],
+   [
+    "Lee Hui Min",
+    550,
+    "Poor"
+   ]
+  ]
+ },
+ "29": {
+  "columns": [
+   "customer_name",
+   "merchant_category",
+   "total_spend"
+  ],
+  "values": [
+   [
+    "Suresh Pillai",
+    "Overseas",
+    4284
+   ],
+   [
+    "James Lim",
+    "Overseas",
+    4036
+   ],
+   [
+    "David Chua",
+    "Overseas",
+    3894
+   ],
+   [
+    "Rajan Selvam",
+    "Overseas",
+    3416
+   ],
+   [
+    "Muhammad Farhan",
+    "HDB Town Council",
+    1350
+   ],
+   [
+    "Wong Ah Kow",
+    "HDB Town Council",
+    1350
+   ],
+   [
+    "Priya Krishnamurthy",
+    "Retail",
+    958
+   ],
+   [
+    "Rajesh Nair",
+    "HDB Town Council",
+    900
+   ],
+   [
+    "Anand Krishnaswamy",
+    "HDB Town Council",
+    900
+   ],
+   [
+    "Siti Rahimah",
+    "Retail",
+    798
+   ]
+  ]
+ },
+ "30": {
+  "columns": [
+   "status",
+   "risk_grade",
+   "loan_count",
+   "avg_rate",
+   "total_exposure"
+  ],
+  "values": [
+   [
+    "Active",
+    "A",
+    5,
+    2.5,
+    1880000
+   ],
+   [
+    "Active",
+    "B",
+    4,
+    3.46,
+    245000
+   ],
+   [
+    "Active",
+    "C",
+    3,
+    5.5,
+    48000
+   ],
+   [
+    "Default",
+    "D",
+    1,
+    2.78,
+    60000
+   ],
+   [
+    "Paid Off",
+    "B",
+    1,
+    2.78,
+    70000
+   ],
+   [
+    "Paid Off",
+    "C",
+    1,
+    5.5,
+    20000
+   ]
+  ]
+ },
+ "31": {
+  "columns": [
+   "account_id",
+   "balance",
+   "running_total"
+  ],
+  "values": [
+   [
+    33,
+    3100000,
+    3100000
+   ],
+   [
+    23,
+    2250000,
+    5350000
+   ],
+   [
+    7,
+    1850000,
+    7200000
+   ],
+   [
+    11,
+    125000,
+    7325000
+   ],
+   [
+    31,
+    112000,
+    7437000
+   ],
+   [
+    17,
+    98000,
+    7535000
+   ],
+   [
+    39,
+    89000,
+    7624000
+   ],
+   [
+    5,
+    88760,
+    7712760
+   ],
+   [
+    37,
+    78500,
+    7791260
+   ],
+   [
+    34,
+    75000,
+    7866260
+   ],
+   [
+    15,
+    67500,
+    7933760
+   ],
+   [
+    27,
+    55000,
+    7988760
+   ],
+   [
+    24,
+    50000,
+    8038760
+   ],
+   [
+    1,
+    45230.5,
+    8083990.5
+   ],
+   [
+    21,
+    42100,
+    8126090.5
+   ],
+   [
+    32,
+    18000,
+    8144090.5
+   ],
+   [
+    18,
+    15000,
+    8159090.5
+   ],
+   [
+    40,
+    14000,
+    8173090.5
+   ],
+   [
+    6,
+    12000,
+    8197090.5
+   ],
+   [
+    28,
+    12000,
+    8197090.5
+   ],
+   [
+    38,
+    11000,
+    8208090.5
+   ],
+   [
+    16,
+    9800,
+    8217890.5
+   ],
+   [
+    12,
+    8500,
+    8226390.5
+   ],
+   [
+    22,
+    7200,
+    8233590.5
+   ],
+   [
+    2,
+    5000,
+    8238590.5
+   ],
+   [
+    35,
+    2100,
+    8240690.5
+   ],
+   [
+    3,
+    1200,
+    8241890.5
+   ],
+   [
+    13,
+    890,
+    8242780.5
+   ],
+   [
+    25,
+    750,
+    8243530.5
+   ],
+   [
+    36,
+    600,
+    8244130.5
+   ],
+   [
+    9,
+    520,
+    8244650.5
+   ],
+   [
+    29,
+    310,
+    8244960.5
+   ],
+   [
+    4,
+    300,
+    8245260.5
+   ],
+   [
+    26,
+    200,
+    8245460.5
+   ],
+   [
+    19,
+    180,
+    8245640.5
+   ],
+   [
+    14,
+    100,
+    8245740.5
+   ],
+   [
+    20,
+    50,
+    8245790.5
+   ],
+   [
+    8,
+    0,
+    8245790.5
+   ],
+   [
+    10,
+    0,
+    8245790.5
+   ],
+   [
+    30,
+    0,
+    8245790.5
+   ]
+  ]
+ },
+ "32": {
+  "columns": [
+   "customer_name",
+   "segment",
+   "balance",
+   "rank_in_segment"
+  ],
+  "values": [
+   [
+    "Fiona Tan",
+    "Mass",
+    2100,
+    1
+   ],
+   [
+    "Rajesh Nair",
+    "Mass",
+    1200,
+    2
+   ],
+   [
+    "Muhammad Farhan",
+    "Mass",
+    890,
+    3
+   ],
+   [
+    "Nur Hidayah",
+    "Mass",
+    750,
+    4
+   ],
+   [
+    "Fiona Tan",
+    "Mass",
+    600,
+    5
+   ],
+   [
+    "Priya Krishnamurthy",
+    "Mass",
+    520,
+    6
+   ],
+   [
+    "Siti Rahimah",
+    "Mass",
+    310,
+    7
+   ],
+   [
+    "Rajesh Nair",
+    "Mass",
+    300,
+    8
+   ],
+   [
+    "Nur Hidayah",
+    "Mass",
+    200,
+    9
+   ],
+   [
+    "Lee Hui Min",
+    "Mass",
+    180,
+    10
+   ],
+   [
+    "Muhammad Farhan",
+    "Mass",
+    100,
+    11
+   ],
+   [
+    "Lee Hui Min",
+    "Mass",
+    50,
+    12
+   ],
+   [
+    "Priya Krishnamurthy",
+    "Mass",
+    0,
+    13
+   ],
+   [
+    "Siti Rahimah",
+    "Mass",
+    0,
+    13
+   ],
+   [
+    "Lim Boon Keng",
+    "Priority",
+    112000,
+    1
+   ],
+   [
+    "Michelle Koh",
+    "Priority",
+    89000,
+    2
+   ],
+   [
+    "Aisha Binte Yusof",
+    "Priority",
+    88760,
+    3
+   ],
+   [
+    "Chen Mei Ling",
+    "Priority",
+    67500,
+    4
+   ],
+   [
+    "Tan Wei Ling",
+    "Priority",
+    45230.5,
+    5
+   ],
+   [
+    "Kavitha Rajan",
+    "Priority",
+    42100,
+    6
+   ],
+   [
+    "Lim Boon Keng",
+    "Priority",
+    18000,
+    7
+   ],
+   [
+    "Michelle Koh",
+    "Priority",
+    14000,
+    8
+   ],
+   [
+    "Aisha Binte Yusof",
+    "Priority",
+    12000,
+    9
+   ],
+   [
+    "Chen Mei Ling",
+    "Priority",
+    9800,
+    10
+   ],
+   [
+    "Kavitha Rajan",
+    "Priority",
+    7200,
+    11
+   ],
+   [
+    "Tan Wei Ling",
+    "Priority",
+    5000,
+    12
+   ],
+   [
+    "Anand Krishnaswamy",
+    "Private",
+    3100000,
+    1
+   ],
+   [
+    "Wong Ah Kow",
+    "Private",
+    2250000,
+    2
+   ],
+   [
+    "James Lim",
+    "Private",
+    1850000,
+    3
+   ],
+   [
+    "Anand Krishnaswamy",
+    "Private",
+    75000,
+    4
+   ],
+   [
+    "Wong Ah Kow",
+    "Private",
+    50000,
+    5
+   ],
+   [
+    "James Lim",
+    "Private",
+    0,
+    6
+   ],
+   [
+    "Zhang Wei",
+    "SME",
+    125000,
+    1
+   ],
+   [
+    "Suresh Pillai",
+    "SME",
+    98000,
+    2
+   ],
+   [
+    "Rajan Selvam",
+    "SME",
+    78500,
+    3
+   ],
+   [
+    "David Chua",
+    "SME",
+    55000,
+    4
+   ],
+   [
+    "Suresh Pillai",
+    "SME",
+    15000,
+    5
+   ],
+   [
+    "David Chua",
+    "SME",
+    12000,
+    6
+   ],
+   [
+    "Rajan Selvam",
+    "SME",
+    11000,
+    7
+   ],
+   [
+    "Zhang Wei",
+    "SME",
+    8500,
+    8
+   ]
+  ]
+ },
+ "33": {
+  "columns": [
+   "month",
+   "total_amount",
+   "prev_month_amount",
+   "growth_pct"
+  ],
+  "values": [
+   [
+    "2024-01",
+    20354,
+    null,
+    null
+   ],
+   [
+    "2024-02",
+    19571,
+    20354,
+    -3.85
+   ],
+   [
+    "2024-03",
+    27454,
+    19571,
+    40.28
+   ],
+   [
+    "2024-04",
+    18031,
+    27454,
+    -34.32
+   ],
+   [
+    "2024-05",
+    24004,
+    18031,
+    33.13
+   ],
+   [
+    "2024-06",
+    20341,
+    24004,
+    -15.26
+   ]
+  ]
+ },
+ "34": {
+  "columns": [
+   "segment",
+   "account_count",
+   "avg_balance"
+  ],
+  "values": [
+   [
+    "Private",
+    4,
+    1818750
+   ],
+   [
+    "Priority",
+    4,
+    89315
+   ],
+   [
+    "SME",
+    4,
+    89125
+   ]
+  ]
+ },
+ "35": {
+  "columns": [
+   "customer_name",
+   "segment",
+   "principal_amount",
+   "interest_rate",
+   "risk_grade",
+   "status"
+  ],
+  "values": [
+   [
+    "Chen Mei Ling",
+    "Priority",
+    60000,
+    2.78,
+    "D",
+    "Default"
+   ]
+  ]
+ },
+ "36": {
+  "columns": [
+   "customer_name",
+   "balance",
+   "quartile"
+  ],
+  "values": [
+   [
+    "Anand Krishnaswamy",
+    3100000,
+    1
+   ],
+   [
+    "Wong Ah Kow",
+    2250000,
+    1
+   ],
+   [
+    "James Lim",
+    1850000,
+    1
+   ],
+   [
+    "Zhang Wei",
+    125000,
+    1
+   ],
+   [
+    "Lim Boon Keng",
+    112000,
+    1
+   ],
+   [
+    "Suresh Pillai",
+    98000,
+    1
+   ],
+   [
+    "Michelle Koh",
+    89000,
+    1
+   ],
+   [
+    "Aisha Binte Yusof",
+    88760,
+    1
+   ],
+   [
+    "Rajan Selvam",
+    78500,
+    2
+   ],
+   [
+    "Anand Krishnaswamy",
+    75000,
+    2
+   ],
+   [
+    "Chen Mei Ling",
+    67500,
+    2
+   ],
+   [
+    "David Chua",
+    55000,
+    2
+   ],
+   [
+    "Wong Ah Kow",
+    50000,
+    2
+   ],
+   [
+    "Tan Wei Ling",
+    45230.5,
+    2
+   ],
+   [
+    "Kavitha Rajan",
+    42100,
+    2
+   ],
+   [
+    "Lim Boon Keng",
+    18000,
+    2
+   ],
+   [
+    "Suresh Pillai",
+    15000,
+    3
+   ],
+   [
+    "Michelle Koh",
+    14000,
+    3
+   ],
+   [
+    "Aisha Binte Yusof",
+    12000,
+    3
+   ],
+   [
+    "David Chua",
+    12000,
+    3
+   ],
+   [
+    "Rajan Selvam",
+    11000,
+    3
+   ],
+   [
+    "Chen Mei Ling",
+    9800,
+    3
+   ],
+   [
+    "Zhang Wei",
+    8500,
+    3
+   ],
+   [
+    "Kavitha Rajan",
+    7200,
+    3
+   ],
+   [
+    "Tan Wei Ling",
+    5000,
+    4
+   ],
+   [
+    "Rajesh Nair",
+    1200,
+    4
+   ],
+   [
+    "Fiona Tan",
+    600,
+    4
+   ],
+   [
+    "Siti Rahimah",
+    310,
+    4
+   ],
+   [
+    "Rajesh Nair",
+    300,
+    4
+   ],
+   [
+    "Nur Hidayah",
+    200,
+    4
+   ],
+   [
+    "Muhammad Farhan",
+    100,
+    4
+   ],
+   [
+    "Priya Krishnamurthy",
+    0,
+    4
+   ]
+  ]
+ },
+ "37": {
+  "columns": [
+   "account_id",
+   "transaction_date",
+   "amount",
+   "merchant_category"
+  ],
+  "values": [
+   [
+    1,
+    "2024-01-01",
+    10,
+    "Hawker Centre"
+   ],
+   [
+    2,
+    "2024-01-02",
+    50,
+    "MRT Top-up"
+   ],
+   [
+    3,
+    "2024-01-03",
+    10,
+    "Grab"
+   ],
+   [
+    4,
+    "2024-01-04",
+    450,
+    "HDB Town Council"
+   ],
+   [
+    5,
+    "2024-01-05",
+    3750,
+    "Salary Credit"
+   ],
+   [
+    6,
+    "2024-01-06",
+    65,
+    "NTUC FairPrice"
+   ],
+   [
+    7,
+    "2024-01-07",
+    638,
+    "Overseas"
+   ],
+   [
+    8,
+    "2024-01-08",
+    69,
+    "Dining"
+   ],
+   [
+    9,
+    "2024-01-09",
+    186,
+    "Retail"
+   ],
+   [
+    10,
+    "2024-01-10",
+    189,
+    "Utilities"
+   ],
+   [
+    11,
+    "2024-01-11",
+    120,
+    "Hawker Centre"
+   ],
+   [
+    12,
+    "2024-01-12",
+    50,
+    "MRT Top-up"
+   ],
+   [
+    13,
+    "2024-01-13",
+    20,
+    "Grab"
+   ],
+   [
+    14,
+    "2024-01-14",
+    450,
+    "HDB Town Council"
+   ],
+   [
+    15,
+    "2024-01-15",
+    5250,
+    "Salary Credit"
+   ],
+   [
+    16,
+    "2024-01-16",
+    175,
+    "NTUC FairPrice"
+   ],
+   [
+    17,
+    "2024-01-17",
+    868,
+    "Overseas"
+   ],
+   [
+    18,
+    "2024-01-18",
+    139,
+    "Dining"
+   ],
+   [
+    19,
+    "2024-01-19",
+    356,
+    "Retail"
+   ],
+   [
+    20,
+    "2024-01-20",
+    199,
+    "Utilities"
+   ],
+   [
+    21,
+    "2024-01-21",
+    30,
+    "Hawker Centre"
+   ],
+   [
+    22,
+    "2024-01-22",
+    50,
+    "MRT Top-up"
+   ],
+   [
+    23,
+    "2024-01-23",
+    30,
+    "Grab"
+   ],
+   [
+    24,
+    "2024-01-24",
+    450,
+    "HDB Town Council"
+   ],
+   [
+    25,
+    "2024-01-25",
+    6750,
+    "Salary Credit"
+   ],
+   [
+    26,
+    "2024-02-26",
+    85,
+    "NTUC FairPrice"
+   ],
+   [
+    27,
+    "2024-02-27",
+    1098,
+    "Overseas"
+   ],
+   [
+    28,
+    "2024-02-28",
+    59,
+    "Dining"
+   ],
+   [
+    29,
+    "2024-02-01",
+    526,
+    "Retail"
+   ],
+   [
+    30,
+    "2024-02-02",
+    209,
+    "Utilities"
+   ],
+   [
+    31,
+    "2024-02-03",
+    140,
+    "Hawker Centre"
+   ],
+   [
+    32,
+    "2024-02-04",
+    50,
+    "MRT Top-up"
+   ],
+   [
+    33,
+    "2024-02-05",
+    10,
+    "Grab"
+   ],
+   [
+    34,
+    "2024-02-06",
+    450,
+    "HDB Town Council"
+   ],
+   [
+    35,
+    "2024-02-07",
+    8250,
+    "Salary Credit"
+   ],
+   [
+    36,
+    "2024-02-08",
+    195,
+    "NTUC FairPrice"
+   ],
+   [
+    37,
+    "2024-02-09",
+    1328,
+    "Overseas"
+   ],
+   [
+    38,
+    "2024-02-10",
+    129,
+    "Dining"
+   ],
+   [
+    39,
+    "2024-02-11",
+    196,
+    "Retail"
+   ],
+   [
+    40,
+    "2024-02-12",
+    219,
+    "Utilities"
+   ]
+  ]
+ },
+ "38": {
+  "columns": [
+   "account_id",
+   "customer_name",
+   "opened_date",
+   "days_open"
+  ],
+  "values": [
+   [
+    33,
+    "Anand Krishnaswamy",
+    "2014-01-15",
+    3819
+   ],
+   [
+    23,
+    "Wong Ah Kow",
+    "2014-02-01",
+    3802
+   ],
+   [
+    34,
+    "Anand Krishnaswamy",
+    "2015-01-15",
+    3454
+   ],
+   [
+    24,
+    "Wong Ah Kow",
+    "2015-02-01",
+    3437
+   ],
+   [
+    7,
+    "James Lim",
+    "2015-06-15",
+    3303
+   ],
+   [
+    17,
+    "Suresh Pillai",
+    "2016-05-01",
+    2982
+   ],
+   [
+    8,
+    "James Lim",
+    "2016-06-15",
+    2937
+   ],
+   [
+    31,
+    "Lim Boon Keng",
+    "2017-04-10",
+    2638
+   ],
+   [
+    18,
+    "Suresh Pillai",
+    "2017-05-01",
+    2617
+   ],
+   [
+    11,
+    "Zhang Wei",
+    "2017-07-20",
+    2537
+   ],
+   [
+    32,
+    "Lim Boon Keng",
+    "2018-04-10",
+    2273
+   ],
+   [
+    12,
+    "Zhang Wei",
+    "2018-07-20",
+    2172
+   ],
+   [
+    27,
+    "David Chua",
+    "2018-09-01",
+    2129
+   ],
+   [
+    5,
+    "Aisha Binte Yusof",
+    "2018-12-01",
+    2038
+   ],
+   [
+    1,
+    "Tan Wei Ling",
+    "2019-04-01",
+    1917
+   ],
+   [
+    37,
+    "Rajan Selvam",
+    "2019-07-01",
+    1826
+   ],
+   [
+    15,
+    "Chen Mei Ling",
+    "2019-09-01",
+    1764
+   ],
+   [
+    28,
+    "David Chua",
+    "2019-09-01",
+    1764
+   ],
+   [
+    6,
+    "Aisha Binte Yusof",
+    "2019-12-01",
+    1673
+   ],
+   [
+    2,
+    "Tan Wei Ling",
+    "2020-04-01",
+    1551
+   ],
+   [
+    39,
+    "Michelle Koh",
+    "2020-05-01",
+    1521
+   ],
+   [
+    38,
+    "Rajan Selvam",
+    "2020-07-01",
+    1460
+   ],
+   [
+    3,
+    "Rajesh Nair",
+    "2020-08-10",
+    1420
+   ],
+   [
+    16,
+    "Chen Mei Ling",
+    "2020-09-01",
+    1398
+   ],
+   [
+    21,
+    "Kavitha Rajan",
+    "2020-12-01",
+    1307
+   ],
+   [
+    40,
+    "Michelle Koh",
+    "2021-05-01",
+    1156
+   ],
+   [
+    25,
+    "Nur Hidayah",
+    "2021-06-15",
+    1111
+   ],
+   [
+    4,
+    "Rajesh Nair",
+    "2021-08-10",
+    1055
+   ],
+   [
+    9,
+    "Priya Krishnamurthy",
+    "2021-10-05",
+    999
+   ],
+   [
+    35,
+    "Fiona Tan",
+    "2021-11-01",
+    972
+   ],
+   [
+    22,
+    "Kavitha Rajan",
+    "2021-12-01",
+    942
+   ],
+   [
+    13,
+    "Muhammad Farhan",
+    "2022-02-01",
+    880
+   ],
+   [
+    26,
+    "Nur Hidayah",
+    "2022-06-15",
+    746
+   ],
+   [
+    29,
+    "Siti Rahimah",
+    "2022-08-01",
+    699
+   ],
+   [
+    10,
+    "Priya Krishnamurthy",
+    "2022-10-05",
+    634
+   ],
+   [
+    36,
+    "Fiona Tan",
+    "2022-11-01",
+    607
+   ],
+   [
+    14,
+    "Muhammad Farhan",
+    "2023-02-01",
+    515
+   ],
+   [
+    19,
+    "Lee Hui Min",
+    "2023-03-15",
+    473
+   ],
+   [
+    30,
+    "Siti Rahimah",
+    "2023-08-01",
+    334
+   ],
+   [
+    20,
+    "Lee Hui Min",
+    "2024-03-15",
+    107
+   ]
+  ]
+ },
+ "39": {
+  "columns": [
+   "transaction_id",
+   "customer_name",
+   "amount",
+   "merchant_category"
+  ],
+  "values": [
+   [
+    35,
+    "Fiona Tan",
+    8250,
+    "Salary Credit"
+   ],
+   [
+    75,
+    "Fiona Tan",
+    8250,
+    "Salary Credit"
+   ],
+   [
+    115,
+    "Fiona Tan",
+    8250,
+    "Salary Credit"
+   ],
+   [
+    25,
+    "Nur Hidayah",
+    6750,
+    "Salary Credit"
+   ],
+   [
+    65,
+    "Nur Hidayah",
+    6750,
+    "Salary Credit"
+   ],
+   [
+    105,
+    "Nur Hidayah",
+    6750,
+    "Salary Credit"
+   ],
+   [
+    145,
+    "Nur Hidayah",
+    6750,
+    "Salary Credit"
+   ],
+   [
+    15,
+    "Chen Mei Ling",
+    5250,
+    "Salary Credit"
+   ],
+   [
+    55,
+    "Chen Mei Ling",
+    5250,
+    "Salary Credit"
+   ],
+   [
+    95,
+    "Chen Mei Ling",
+    5250,
+    "Salary Credit"
+   ],
+   [
+    135,
+    "Chen Mei Ling",
+    5250,
+    "Salary Credit"
+   ],
+   [
+    5,
+    "Aisha Binte Yusof",
+    3750,
+    "Salary Credit"
+   ],
+   [
+    45,
+    "Aisha Binte Yusof",
+    3750,
+    "Salary Credit"
+   ],
+   [
+    85,
+    "Aisha Binte Yusof",
+    3750,
+    "Salary Credit"
+   ],
+   [
+    125,
+    "Aisha Binte Yusof",
+    3750,
+    "Salary Credit"
+   ],
+   [
+    87,
+    "James Lim",
+    2478,
+    "Overseas"
+   ],
+   [
+    77,
+    "Rajan Selvam",
+    2248,
+    "Overseas"
+   ],
+   [
+    67,
+    "David Chua",
+    2018,
+    "Overseas"
+   ],
+   [
+    147,
+    "David Chua",
+    1858,
+    "Overseas"
+   ],
+   [
+    57,
+    "Suresh Pillai",
+    1788,
+    "Overseas"
+   ]
+  ]
+ },
+ "40": {
+  "columns": [
+   "customer_name",
+   "segment",
+   "credit_score"
+  ],
+  "values": [
+   [
+    "Lim Boon Keng",
+    "Priority",
+    790
+   ],
+   [
+    "Tan Wei Ling",
+    "Priority",
+    780
+   ],
+   [
+    "Chen Mei Ling",
+    "Priority",
+    760
+   ],
+   [
+    "Michelle Koh",
+    "Priority",
+    755
+   ],
+   [
+    "Kavitha Rajan",
+    "Priority",
+    740
+   ],
+   [
+    "David Chua",
+    "SME",
+    710
+   ],
+   [
+    "Zhang Wei",
+    "SME",
+    700
+   ],
+   [
+    "Rajan Selvam",
+    "SME",
+    690
+   ],
+   [
+    "Suresh Pillai",
+    "SME",
+    680
+   ],
+   [
+    "Rajesh Nair",
+    "Mass",
+    650
+   ],
+   [
+    "Fiona Tan",
+    "Mass",
+    640
+   ],
+   [
+    "Muhammad Farhan",
+    "Mass",
+    620
+   ],
+   [
+    "Nur Hidayah",
+    "Mass",
+    610
+   ],
+   [
+    "Priya Krishnamurthy",
+    "Mass",
+    590
+   ],
+   [
+    "Siti Rahimah",
+    "Mass",
+    570
+   ],
+   [
+    "Lee Hui Min",
+    "Mass",
+    550
+   ]
+  ]
+ },
+ "41": {
+  "columns": [
+   "vessel_name",
+   "vessel_type",
+   "flag_state",
+   "dwt_tonnes"
+  ],
+  "values": [
+   [
+    "MV Harbour Grace",
+    "Bulk Carrier",
+    "SGP",
+    82000
+   ],
+   [
+    "MV Straits Eagle",
+    "Bulk Carrier",
+    "SGP",
+    75000
+   ],
+   [
+    "MV Trade Winds",
+    "Bulk Carrier",
+    "PAN",
+    68000
+   ],
+   [
+    "MV Pacific Triumph",
+    "Container",
+    "PAN",
+    62000
+   ],
+   [
+    "MV Marina Star",
+    "Tanker",
+    "SGP",
+    55000
+   ],
+   [
+    "MV Ocean Venture",
+    "Container",
+    "LBR",
+    50000
+   ],
+   [
+    "MV Sentosa Spirit",
+    "Tanker",
+    "SGP",
+    48000
+   ],
+   [
+    "MV Lion Prosperity",
+    "Container",
+    "SGP",
+    45000
+   ],
+   [
+    "MV Coral Princess",
+    "Tanker",
+    "MHL",
+    40000
+   ],
+   [
+    "MV Eastern Promise",
+    "Container",
+    "BHS",
+    35000
+   ],
+   [
+    "MV Golden Lion",
+    "RORO",
+    "SGP",
+    28000
+   ],
+   [
+    "MV Raffles Mariner",
+    "RORO",
+    "SGP",
+    22000
+   ]
+  ]
+ },
+ "42": {
+  "columns": [
+   "shipment_id",
+   "vessel_name",
+   "origin_port",
+   "destination_port",
+   "cargo_value_usd"
+  ],
+  "values": [
+   [
+    13,
+    "MV Marina Star",
+    "Singapore",
+    "Los Angeles",
+    6800000
+   ],
+   [
+    21,
+    "MV Trade Winds",
+    "Ho Chi Minh City",
+    "Los Angeles",
+    2800000
+   ],
+   [
+    5,
+    "MV Golden Lion",
+    "Jakarta",
+    "Sydney",
+    950000
+   ]
+  ]
+ },
+ "43": {
+  "columns": [
+   "customer_name",
+   "segment",
+   "facility_count",
+   "total_facility",
+   "total_utilised",
+   "utilisation_pct"
+  ],
+  "values": [
+   [
+    "Tan Wei Ling",
+    "Priority",
+    1,
+    500000,
+    450000,
+    90
+   ],
+   [
+    "Anand Krishnaswamy",
+    "Private",
+    1,
+    6000000,
+    5400000,
+    90
+   ],
+   [
+    "Zhang Wei",
+    "SME",
+    2,
+    5800000,
+    4800000,
+    82.8
+   ],
+   [
+    "Suresh Pillai",
+    "SME",
+    2,
+    5200000,
+    4250000,
+    81.7
+   ],
+   [
+    "Rajan Selvam",
+    "SME",
+    2,
+    6700000,
+    5050000,
+    75.4
+   ],
+   [
+    "Aisha Binte Yusof",
+    "Priority",
+    1,
+    1200000,
+    800000,
+    66.7
+   ],
+   [
+    "David Chua",
+    "SME",
+    2,
+    5300000,
+    3000000,
+    56.6
+   ],
+   [
+    "James Lim",
+    "Private",
+    1,
+    1500000,
+    750000,
+    50
+   ],
+   [
+    "Lim Boon Keng",
+    "Priority",
+    1,
+    750000,
+    300000,
+    40
+   ]
+  ]
+ },
+ "44": {
+  "columns": [
+   "vessel_name",
+   "vessel_type",
+   "shipment_count",
+   "total_cargo_value",
+   "rank_in_type"
+  ],
+  "values": [
+   [
+    "MV Trade Winds",
+    "Bulk Carrier",
+    2,
+    4200000,
+    1
+   ],
+   [
+    "MV Straits Eagle",
+    "Bulk Carrier",
+    3,
+    1970000,
+    2
+   ],
+   [
+    "MV Harbour Grace",
+    "Bulk Carrier",
+    2,
+    1840000,
+    3
+   ],
+   [
+    "MV Lion Prosperity",
+    "Container",
+    3,
+    7700000,
+    1
+   ],
+   [
+    "MV Ocean Venture",
+    "Container",
+    2,
+    5150000,
+    2
+   ],
+   [
+    "MV Pacific Triumph",
+    "Container",
+    2,
+    4100000,
+    3
+   ],
+   [
+    "MV Eastern Promise",
+    "Container",
+    2,
+    1190000,
+    4
+   ],
+   [
+    "MV Golden Lion",
+    "RORO",
+    2,
+    2650000,
+    1
+   ],
+   [
+    "MV Raffles Mariner",
+    "RORO",
+    1,
+    890000,
+    2
+   ],
+   [
+    "MV Marina Star",
+    "Tanker",
+    3,
+    15900000,
+    1
+   ],
+   [
+    "MV Coral Princess",
+    "Tanker",
+    2,
+    13600000,
+    2
+   ],
+   [
+    "MV Sentosa Spirit",
+    "Tanker",
+    1,
+    7200000,
+    3
+   ]
+  ]
+ },
+ "45": {
+  "columns": [
+   "customer_name",
+   "segment",
+   "total_balance",
+   "total_transacted",
+   "estimated_ltv"
+  ],
+  "values": [
+   [
+    "Anand Krishnaswamy",
+    "Private",
+    3175000,
+    1410,
+    47626.41
+   ],
+   [
+    "Wong Ah Kow",
+    "Private",
+    2300000,
+    1890,
+    34501.89
+   ],
+   [
+    "James Lim",
+    "Private",
+    1850000,
+    6378,
+    27756.38
+   ],
+   [
+    "Zhang Wei",
+    "SME",
+    133500,
+    720,
+    2003.22
+   ],
+   [
+    "Lim Boon Keng",
+    "Priority",
+    130000,
+    490,
+    1950.49
+   ],
+   [
+    "Suresh Pillai",
+    "SME",
+    113000,
+    5428,
+    1700.43
+   ],
+   [
+    "Michelle Koh",
+    "Priority",
+    103000,
+    1255,
+    1546.26
+   ],
+   [
+    "Aisha Binte Yusof",
+    "Priority",
+    100760,
+    15500,
+    1526.9
+   ],
+   [
+    "Rajan Selvam",
+    "SME",
+    89500,
+    5071,
+    1347.57
+   ],
+   [
+    "Chen Mei Ling",
+    "Priority",
+    77300,
+    21340,
+    1180.84
+   ],
+   [
+    "David Chua",
+    "SME",
+    67000,
+    6328,
+    1011.33
+   ],
+   [
+    "Tan Wei Ling",
+    "Priority",
+    50230.5,
+    480,
+    753.94
+   ],
+   [
+    "Kavitha Rajan",
+    "Priority",
+    49300,
+    560,
+    740.06
+   ],
+   [
+    "Fiona Tan",
+    "Mass",
+    2700,
+    25055,
+    65.56
+   ],
+   [
+    "Nur Hidayah",
+    "Mass",
+    950,
+    27580,
+    41.83
+   ],
+   [
+    "Rajesh Nair",
+    "Mass",
+    1500,
+    1870,
+    24.37
+   ],
+   [
+    "Muhammad Farhan",
+    "Mass",
+    990,
+    1880,
+    16.73
+   ],
+   [
+    "Priya Krishnamurthy",
+    "Mass",
+    520,
+    2170,
+    9.97
+   ],
+   [
+    "Siti Rahimah",
+    "Mass",
+    310,
+    2010,
+    6.66
+   ],
+   [
+    "Lee Hui Min",
+    "Mass",
+    230,
+    2340,
+    5.79
+   ]
+  ]
+ },
+ "46": {
+  "columns": [
+   "customer_name",
+   "segment",
+   "avg_transaction",
+   "largest_transaction",
+   "anomaly_ratio"
+  ],
+  "values": [
+   [
+    "James Lim",
+    "Private",
+    797.25,
+    2478,
+    3.1
+   ]
+  ]
+ },
+ "47": {
+  "columns": [
+   "transaction_date",
+   "daily_amount",
+   "rolling_30d"
+  ],
+  "values": [
+   [
+    "2024-01-02",
+    50,
+    50
+   ],
+   [
+    "2024-01-03",
+    10,
+    60
+   ],
+   [
+    "2024-01-06",
+    65,
+    125
+   ],
+   [
+    "2024-01-08",
+    69,
+    194
+   ],
+   [
+    "2024-01-09",
+    186,
+    380
+   ],
+   [
+    "2024-01-11",
+    120,
+    500
+   ],
+   [
+    "2024-01-12",
+    50,
+    550
+   ],
+   [
+    "2024-01-14",
+    450,
+    1000
+   ],
+   [
+    "2024-01-17",
+    868,
+    1868
+   ],
+   [
+    "2024-01-18",
+    139,
+    2007
+   ],
+   [
+    "2024-01-20",
+    199,
+    2206
+   ],
+   [
+    "2024-01-21",
+    30,
+    2236
+   ],
+   [
+    "2024-01-23",
+    30,
+    2266
+   ],
+   [
+    "2024-01-24",
+    450,
+    2716
+   ],
+   [
+    "2024-02-01",
+    526,
+    3242
+   ],
+   [
+    "2024-02-02",
+    209,
+    3451
+   ],
+   [
+    "2024-02-04",
+    50,
+    3501
+   ],
+   [
+    "2024-02-05",
+    10,
+    3511
+   ],
+   [
+    "2024-02-08",
+    195,
+    3706
+   ],
+   [
+    "2024-02-10",
+    129,
+    3835
+   ],
+   [
+    "2024-02-11",
+    196,
+    4031
+   ],
+   [
+    "2024-02-13",
+    50,
+    4081
+   ],
+   [
+    "2024-02-14",
+    50,
+    4131
+   ],
+   [
+    "2024-02-16",
+    450,
+    4581
+   ],
+   [
+    "2024-02-19",
+    1558,
+    6139
+   ],
+   [
+    "2024-02-20",
+    49,
+    6188
+   ],
+   [
+    "2024-02-22",
+    229,
+    6417
+   ],
+   [
+    "2024-02-26",
+    85,
+    6502
+   ],
+   [
+    "2024-02-27",
+    1098,
+    7600
+   ],
+   [
+    "2024-03-01",
+    1788,
+    9388
+   ]
+  ]
+ },
+ "48": {
+  "columns": [
+   "month_num",
+   "remaining_balance"
+  ],
+  "values": [
+   [
+    1,
+    380000
+   ],
+   [
+    2,
+    379031.67
+   ],
+   [
+    3,
+    378061.32
+   ],
+   [
+    4,
+    377088.95
+   ],
+   [
+    5,
+    376114.55
+   ],
+   [
+    6,
+    375138.12
+   ],
+   [
+    7,
+    374159.66
+   ],
+   [
+    8,
+    373179.16
+   ],
+   [
+    9,
+    372196.62
+   ],
+   [
+    10,
+    371212.03
+   ],
+   [
+    11,
+    370225.39
+   ],
+   [
+    12,
+    369236.69
+   ]
+  ]
+ },
+ "49": {
+  "columns": [
+   "cohort_year",
+   "customers_acquired",
+   "total_accounts",
+   "avg_balance_per_customer"
+  ],
+  "values": [
+   [
+    "2013",
+    1,
+    2,
+    3175000
+   ],
+   [
+    "2014",
+    1,
+    2,
+    2300000
+   ],
+   [
+    "2015",
+    1,
+    2,
+    1850000
+   ],
+   [
+    "2016",
+    1,
+    2,
+    113000
+   ],
+   [
+    "2017",
+    2,
+    4,
+    131750
+   ],
+   [
+    "2018",
+    2,
+    4,
+    83880
+   ],
+   [
+    "2019",
+    3,
+    6,
+    72343.5
+   ],
+   [
+    "2020",
+    3,
+    6,
+    51266.67
+   ],
+   [
+    "2021",
+    3,
+    6,
+    1390
+   ],
+   [
+    "2022",
+    2,
+    4,
+    650
+   ],
+   [
+    "2023",
+    1,
+    2,
+    230
+   ]
+  ]
+ },
+ "50": {
+  "columns": [
+   "risk_grade",
+   "loan_count",
+   "total_exposure",
+   "avg_rate",
+   "portfolio_pct"
+  ],
+  "values": [
+   [
+    "A",
+    5,
+    1880000,
+    2.5,
+    80.9
+   ],
+   [
+    "B",
+    5,
+    315000,
+    3.32,
+    13.6
+   ],
+   [
+    "C",
+    4,
+    68000,
+    5.5,
+    2.9
+   ],
+   [
+    "D",
+    1,
+    60000,
+    2.78,
+    2.6
+   ]
+  ]
+ },
+ "51": {
+  "columns": [
+   "customer_name",
+   "segment",
+   "join_date",
+   "last_transaction",
+   "dormant_accounts"
+  ],
+  "values": [
+   [
+    "Fiona Tan",
+    "Mass",
+    "2021-10-17",
+    "2024-05-04",
+    1
+   ],
+   [
+    "Lee Hui Min",
+    "Mass",
+    "2023-02-28",
+    "2024-06-28",
+    1
+   ],
+   [
+    "Muhammad Farhan",
+    "Mass",
+    "2022-01-18",
+    "2024-06-22",
+    1
+   ],
+   [
+    "Nur Hidayah",
+    "Mass",
+    "2021-05-30",
+    "2024-06-06",
+    1
+   ],
+   [
+    "Priya Krishnamurthy",
+    "Mass",
+    "2021-09-14",
+    "2024-06-18",
+    1
+   ]
+  ]
+ },
+ "52": {
+  "columns": [
+   "loan_id",
+   "customer_name",
+   "principal_amount",
+   "interest_rate",
+   "term_months",
+   "total_interest",
+   "total_repayment"
+  ],
+  "values": [
+   [
+    10,
+    "Lee Hui Min",
+    450000,
+    2.5,
+    300,
+    281250,
+    731250
+   ],
+   [
+    4,
+    "James Lim",
+    420000,
+    2.5,
+    300,
+    262500,
+    682500
+   ],
+   [
+    1,
+    "Tan Wei Ling",
+    380000,
+    2.5,
+    300,
+    237500,
+    617500
+   ],
+   [
+    7,
+    "Muhammad Farhan",
+    350000,
+    2.5,
+    240,
+    175000,
+    525000
+   ],
+   [
+    13,
+    "Nur Hidayah",
+    280000,
+    2.5,
+    240,
+    140000,
+    420000
+   ],
+   [
+    11,
+    "Kavitha Rajan",
+    95000,
+    2.78,
+    72,
+    15846,
+    110846
+   ],
+   [
+    2,
+    "Rajesh Nair",
+    85000,
+    2.78,
+    60,
+    11815,
+    96815
+   ],
+   [
+    14,
+    "David Chua",
+    55000,
+    2.78,
+    60,
+    7645,
+    62645
+   ],
+   [
+    6,
+    "Zhang Wei",
+    25000,
+    5.5,
+    36,
+    4125,
+    29125
+   ],
+   [
+    3,
+    "Aisha Binte Yusof",
+    15000,
+    5.5,
+    36,
+    2475,
+    17475
+   ]
+  ]
+ },
+ "53": {
+  "columns": [
+   "transaction_id",
+   "account_id",
+   "amount",
+   "merchant_category",
+   "account_avg",
+   "z_score"
+  ],
+  "values": [
+   [
+    128,
+    8,
+    159,
+    "Dining",
+    76.5,
+    1.66
+   ],
+   [
+    89,
+    9,
+    546,
+    "Retail",
+    331,
+    1.53
+   ],
+   [
+    16,
+    16,
+    175,
+    "NTUC FairPrice",
+    85,
+    1.52
+   ],
+   [
+    150,
+    30,
+    229,
+    "Utilities",
+    206.5,
+    1.52
+   ],
+   [
+    83,
+    3,
+    30,
+    "Grab",
+    17.5,
+    1.51
+   ],
+   [
+    63,
+    23,
+    10,
+    "Grab",
+    22.5,
+    -1.51
+   ],
+   [
+    10,
+    10,
+    189,
+    "Utilities",
+    211.5,
+    -1.52
+   ],
+   [
+    131,
+    11,
+    40,
+    "Hawker Centre",
+    130,
+    -1.52
+   ]
+  ]
+ },
+ "54": {
+  "columns": [
+   "total_customers",
+   "active_accounts",
+   "total_deposits_sgd",
+   "total_loans_sgd",
+   "net_position_sgd",
+   "june_transactions",
+   "salary_inflow_sgd"
+  ],
+  "values": [
+   [
+    20,
+    32,
+    8241301,
+    2173000,
+    6068301,
+    25,
+    87750
+   ]
+  ]
+ },
+ "55": {
+  "columns": [
+   "port",
+   "shipment_count",
+   "total_cargo_value",
+   "cargo_rank"
+  ],
+  "values": [
+   [
+    "Singapore",
+    11,
+    46390000,
+    1
+   ],
+   [
+    "Rotterdam",
+    4,
+    15900000,
+    2
+   ],
+   [
+    "Dubai",
+    4,
+    13350000,
+    3
+   ],
+   [
+    "Los Angeles",
+    3,
+    11400000,
+    4
+   ],
+   [
+    "Ho Chi Minh City",
+    3,
+    8300000,
+    5
+   ],
+   [
+    "Busan",
+    4,
+    8100000,
+    6
+   ],
+   [
+    "Sydney",
+    4,
+    7500000,
+    7
+   ],
+   [
+    "Hamburg",
+    3,
+    6500000,
+    8
+   ],
+   [
+    "Port Klang",
+    4,
+    4330000,
+    9
+   ],
+   [
+    "Bangkok",
+    4,
+    3850000,
+    10
+   ],
+   [
+    "Shanghai",
+    3,
+    3640000,
+    11
+   ],
+   [
+    "Jakarta",
+    3,
+    3520000,
+    12
+   ]
+  ]
+ },
+ "56": {
+  "columns": [
+   "departure_date",
+   "daily_revenue_usd",
+   "revenue_7d_avg_usd"
+  ],
+  "values": [
+   [
+    "2024-01-05",
+    2500000,
+    2500000
+   ],
+   [
+    "2024-01-10",
+    800000,
+    1650000
+   ],
+   [
+    "2024-01-15",
+    4200000,
+    2500000
+   ],
+   [
+    "2024-02-01",
+    1800000,
+    2325000
+   ],
+   [
+    "2024-02-10",
+    950000,
+    2050000
+   ],
+   [
+    "2024-02-15",
+    1100000,
+    1891667
+   ],
+   [
+    "2024-02-20",
+    3200000,
+    2078571
+   ],
+   [
+    "2024-03-01",
+    5100000,
+    2450000
+   ],
+   [
+    "2024-03-05",
+    1400000,
+    2535714
+   ],
+   [
+    "2024-03-10",
+    760000,
+    2044286
+   ],
+   [
+    "2024-03-15",
+    2100000,
+    2087143
+   ],
+   [
+    "2024-03-20",
+    620000,
+    2040000
+   ],
+   [
+    "2024-04-01",
+    6800000,
+    2854286
+   ],
+   [
+    "2024-04-05",
+    2300000,
+    2725714
+   ],
+   [
+    "2024-04-10",
+    1700000,
+    2240000
+   ],
+   [
+    "2024-04-15",
+    890000,
+    2167143
+   ],
+   [
+    "2024-04-20",
+    7200000,
+    3087143
+   ],
+   [
+    "2024-04-25",
+    740000,
+    2892857
+   ],
+   [
+    "2024-05-01",
+    1950000,
+    3082857
+   ],
+   [
+    "2024-05-05",
+    8500000,
+    3325714
+   ],
+   [
+    "2024-05-10",
+    2800000,
+    3397143
+   ],
+   [
+    "2024-05-15",
+    430000,
+    3215714
+   ],
+   [
+    "2024-05-20",
+    3100000,
+    3531429
+   ],
+   [
+    "2024-05-25",
+    550000,
+    2581429
+   ],
+   [
+    "2024-06-01",
+    4900000,
+    3175714
+   ]
+  ]
+ },
+ "57": {
+  "columns": [
+   "cargo_type",
+   "vessel_name",
+   "cargo_value_usd",
+   "departure_date",
+   "revenue_rank"
+  ],
+  "values": [
+   [
+    "Consumer Goods",
+    "MV Pacific Triumph",
+    2300000,
+    "2024-04-05",
+    1
+   ],
+   [
+    "Consumer Goods",
+    "MV Pacific Triumph",
+    1800000,
+    "2024-02-01",
+    2
+   ],
+   [
+    "Crude Oil",
+    "MV Coral Princess",
+    8500000,
+    "2024-05-05",
+    1
+   ],
+   [
+    "Crude Oil",
+    "MV Sentosa Spirit",
+    7200000,
+    "2024-04-20",
+    2
+   ],
+   [
+    "Electronics",
+    "MV Ocean Venture",
+    3200000,
+    "2024-02-20",
+    1
+   ],
+   [
+    "Electronics",
+    "MV Lion Prosperity",
+    3100000,
+    "2024-05-20",
+    2
+   ],
+   [
+    "Grain",
+    "MV Harbour Grace",
+    1100000,
+    "2024-02-15",
+    1
+   ],
+   [
+    "Grain",
+    "MV Straits Eagle",
+    800000,
+    "2024-01-10",
+    2
+   ],
+   [
+    "Steel",
+    "MV Trade Winds",
+    2800000,
+    "2024-05-10",
+    1
+   ],
+   [
+    "Steel",
+    "MV Golden Lion",
+    1700000,
+    "2024-04-10",
+    2
+   ]
+  ]
+ },
+ "58": {
+  "columns": [
+   "ab_test_group",
+   "total_customers",
+   "converted",
+   "conversion_rate_pct"
+  ],
+  "values": [
+   [
+    "A",
+    10,
+    4,
+    40
+   ],
+   [
+    "B",
+    10,
+    2,
+    20
+   ]
+  ]
+ },
+ "59": {
+  "columns": [
+   "month",
+   "monthly_revenue_usd",
+   "prev_month_revenue_usd",
+   "mom_growth_pct"
+  ],
+  "values": [
+   [
+    "2024-01",
+    7500000,
+    null,
+    null
+   ],
+   [
+    "2024-02",
+    7050000,
+    7500000,
+    -6
+   ],
+   [
+    "2024-03",
+    9980000,
+    7050000,
+    41.6
+   ],
+   [
+    "2024-04",
+    19630000,
+    9980000,
+    96.7
+   ],
+   [
+    "2024-05",
+    17330000,
+    19630000,
+    -11.7
+   ],
+   [
+    "2024-06",
+    4900000,
+    17330000,
+    -71.7
+   ]
+  ]
+ },
+ "60": {
+  "columns": [
+   "vessel_name",
+   "vessel_type",
+   "departure_date",
+   "next_departure",
+   "idle_days"
+  ],
+  "values": [
+   [
+    "MV Coral Princess",
+    "Tanker",
+    "2024-03-01",
+    "2024-05-05",
+    65
+   ],
+   [
+    "MV Eastern Promise",
+    "Container",
+    "2024-03-10",
+    "2024-05-15",
+    66
+   ],
+   [
+    "MV Golden Lion",
+    "RORO",
+    "2024-02-10",
+    "2024-04-10",
+    60
+   ],
+   [
+    "MV Harbour Grace",
+    "Bulk Carrier",
+    "2024-02-15",
+    "2024-04-25",
+    70
+   ],
+   [
+    "MV Lion Prosperity",
+    "Container",
+    "2024-01-05",
+    "2024-03-15",
+    70
+   ],
+   [
+    "MV Lion Prosperity",
+    "Container",
+    "2024-03-15",
+    "2024-05-20",
+    66
+   ],
+   [
+    "MV Marina Star",
+    "Tanker",
+    "2024-01-15",
+    "2024-04-01",
+    77
+   ],
+   [
+    "MV Marina Star",
+    "Tanker",
+    "2024-04-01",
+    "2024-06-01",
+    61
+   ],
+   [
+    "MV Ocean Venture",
+    "Container",
+    "2024-02-20",
+    "2024-05-01",
+    71
+   ],
+   [
+    "MV Pacific Triumph",
+    "Container",
+    "2024-02-01",
+    "2024-04-05",
+    64
+   ],
+   [
+    "MV Straits Eagle",
+    "Bulk Carrier",
+    "2024-01-10",
+    "2024-03-20",
+    70
+   ],
+   [
+    "MV Straits Eagle",
+    "Bulk Carrier",
+    "2024-03-20",
+    "2024-05-25",
+    66
+   ],
+   [
+    "MV Trade Winds",
+    "Bulk Carrier",
+    "2024-03-05",
+    "2024-05-10",
+    66
+   ]
+  ]
+ },
+ "61": {
+  "columns": [
+   "segment",
+   "median_balance"
+  ],
+  "values": [
+   [
+    "Private",
+    962500
+   ],
+   [
+    "SME",
+    35000
+   ],
+   [
+    "Priority",
+    30050
+   ],
+   [
+    "Mass",
+    305
+   ]
+  ]
+ },
+ "62": {
+  "columns": [
+   "month",
+   "paynow",
+   "fast",
+   "giro",
+   "card",
+   "atm"
+  ],
+  "values": [
+   [
+    "2024-01",
+    4,
+    4,
+    4,
+    3,
+    4
+   ],
+   [
+    "2024-02",
+    3,
+    3,
+    3,
+    4,
+    4
+   ],
+   [
+    "2024-03",
+    4,
+    4,
+    4,
+    3,
+    3
+   ],
+   [
+    "2024-04",
+    4,
+    3,
+    3,
+    4,
+    4
+   ],
+   [
+    "2024-05",
+    3,
+    4,
+    4,
+    4,
+    3
+   ],
+   [
+    "2024-06",
+    4,
+    4,
+    3,
+    3,
+    4
+   ]
+  ]
+ },
+ "63": {
+  "columns": [
+   "month",
+   "revenue_musd",
+   "moving_avg",
+   "rolling_3m_vol"
+  ],
+  "values": [
+   [
+    "2024-01",
+    7.5,
+    7.5,
+    0
+   ],
+   [
+    "2024-02",
+    7.05,
+    7.28,
+    0.22
+   ],
+   [
+    "2024-03",
+    9.98,
+    8.18,
+    1.29
+   ],
+   [
+    "2024-04",
+    19.63,
+    12.22,
+    5.37
+   ],
+   [
+    "2024-05",
+    17.33,
+    15.65,
+    4.12
+   ],
+   [
+    "2024-06",
+    4.9,
+    13.95,
+    6.47
+   ]
+  ]
+ },
+ "64": {
+  "columns": [
+   "tranche",
+   "loan_count",
+   "avg_principal",
+   "avg_rate_pct",
+   "total_exposure",
+   "default_count"
+  ],
+  "values": [
+   [
+    1,
+    4,
+    400000,
+    2.5,
+    1600000,
+    0
+   ],
+   [
+    2,
+    4,
+    132500,
+    2.71,
+    530000,
+    0
+   ],
+   [
+    3,
+    4,
+    40000,
+    4.14,
+    160000,
+    1
+   ],
+   [
+    4,
+    3,
+    11000,
+    5.5,
+    33000,
+    0
+   ]
+  ]
+ },
+ "65": {
+  "columns": [
+   "month",
+   "total_credits",
+   "total_debits",
+   "net_flow",
+   "running_net_balance"
+  ],
+  "values": [
+   [
+    "2024-01",
+    17638,
+    2716,
+    14922,
+    14922
+   ],
+   [
+    "2024-02",
+    14687,
+    4884,
+    9803,
+    24725
+   ],
+   [
+    "2024-03",
+    23176,
+    4278,
+    18898,
+    43623
+   ],
+   [
+    "2024-04",
+    11077,
+    6954,
+    4123,
+    47746
+   ],
+   [
+    "2024-05",
+    20040,
+    3964,
+    16076,
+    63822
+   ],
+   [
+    "2024-06",
+    14317,
+    6024,
+    8293,
+    72115
+   ]
+  ]
+ },
+ "66": {
+  "columns": [
+   "vessel_name",
+   "vessel_type",
+   "flag_state",
+   "dwt_tonnes"
+  ],
+  "values": [
+   [
+    "MV Trade Winds",
+    "Bulk Carrier",
+    "PAN",
+    68000
+   ],
+   [
+    "MV Ocean Venture",
+    "Container",
+    "LBR",
+    50000
+   ],
+   [
+    "MV Coral Princess",
+    "Tanker",
+    "MHL",
+    40000
+   ],
+   [
+    "MV Eastern Promise",
+    "Container",
+    "BHS",
+    35000
+   ]
+  ]
+ },
+ "67": {
+  "columns": [
+   "customer_name",
+   "segment",
+   "credit_score",
+   "total_deposits"
+  ],
+  "values": [
+   [
+    "Anand Krishnaswamy",
+    "Private",
+    830,
+    3175000
+   ],
+   [
+    "Lim Boon Keng",
+    "Priority",
+    790,
+    130000
+   ],
+   [
+    "Michelle Koh",
+    "Priority",
+    755,
+    103000
+   ],
+   [
+    "Rajan Selvam",
+    "SME",
+    690,
+    89500
+   ],
+   [
+    "Fiona Tan",
+    "Mass",
+    640,
+    2700
+   ]
+  ]
+ },
+ "68": {
+  "columns": [
+   "cohort_month",
+   "cohort_size",
+   "retained_month2",
+   "retention_rate_pct"
+  ],
+  "values": [
+   [
+    "2024-01",
+    4,
+    3,
+    75
+   ],
+   [
+    "2024-02",
+    3,
+    2,
+    66.7
+   ],
+   [
+    "2024-03",
+    2,
+    1,
+    50
+   ],
+   [
+    "2024-04",
+    2,
+    0,
+    0
+   ]
+  ]
+ },
+ "69": {
+  "columns": [
+   "customer_id",
+   "total_sessions",
+   "longest_session_mins"
+  ],
+  "values": [
+   [
+    1,
+    4,
+    18
+   ],
+   [
+    2,
+    2,
+    22
+   ],
+   [
+    3,
+    4,
+    0
+   ],
+   [
+    4,
+    2,
+    25
+   ],
+   [
+    5,
+    3,
+    0
+   ],
+   [
+    6,
+    2,
+    12
+   ],
+   [
+    7,
+    2,
+    0
+   ],
+   [
+    8,
+    3,
+    20
+   ],
+   [
+    9,
+    2,
+    10
+   ],
+   [
+    10,
+    2,
+    8
+   ],
+   [
+    11,
+    2,
+    15
+   ]
+  ]
+ },
+ "70": {
+  "columns": [
+   "risk_grade",
+   "loan_count",
+   "total_principal",
+   "wa_rate_pct",
+   "portfolio_pct",
+   "cumulative_exposure"
+  ],
+  "values": [
+   [
+    "A",
+    5,
+    1880000,
+    2.5,
+    86.5,
+    1880000
+   ],
+   [
+    "B",
+    4,
+    245000,
+    2.89,
+    11.3,
+    2125000
+   ],
+   [
+    "C",
+    3,
+    48000,
+    5.5,
+    2.2,
+    2173000
+   ]
+  ]
+ },
+ "71": {
+  "columns": [
+   "loan_year",
+   "loan_count",
+   "total_disbursed",
+   "yoy_growth_pct"
+  ],
+  "values": [
+   [
+    "2018",
+    1,
+    450000,
+    null
+   ],
+   [
+    "2019",
+    1,
+    350000,
+    -22.2
+   ],
+   [
+    "2020",
+    2,
+    700000,
+    100
+   ],
+   [
+    "2021",
+    3,
+    200000,
+    -71.4
+   ],
+   [
+    "2022",
+    3,
+    545000,
+    172.5
+   ],
+   [
+    "2023",
+    4,
+    70000,
+    -87.2
+   ],
+   [
+    "2024",
+    1,
+    8000,
+    -88.6
+   ]
+  ]
+ },
+ "72": {
+  "columns": [
+   "stage",
+   "customer_count",
+   "conversion_pct"
+  ],
+  "values": [
+   [
+    "All Customers",
+    20,
+    100
+   ],
+   [
+    "Loan Applicants",
+    15,
+    75
+   ],
+   [
+    "Active Loan Holders",
+    12,
+    60
+   ],
+   [
+    "Active Home Loan Holders",
+    5,
+    25
+   ]
+  ]
+ },
+ "73": {
+  "columns": [
+   "account_id",
+   "customer_name",
+   "amount",
+   "first_salary_date"
+  ],
+  "values": [
+   [
+    5,
+    "Aisha Binte Yusof",
+    3750,
+    "2024-01-05"
+   ],
+   [
+    15,
+    "Chen Mei Ling",
+    5250,
+    "2024-01-15"
+   ],
+   [
+    25,
+    "Nur Hidayah",
+    6750,
+    "2024-01-25"
+   ],
+   [
+    35,
+    "Fiona Tan",
+    8250,
+    "2024-02-07"
+   ]
+  ]
+ },
+ "74": {
+  "columns": [
+   "loan_id",
+   "customer_name",
+   "principal_amount",
+   "interest_rate",
+   "accrued_interest_usd"
+  ],
+  "values": [
+   [
+    10,
+    "Lee Hui Min",
+    450000,
+    2.5,
+    87410.96
+   ],
+   [
+    7,
+    "Muhammad Farhan",
+    350000,
+    2.5,
+    63263.7
+   ],
+   [
+    4,
+    "James Lim",
+    420000,
+    2.5,
+    62626.03
+   ],
+   [
+    1,
+    "Tan Wei Ling",
+    380000,
+    2.5,
+    42502.74
+   ],
+   [
+    13,
+    "Nur Hidayah",
+    280000,
+    2.5,
+    39986.3
+   ],
+   [
+    2,
+    "Rajesh Nair",
+    85000,
+    2.78,
+    12048.06
+   ],
+   [
+    11,
+    "Kavitha Rajan",
+    95000,
+    2.78,
+    10947.49
+   ],
+   [
+    14,
+    "David Chua",
+    55000,
+    2.78,
+    7410.41
+   ],
+   [
+    6,
+    "Zhang Wei",
+    25000,
+    5.5,
+    4030.82
+   ],
+   [
+    3,
+    "Aisha Binte Yusof",
+    15000,
+    5.5,
+    2743.97
+   ],
+   [
+    9,
+    "Suresh Pillai",
+    10000,
+    5.5,
+    1473.7
+   ],
+   [
+    15,
+    "Siti Rahimah",
+    8000,
+    5.5,
+    1088.55
+   ]
+  ]
+ },
+ "75": {
+  "columns": [
+   "ab_test_group",
+   "actual_n",
+   "expected_n",
+   "deviation_pct",
+   "srm_check"
+  ],
+  "values": [
+   [
+    "A",
+    10,
+    10,
+    0,
+    "PASS"
+   ],
+   [
+    "B",
+    10,
+    10,
+    0,
+    "PASS"
+   ]
+  ]
+ },
+ "76": {
+  "columns": [
+   "month",
+   "shipments",
+   "revenue_m_usd",
+   "status"
+  ],
+  "values": [
+   [
+    "2024-01",
+    3,
+    7.5,
+    "Active"
+   ],
+   [
+    "2024-02",
+    4,
+    7.05,
+    "Active"
+   ],
+   [
+    "2024-03",
+    5,
+    9.98,
+    "Active"
+   ],
+   [
+    "2024-04",
+    6,
+    19.63,
+    "Active"
+   ],
+   [
+    "2024-05",
+    6,
+    17.33,
+    "Active"
+   ],
+   [
+    "2024-06",
+    1,
+    4.9,
+    "Active"
+   ]
+  ]
+ },
+ "77": {
+  "columns": [
+   "vessel_id",
+   "vessel_name",
+   "vessel_type",
+   "voyage_count",
+   "first_origin",
+   "last_origin"
+  ],
+  "values": [
+   [
+    1,
+    "MV Lion Prosperity",
+    "Container",
+    3,
+    "Singapore",
+    "Singapore"
+   ],
+   [
+    2,
+    "MV Straits Eagle",
+    "Bulk Carrier",
+    3,
+    "Port Klang",
+    "Bangkok"
+   ],
+   [
+    3,
+    "MV Marina Star",
+    "Tanker",
+    3,
+    "Singapore",
+    "Singapore"
+   ],
+   [
+    4,
+    "MV Pacific Triumph",
+    "Container",
+    2,
+    "Bangkok",
+    "Ho Chi Minh City"
+   ],
+   [
+    5,
+    "MV Golden Lion",
+    "RORO",
+    2,
+    "Jakarta",
+    "Port Klang"
+   ],
+   [
+    6,
+    "MV Harbour Grace",
+    "Bulk Carrier",
+    2,
+    "Singapore",
+    "Bangkok"
+   ],
+   [
+    7,
+    "MV Ocean Venture",
+    "Container",
+    2,
+    "Ho Chi Minh City",
+    "Jakarta"
+   ],
+   [
+    8,
+    "MV Coral Princess",
+    "Tanker",
+    2,
+    "Singapore",
+    "Singapore"
+   ],
+   [
+    9,
+    "MV Trade Winds",
+    "Bulk Carrier",
+    2,
+    "Port Klang",
+    "Ho Chi Minh City"
+   ],
+   [
+    10,
+    "MV Eastern Promise",
+    "Container",
+    2,
+    "Bangkok",
+    "Port Klang"
+   ],
+   [
+    11,
+    "MV Raffles Mariner",
+    "RORO",
+    1,
+    "Singapore",
+    "Singapore"
+   ],
+   [
+    12,
+    "MV Sentosa Spirit",
+    "Tanker",
+    1,
+    "Singapore",
+    "Singapore"
+   ]
+  ]
+ }
+}

@@ -12,7 +12,7 @@ export function epochOf(levelId: number): Epoch {
   return epochByLevel.get(levelId) ?? 'Expert';
 }
 
-export const XP_BY_EPOCH: Record<Epoch, number> = {
+const XP_BY_EPOCH: Record<Epoch, number> = {
   Foundational: 10,
   Intermediate: 15,
   Advanced: 20,
@@ -30,7 +30,7 @@ export const EPOCH_RANK: Record<Epoch, string> = {
   Expert: 'Managing Director',
 };
 
-export const SHIP_BY_EPOCH: Record<Epoch, { species: string; color: string; size: number }> = {
+const SHIP_BY_EPOCH: Record<Epoch, { species: string; color: string; size: number }> = {
   Foundational: { species: 'Tugboat',        color: '#c9a84c', size: 14 },
   Intermediate: { species: 'Cargo Ship',     color: '#60a5fa', size: 22 },
   Advanced:     { species: 'Container Ship', color: '#34d399', size: 30 },
@@ -78,7 +78,7 @@ export const RANK_LADDER: { name: string; minXp: number }[] = (() => {
   return ladder;
 })();
 
-export interface RankInfo {
+interface RankInfo {
   name: string;
   nextName: string | null;
   /** 0–1 progress towards the next rank (1 at the top rank). */

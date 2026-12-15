@@ -375,7 +375,7 @@ export default function SQLPanel({ onQueryRun }: SQLPanelProps) {
               <div
                 className="absolute z-50"
                 style={{
-                  bottom: 'calc(100% + 10px)',
+                  top: 'calc(100% + 10px)',
                   right: 0,
                   width: 280,
                   background: 'var(--lcb-black)',
