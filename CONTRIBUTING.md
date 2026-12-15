@@ -23,10 +23,10 @@ npm run build
 ## How validation works
 
 A level is solved when the user's query returns the same result as the level's
-`solutionQuery`, both executed against the seeded in-browser PostgreSQL
-database ([PGlite](https://pglite.dev), seeded by `src/lib/seed.ts`). Every
-query runs in a read-only transaction that is rolled back afterwards
-(`src/lib/sqlRunner.ts`). The comparison (`src/lib/validator.ts`):
+`solutionQuery`, both executed against the in-browser PostgreSQL database
+([PGlite](https://pglite.dev)) that `src/lib/seed.ts` seeds.
+`src/lib/sqlRunner.ts` runs every query in a read-only transaction and then
+rolls it back. The comparison (`src/lib/validator.ts`):
 
 - only permits a single read-only `SELECT`/`WITH` statement;
 - requires row order **only** when the solution query has a top-level
@@ -56,10 +56,11 @@ Levels live in `src/data/levels/` (one file per epoch, combined in
 6. **Run `npm test`.** The suite executes every solution against the real
    seed and fails if a solution errors, returns zero rows, or if a seed
    scaffold already passes validation. It also snapshots every solution's
-   output in `tests/__snapshots__/levels.test.ts.snap`; a new level adds its
-   snapshot on the first run. When you change a solution or the seed data on
-   purpose, review the diff and run `npx vitest -u`.
-7. **Write PostgreSQL.** Use `TO_CHAR(d, 'YYYY-MM')` / `DATE_TRUNC` for
+   output in `tests/__snapshots__/levels.test.ts.snap`. The first test run
+   after you add a level writes that level's snapshot. When you change a
+   solution or the seed data on purpose, review the snapshot diff, then run
+   `npx vitest -u`.
+7. **Write PostgreSQL.** Use `TO_CHAR(d, 'YYYY-MM')` or `DATE_TRUNC` for
    months, `date - date` for day counts, and `INTERVAL` for date arithmetic.
    `ROUND(x, n)` needs a `NUMERIC` argument, so cast floats with `::numeric`.
 

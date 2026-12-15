@@ -29,7 +29,7 @@ describe('runReadOnlyQuery', () => {
     const before = await customerCount();
     await expect(
       runReadOnlyQuery(db, 'WITH gone AS (DELETE FROM customers RETURNING *) SELECT * FROM gone')
-    ).rejects.toThrow('The terminal is read-only: queries cannot change data.');
+    ).rejects.toThrow('The terminal is read-only. Queries cannot change data.');
     expect(await customerCount()).toBe(before);
   });
 

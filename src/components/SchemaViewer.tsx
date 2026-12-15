@@ -146,11 +146,9 @@ const SCHEMA: Record<string, TableSchema> = {
   },
 };
 
-// The game runs PostgreSQL (PGlite in the browser); these are the manual
-// pages players need most.
 const PG_DOCS = [
   { label: 'SELECT syntax',                path: 'sql-select.html' },
-  { label: 'Functions & operators',        path: 'functions.html' },
+  { label: 'Functions and operators',      path: 'functions.html' },
   { label: 'Date/time functions',          path: 'functions-datetime.html' },
   { label: 'Formatting (TO_CHAR)',         path: 'functions-formatting.html' },
   { label: 'Aggregate functions',          path: 'functions-aggregate.html' },
@@ -274,14 +272,13 @@ export default function SchemaViewer() {
         )}
       </div>
 
-      {/* PostgreSQL syntax reference */}
       <details className="px-3 py-2" style={{ borderTop: '1px solid var(--lcb-border)' }}>
         <summary
           className="flex items-center gap-2 cursor-pointer text-xs font-semibold uppercase tracking-widest"
           style={{ fontFamily: 'var(--font-ibm-plex-mono)', color: 'var(--lcb-gold)' }}
         >
           <BookOpen className="w-3.5 h-3.5" />
-          PostgreSQL Reference
+          PostgreSQL reference
         </summary>
         <ul className="mt-2 space-y-1">
           {PG_DOCS.map(({ label, path }) => (

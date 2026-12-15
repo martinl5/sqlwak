@@ -663,7 +663,7 @@ SELECT month,
 
 For every vessel with multiple voyages, show the gap in days between each departure and the vessel's next departure.
 
-Use LEAD() in a CTE to look ahead to the next departure_date within the same vessel_id, ordered by departure_date. In the outer query, compute idle_days by subtracting the two dates (in PostgreSQL, DATE − DATE gives whole days) and filter out rows with no next departure.
+Use LEAD() in a CTE to look ahead to the next departure_date within the same vessel_id, ordered by departure_date. In the outer query, compute idle_days by subtracting departure_date from the next departure, and filter out rows with no next departure. In PostgreSQL, subtracting one DATE from another gives whole days.
 
 Return \`vessel_name\`, \`vessel_type\`, \`departure_date\`, \`next_departure\`, and \`idle_days\` (integer), ordered by vessel_name then departure_date.`,
     hint: 'CTE: LEAD(departure_date) OVER (PARTITION BY vessel_id ORDER BY departure_date) AS next_departure. Outer: next_departure - departure_date AS idle_days, WHERE next_departure IS NOT NULL.',
@@ -714,7 +714,7 @@ SELECT vessel_name,
     title: 'Segment Balance Median (Window-Based)',
     description: `Risk Analytics wants the median account balance per customer segment. Unlike the mean, the median resists distortion from ultra-high-net-worth Private Banking clients.
 
-PostgreSQL has a built-in for this, PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY balance), and either approach is accepted. Interviewers often ask for the dialect-independent window-based median, so practise that one: assign a rank to each account within its segment using ROW_NUMBER() OVER (PARTITION BY segment ORDER BY balance), then count group size with COUNT(*) OVER (PARTITION BY segment). The middle row(s) satisfy rn IN ((cnt+1)/2, (cnt+2)/2); taking AVG of those rows gives the median for both odd and even group sizes.
+PostgreSQL has a built-in for this: PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY balance). The game accepts it, but this level teaches the window-based median, which works in any SQL dialect. Assign a rank to each account within its segment using ROW_NUMBER() OVER (PARTITION BY segment ORDER BY balance), then count group size with COUNT(*) OVER (PARTITION BY segment). The middle row(s) satisfy rn IN ((cnt+1)/2, (cnt+2)/2); taking AVG of those rows gives the median for both odd and even group sizes.
 
 Return \`segment\` and \`median_balance\` (2dp), ordered by \`median_balance\` descending.`,
     hint: 'CTE: JOIN accounts to customers, compute ROW_NUMBER() OVER (PARTITION BY c.segment ORDER BY a.balance) AS rn and COUNT(*) OVER (PARTITION BY c.segment) AS cnt. Outer: WHERE rn IN ((cnt+1)/2, (cnt+2)/2), GROUP BY segment, SELECT ROUND(AVG(balance),2) AS median_balance.',
@@ -764,7 +764,7 @@ Use conditional aggregation: for each month, count how many transactions used ea
 
 Return \`month\` (YYYY-MM), \`paynow\`, \`fast\`, \`giro\`, \`card\`, and \`atm\` (all as integers), ordered by \`month\`.
 
-This is the canonical SQL pivot pattern — used in virtually every product-analytics and finance-ops context. PostgreSQL has no PIVOT keyword; you achieve it with \`COUNT(CASE WHEN channel = '...' THEN 1 END)\` inside a GROUP BY. PostgreSQL also accepts the shorter \`COUNT(*) FILTER (WHERE channel = '...')\`.`,
+This is the standard SQL pivot pattern. PostgreSQL has no PIVOT keyword, so you pivot with \`COUNT(CASE WHEN channel = '...' THEN 1 END)\` inside a GROUP BY. PostgreSQL also accepts the shorter \`COUNT(*) FILTER (WHERE channel = '...')\`.`,
     hint: 'Use COUNT(CASE WHEN channel = \'PayNow\' THEN 1 END) AS paynow (and similar) inside GROUP BY TO_CHAR(transaction_date, \'YYYY-MM\').',
     seedQuery: `SELECT TO_CHAR(transaction_date, 'YYYY-MM') AS month,
        COUNT(CASE WHEN channel =        THEN 1 END) AS paynow,
@@ -795,7 +795,7 @@ This is the canonical SQL pivot pattern — used in virtually every product-anal
 
 Use a CTE to aggregate total monthly cargo revenue (in USD millions, 2dp). In the outer query, use a \`ROWS BETWEEN 2 PRECEDING AND CURRENT ROW\` window to produce both a 3-month moving average and a 3-month rolling volatility (population standard deviation).
 
-PostgreSQL's aggregates work as window functions, so \`STDDEV_POP(x) OVER w\` gives the rolling volatility directly. Name the window once with a \`WINDOW w AS (...)\` clause instead of repeating it.
+PostgreSQL aggregate functions also work as window functions, so \`STDDEV_POP(x) OVER w\` gives the rolling volatility directly. Name the window once with a \`WINDOW w AS (...)\` clause instead of repeating it.
 
 Return \`month\`, \`revenue_musd\`, \`moving_avg\` (2dp), and \`rolling_3m_vol\` (2dp, population std dev), ordered by \`month\`.
 
@@ -1032,7 +1032,7 @@ Prefer \`NOT EXISTS\` over \`NOT IN\` for anti-joins: if the \`NOT IN\` subquery
 
 Using the \`portal_logins\` table:
 1. A first CTE (\`first_logins\`) finds each customer's earliest login and labels them with their **cohort month** (\`TO_CHAR(MIN(login_at), 'YYYY-MM')\`).
-2. A second CTE (\`retained\`) finds the \`DISTINCT\` set of customers who logged in during **the month immediately after** their cohort month — use \`first_login_at + INTERVAL '1 month'\` to derive the next month and compare it with \`TO_CHAR(pl.login_at, 'YYYY-MM')\`.
+2. A second CTE (\`retained\`) finds the \`DISTINCT\` set of customers who logged in during **the month immediately after** their cohort month. Format \`first_login_at + INTERVAL '1 month'\` with \`TO_CHAR(..., 'YYYY-MM')\` and compare it with \`TO_CHAR(pl.login_at, 'YYYY-MM')\`.
 3. The outer query LEFT JOINs \`first_logins\` to \`retained\` and aggregates per cohort:
    - \`cohort_month\` — the calendar month (YYYY-MM)
    - \`cohort_size\` — total distinct customers whose first login was in that month
@@ -1101,13 +1101,13 @@ Using \`portal_logins\`, reconstruct sessions and return per-customer session st
 
 The four-CTE approach:
 1. **\`lag_applied\`**: use \`LAG(login_at) OVER (PARTITION BY customer_id ORDER BY login_at)\` to fetch each row's previous login timestamp.
-2. **\`session_flags\`**: \`CASE WHEN prev_login_at IS NULL OR login_at - prev_login_at > INTERVAL '30 minutes' THEN 1 ELSE 0 END AS is_new_session\`. Subtracting two timestamps gives an INTERVAL, which compares directly with another interval.
+2. **\`session_flags\`**: \`CASE WHEN prev_login_at IS NULL OR login_at - prev_login_at > INTERVAL '30 minutes' THEN 1 ELSE 0 END AS is_new_session\`. Subtracting one TIMESTAMP from another gives an INTERVAL, which you can compare with \`INTERVAL '30 minutes'\`.
 3. **\`sessions_numbered\`**: \`SUM(is_new_session) OVER (PARTITION BY customer_id ORDER BY login_at)\` gives each row a stable session ID within the customer.
-4. **\`session_stats\`**: GROUP BY customer_id + session_id → compute \`ROUND(EXTRACT(EPOCH FROM MAX(login_at) - MIN(login_at)) / 60)::INTEGER AS duration_mins\` (EXTRACT(EPOCH FROM interval) gives seconds).
+4. **\`session_stats\`**: GROUP BY customer_id and session_id, then compute \`ROUND(EXTRACT(EPOCH FROM MAX(login_at) - MIN(login_at)) / 60)::INTEGER AS duration_mins\`. \`EXTRACT(EPOCH FROM interval)\` returns the interval in seconds.
 
 Outer query: COUNT sessions and MAX duration per customer, ORDER BY \`customer_id\`.
 
-Sessionization is the canonical "gaps and islands" interview question at FAANG, fintech, and product-analytics roles. The four-CTE pattern — LAG → flag → cumsum → aggregate — works identically in PostgreSQL, BigQuery, Redshift, Snowflake, and Spark SQL.`,
+Sessionization is the canonical "gaps and islands" interview question at FAANG, fintech, and product-analytics roles. The four CTEs apply LAG, flag new sessions, take a running sum, and aggregate. The same pattern runs unchanged in PostgreSQL, BigQuery, Redshift, Snowflake, and Spark SQL.`,
     hint: "CTE 1: LAG(login_at) OVER (PARTITION BY customer_id ORDER BY login_at). CTE 2: CASE WHEN prev IS NULL OR login_at - prev > INTERVAL '30 minutes' THEN 1 ELSE 0 END. CTE 3: SUM(is_new_session) OVER (...) AS session_id. CTE 4: GROUP BY customer_id, session_id → ROUND(EXTRACT(EPOCH FROM MAX(login_at) - MIN(login_at)) / 60)::INTEGER. Final: COUNT + MAX per customer.",
     seedQuery: `WITH lag_applied AS (
   SELECT customer_id,
@@ -1507,8 +1507,8 @@ Formula: accrued_interest = principal × (rate / 100) × days_elapsed / 365
 
 Return \`loan_id\`, \`customer_name\`, \`principal_amount\`, \`interest_rate\`, and \`accrued_interest_usd\` (rounded to 2 dp), ordered by accrued_interest_usd descending.
 
-Note: Use DATE '2026-07-06' - l.start_date for days_elapsed (DATE − DATE gives whole days). Include only loans with status = 'Active'.`,
-    hint: "JOIN loans to customers on customer_id. Filter WHERE l.status = 'Active'. Compute ROUND(l.principal_amount * (l.interest_rate / 100.0) * (DATE '2026-07-06' - l.start_date) / 365.0, 2) AS accrued_interest_usd. No CTE needed — a single SELECT with the arithmetic expression is sufficient. ORDER BY accrued_interest_usd DESC.",
+Note: Use DATE '2026-07-06' - l.start_date for days_elapsed. Subtracting one DATE from another gives whole days. Include only loans with status = 'Active'.`,
+    hint: "JOIN loans to customers on customer_id. Filter WHERE l.status = 'Active'. Compute ROUND(l.principal_amount * (l.interest_rate / 100.0) * (DATE '2026-07-06' - l.start_date) / 365.0, 2) AS accrued_interest_usd. No CTE needed. A single SELECT with the arithmetic expression is enough. ORDER BY accrued_interest_usd DESC.",
     seedQuery: `SELECT
   l.loan_id,
   c.customer_name,
@@ -1631,14 +1631,14 @@ WITH RECURSIVE months(month) AS (
   WHERE month < '2024-06'
 )
 \`\`\`
-\`WITH RECURSIVE\` is the standard SQL mechanism for iterative computation. Each row generates the next by parsing the month with \`TO_DATE\`, adding \`INTERVAL '1 month'\` and formatting it back; the \`WHERE\` clause is the termination condition.
+\`WITH RECURSIVE\` is the standard SQL mechanism for iterative computation. Each step parses the month with \`TO_DATE\`, adds \`INTERVAL '1 month'\`, and formats the result back to YYYY-MM with \`TO_CHAR\`. The \`WHERE\` clause stops the recursion.
 
 **Step 2 — Aggregate actual revenue by month**, then LEFT JOIN the spine to it.
 
 Return \`month\`, \`shipments\` (COALESCE to 0), \`revenue_m_usd\` (SUM of cargo_value_usd ÷ 1 000 000, ROUND to 2 dp, COALESCE to 0.00), and \`status\` ('No shipments' when the month had no data, 'Active' otherwise), ordered by month.
 
 **Why it matters:** Date spines are fundamental to every BI pipeline at FAANG, digital banks, and sovereign wealth funds. Without them, a simple GROUP BY silently hides zero-activity periods — which masquerades as missing ETL runs in production dashboards.`,
-    hint: "WITH RECURSIVE months(month) AS (SELECT '2024-01' UNION ALL SELECT TO_CHAR(TO_DATE(month, 'YYYY-MM') + INTERVAL '1 month', 'YYYY-MM') FROM months WHERE month < '2024-06'), monthly_revenue AS (SELECT TO_CHAR(departure_date, 'YYYY-MM') AS month, COUNT(*) AS shipment_count, ROUND(SUM(cargo_value_usd)/1000000.0,2) AS revenue_m_usd FROM cargo_shipments GROUP BY month) — outer: SELECT m.month, COALESCE(r.shipment_count,0) AS shipments, COALESCE(r.revenue_m_usd,0.00) AS revenue_m_usd, CASE WHEN r.month IS NULL THEN 'No shipments' ELSE 'Active' END AS status FROM months m LEFT JOIN monthly_revenue r ON m.month = r.month ORDER BY m.month.",
+    hint: "WITH RECURSIVE months(month) AS (SELECT '2024-01' UNION ALL SELECT TO_CHAR(TO_DATE(month, 'YYYY-MM') + INTERVAL '1 month', 'YYYY-MM') FROM months WHERE month < '2024-06'), monthly_revenue AS (SELECT TO_CHAR(departure_date, 'YYYY-MM') AS month, COUNT(*) AS shipment_count, ROUND(SUM(cargo_value_usd)/1000000.0,2) AS revenue_m_usd FROM cargo_shipments GROUP BY month). Outer: SELECT m.month, COALESCE(r.shipment_count,0) AS shipments, COALESCE(r.revenue_m_usd,0.00) AS revenue_m_usd, CASE WHEN r.month IS NULL THEN 'No shipments' ELSE 'Active' END AS status FROM months m LEFT JOIN monthly_revenue r ON m.month = r.month ORDER BY m.month.",
     seedQuery: `WITH RECURSIVE months(month) AS (
   SELECT '2024-01'
   UNION ALL

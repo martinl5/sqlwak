@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import type { PGlite } from '@electric-sql/pglite';
 import { levels } from '@/data/levels';
-import { createSeededDatabase, runReadOnlyQuery, assertReadOnlyQuery } from '@/lib/sqlRunner';
+import { createSeededDatabase, runReadOnlyQuery, assertSingleSelect } from '@/lib/sqlRunner';
 import { compareResults, extractOrderKeyIndices, solutionRequiresOrder } from '@/lib/validator';
 import type { Epoch, QueryResult } from '@/types';
 
@@ -28,7 +28,7 @@ describe.each(levels)('level $id — $title', (level) => {
   let expected: QueryResult;
 
   it('solution query is read-only and executes', async () => {
-    expect(() => assertReadOnlyQuery(level.solutionQuery)).not.toThrow();
+    expect(() => assertSingleSelect(level.solutionQuery)).not.toThrow();
     expected = await runReadOnlyQuery(db, level.solutionQuery);
   });
 
