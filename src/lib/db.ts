@@ -9,7 +9,6 @@ export function initDatabase(): Promise<PGlite> {
   return initPromise;
 }
 
-/** Executes a single read-only statement against the game database. */
-export async function executeQuery(sql: string): Promise<QueryResult> {
+export async function executeReadOnlyQuery(sql: string): Promise<QueryResult> {
   return runReadOnlyQuery(await initDatabase(), sql);
 }

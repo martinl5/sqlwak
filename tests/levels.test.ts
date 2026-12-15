@@ -38,8 +38,6 @@ describe.each(levels)('level $id — $title', (level) => {
   });
 
   it('solution output matches the snapshot', () => {
-    // Pins what every level's answer returns. Changing a solution or the
-    // seed data on purpose? Review the diff, then run `npx vitest -u`.
     expect(expected).toMatchSnapshot();
   });
 

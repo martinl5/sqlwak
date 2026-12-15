@@ -1,4 +1,4 @@
-import { executeQuery } from './db';
+import { executeReadOnlyQuery } from './db';
 import type { QueryResult } from '@/types';
 
 interface ValidationResult {
@@ -13,15 +13,12 @@ interface ValidateOptions {
   orderMatters?: boolean;
 }
 
-// Expected results are cached per solution query. Safe because executeQuery
-// runs every statement in a rolled-back read-only transaction, so the seeded
-// data never changes.
 const expectedCache = new Map<string, QueryResult>();
 
 async function expectedFor(solutionQuery: string): Promise<QueryResult> {
   let expected = expectedCache.get(solutionQuery);
   if (!expected) {
-    expected = await executeQuery(solutionQuery);
+    expected = await executeReadOnlyQuery(solutionQuery);
     expectedCache.set(solutionQuery, expected);
   }
   return expected;
@@ -34,7 +31,7 @@ export async function validateQuery(
 ): Promise<ValidationResult> {
   let userResult: QueryResult;
   try {
-    userResult = await executeQuery(userQuery);
+    userResult = await executeReadOnlyQuery(userQuery);
   } catch (error) {
     return { success: false, message: getErrorMessage(error) };
   }
@@ -235,8 +232,6 @@ export function valuesEqual(a: unknown, b: unknown): boolean {
     const scale = Math.max(Math.abs(a), Math.abs(b));
     return Math.abs(a - b) <= Math.max(1e-9, scale * 1e-9);
   }
-  // Strings compare exactly: PostgreSQL's = is case-sensitive, and the game
-  // shouldn't teach otherwise.
   return false;
 }
 

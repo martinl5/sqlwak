@@ -1,7 +1,3 @@
-// Copies the Monaco editor runtime out of node_modules into public/ so the
-// game serves the exact version pinned in package.json instead of pulling it
-// from jsdelivr at runtime (which takes the terminal down whenever the CDN is
-// unreachable). Runs automatically via the predev/prebuild npm hooks.
 import { cpSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';

@@ -4,13 +4,13 @@ import { useState, useCallback, useRef, useEffect } from 'react';
 import Editor, { Monaco, loader } from '@monaco-editor/react';
 import { Play, Lightbulb, X, Anchor, Check, HelpCircle, Compass } from 'lucide-react';
 import { useGameStore } from '@/store/useGameStore';
-import { executeQuery } from '@/lib/db';
+import { executeReadOnlyQuery } from '@/lib/db';
 import { validateQuery, getExpectedShape } from '@/lib/validator';
 import { levels } from '@/data/levels';
 import { epochOf, xpFor, EPOCH_RANK } from '@/lib/progression';
 
 // Serve Monaco from /public (synced from node_modules by
-// scripts/sync-sql-assets.mjs) instead of the default jsdelivr CDN — the
+// scripts/sync-vendor-assets.mjs) instead of the default jsdelivr CDN — the
 // editor is the product, so it must not depend on a third party being up.
 loader.config({ paths: { vs: '/vendor/monaco/vs' } });
 
@@ -228,7 +228,7 @@ export default function SQLPanel({ onQueryRun }: SQLPanelProps) {
     setError(null);
     setStoreError(null);
     try {
-      const result = await executeQuery(activeQuery);
+      const result = await executeReadOnlyQuery(activeQuery);
       setQueryResult(result);
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Query execution failed';
