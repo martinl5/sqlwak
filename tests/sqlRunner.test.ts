@@ -21,6 +21,14 @@ describe('runReadOnlyQuery', () => {
     expect(r.values[0][2]).toMatch(/^\d{4}-\d{2}-\d{2}$/);
   });
 
+  it('returns JSON, arrays and bytea in the text form psql prints', async () => {
+    const r = await runReadOnlyQuery(
+      db,
+      "SELECT json_build_object('n', 1) AS j, '{\"a\": [1]}'::jsonb AS jb, ARRAY['Mass', 'SME'] AS segs, '\\xdead'::bytea AS raw"
+    );
+    expect(r.values[0]).toEqual(['{"n" : 1}', '{"a": [1]}', '{Mass,SME}', '\\xdead']);
+  });
+
   it('rejects statements that do not start with SELECT or WITH', async () => {
     await expect(runReadOnlyQuery(db, 'DELETE FROM customers')).rejects.toThrow(/read-only/);
   });

@@ -81,3 +81,20 @@ HAVING count(distinct account_id) > 1
     expect(compareResults(user, expected, orderMatters, orderKeys)).toBeNull();
   });
 });
+
+describe('level 61 accepts the PERCENTILE_CONT built-in its description offers', () => {
+  it('matches the window-based median once the double result is cast to numeric', async () => {
+    const level = levels.find((l) => l.id === 61)!;
+    const userQuery = `SELECT c.segment,
+       ROUND((PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY a.balance))::numeric, 2) AS median_balance
+  FROM accounts a
+  JOIN customers c ON a.customer_id = c.customer_id
+ GROUP BY c.segment
+ ORDER BY median_balance DESC`;
+    const expected = await runReadOnlyQuery(db, level.solutionQuery);
+    const user = await runReadOnlyQuery(db, userQuery);
+    const orderMatters = level.orderMatters ?? solutionRequiresOrder(level.solutionQuery);
+    const orderKeys = extractOrderKeyIndices(level.solutionQuery, expected.columns);
+    expect(compareResults(user, expected, orderMatters, orderKeys)).toBeNull();
+  });
+});

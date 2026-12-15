@@ -10,12 +10,19 @@ const PLAIN_VALUE_PARSERS = {
   [types.DATE]: asText,
   [types.TIMESTAMP]: asText,
   [types.TIMESTAMPTZ]: asText,
+  [types.JSON]: asText,
+  [types.JSONB]: asText,
+  [types.BYTEA]: asText,
 };
 
 const READ_ONLY_SQL_TRANSACTION = '25006';
 
 export async function createSeededDatabase(): Promise<PGlite> {
   const pg = await PGlite.create({ parsers: PLAIN_VALUE_PARSERS });
+  const arrayTypes = await pg.query<{ oid: number }>(
+    "SELECT oid FROM pg_type WHERE typcategory = 'A'"
+  );
+  for (const { oid } of arrayTypes.rows) pg.parsers[oid] = asText;
   await pg.exec(buildSeedSql());
   return pg;
 }

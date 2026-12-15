@@ -714,7 +714,7 @@ SELECT vessel_name,
     title: 'Segment Balance Median (Window-Based)',
     description: `Risk Analytics wants the median account balance per customer segment. Unlike the mean, the median resists distortion from ultra-high-net-worth Private Banking clients.
 
-PostgreSQL has a built-in for this: PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY balance). The game accepts it, but this level teaches the window-based median, which works in any SQL dialect. Assign a rank to each account within its segment using ROW_NUMBER() OVER (PARTITION BY segment ORDER BY balance), then count group size with COUNT(*) OVER (PARTITION BY segment). The middle row(s) satisfy rn IN ((cnt+1)/2, (cnt+2)/2); taking AVG of those rows gives the median for both odd and even group sizes.
+PostgreSQL has a built-in for this: PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY balance). It returns double precision, so cast it with ::numeric before ROUND. The game accepts it, but this level teaches the window-based median, which works in any SQL dialect. Assign a rank to each account within its segment using ROW_NUMBER() OVER (PARTITION BY segment ORDER BY balance), then count group size with COUNT(*) OVER (PARTITION BY segment). The middle row(s) satisfy rn IN ((cnt+1)/2, (cnt+2)/2); taking AVG of those rows gives the median for both odd and even group sizes.
 
 Return \`segment\` and \`median_balance\` (2dp), ordered by \`median_balance\` descending.`,
     hint: 'CTE: JOIN accounts to customers, compute ROW_NUMBER() OVER (PARTITION BY c.segment ORDER BY a.balance) AS rn and COUNT(*) OVER (PARTITION BY c.segment) AS cnt. Outer: WHERE rn IN ((cnt+1)/2, (cnt+2)/2), GROUP BY segment, SELECT ROUND(AVG(balance),2) AS median_balance.',
