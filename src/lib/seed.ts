@@ -1,27 +1,39 @@
-import type { Database } from 'sql.js';
+// Builds the Lion City Bank schema and data as one PostgreSQL script. Pure:
+// no DOM, no globals, so the browser game and the Node tests seed the same way.
+function literal(v: unknown): string {
+  if (v === null || v === undefined) return 'NULL';
+  if (typeof v === 'number') return String(v);
+  return `'${String(v).replace(/'/g, "''")}'`;
+}
 
-// Seeds the Lion City Bank schema and data. Pure: no DOM, no globals —
-// usable from both the browser game and the Node test suite.
-export function seedDatabase(database: Database): void {
+export function buildSeedSql(): string {
+  const statements: string[] = [];
+  const database = {
+    run(sql: string, params: unknown[] = []) {
+      let i = 0;
+      statements.push(sql.trim().replace(/;$/, '').replace(/\?/g, () => literal(params[i++])) + ';');
+    },
+  };
+
   // ── Products ──────────────────────────────────────────────────────────────
   database.run(`
-    CREATE TABLE IF NOT EXISTS products (
-      product_id    INTEGER PRIMARY KEY AUTOINCREMENT,
+    CREATE TABLE products (
+      product_id    INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
       product_name  TEXT    NOT NULL,
       product_type  TEXT    NOT NULL,
-      interest_rate REAL,
-      min_balance   REAL    NOT NULL DEFAULT 0
+      interest_rate NUMERIC(5,2),
+      min_balance   NUMERIC(14,2)    NOT NULL DEFAULT 0
     );
   `);
 
   // ── Customers ─────────────────────────────────────────────────────────────
   database.run(`
-    CREATE TABLE IF NOT EXISTS customers (
-      customer_id   INTEGER PRIMARY KEY AUTOINCREMENT,
+    CREATE TABLE customers (
+      customer_id   INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
       customer_name TEXT    NOT NULL,
       segment       TEXT    NOT NULL,
       credit_score  INTEGER NOT NULL,
-      join_date     TEXT    NOT NULL,
+      join_date     DATE    NOT NULL,
       email         TEXT,
       ab_test_group TEXT    NOT NULL DEFAULT 'A'
     );
@@ -29,8 +41,8 @@ export function seedDatabase(database: Database): void {
 
   // ── Branches ──────────────────────────────────────────────────────────────
   database.run(`
-    CREATE TABLE IF NOT EXISTS branches (
-      branch_id   INTEGER PRIMARY KEY AUTOINCREMENT,
+    CREATE TABLE branches (
+      branch_id   INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
       branch_name TEXT    NOT NULL,
       city        TEXT    NOT NULL,
       region      TEXT    NOT NULL,
@@ -40,13 +52,13 @@ export function seedDatabase(database: Database): void {
 
   // ── Accounts ──────────────────────────────────────────────────────────────
   database.run(`
-    CREATE TABLE IF NOT EXISTS accounts (
-      account_id  INTEGER PRIMARY KEY AUTOINCREMENT,
+    CREATE TABLE accounts (
+      account_id  INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
       customer_id INTEGER NOT NULL,
       product_id  INTEGER NOT NULL,
       branch_id   INTEGER NOT NULL,
-      balance     REAL    NOT NULL,
-      opened_date TEXT    NOT NULL,
+      balance     NUMERIC(14,2)    NOT NULL,
+      opened_date DATE    NOT NULL,
       status      TEXT    NOT NULL DEFAULT 'Active',
       FOREIGN KEY (customer_id) REFERENCES customers(customer_id),
       FOREIGN KEY (product_id)  REFERENCES products(product_id),
@@ -56,12 +68,12 @@ export function seedDatabase(database: Database): void {
 
   // ── Transactions ──────────────────────────────────────────────────────────
   database.run(`
-    CREATE TABLE IF NOT EXISTS transactions (
-      transaction_id    INTEGER PRIMARY KEY AUTOINCREMENT,
+    CREATE TABLE transactions (
+      transaction_id    INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
       account_id        INTEGER NOT NULL,
-      amount            REAL    NOT NULL,
+      amount            NUMERIC(14,2)    NOT NULL,
       transaction_type  TEXT    NOT NULL,
-      transaction_date  TEXT    NOT NULL,
+      transaction_date  DATE    NOT NULL,
       merchant_category TEXT    NOT NULL,
       channel           TEXT    NOT NULL,
       FOREIGN KEY (account_id) REFERENCES accounts(account_id)
@@ -70,14 +82,14 @@ export function seedDatabase(database: Database): void {
 
   // ── Loans ─────────────────────────────────────────────────────────────────
   database.run(`
-    CREATE TABLE IF NOT EXISTS loans (
-      loan_id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    CREATE TABLE loans (
+      loan_id          INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
       customer_id      INTEGER NOT NULL,
       product_id       INTEGER NOT NULL,
-      principal_amount REAL    NOT NULL,
-      interest_rate    REAL    NOT NULL,
+      principal_amount NUMERIC(14,2)    NOT NULL,
+      interest_rate    NUMERIC(5,2)    NOT NULL,
       term_months      INTEGER NOT NULL,
-      start_date       TEXT    NOT NULL,
+      start_date       DATE    NOT NULL,
       status           TEXT    NOT NULL,
       risk_grade       TEXT    NOT NULL,
       FOREIGN KEY (customer_id) REFERENCES customers(customer_id),
@@ -268,8 +280,8 @@ export function seedDatabase(database: Database): void {
 
   // ── Vessels ───────────────────────────────────────────────────────────────
   database.run(`
-    CREATE TABLE IF NOT EXISTS vessels (
-      vessel_id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    CREATE TABLE vessels (
+      vessel_id         INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
       vessel_name       TEXT    NOT NULL,
       vessel_type       TEXT    NOT NULL,
       flag_state        TEXT    NOT NULL,
@@ -282,15 +294,15 @@ export function seedDatabase(database: Database): void {
 
   // ── Cargo Shipments ───────────────────────────────────────────────────────
   database.run(`
-    CREATE TABLE IF NOT EXISTS cargo_shipments (
-      shipment_id      INTEGER PRIMARY KEY AUTOINCREMENT,
+    CREATE TABLE cargo_shipments (
+      shipment_id      INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
       vessel_id        INTEGER NOT NULL,
       origin_port      TEXT    NOT NULL,
       destination_port TEXT    NOT NULL,
       cargo_type       TEXT    NOT NULL,
-      cargo_value_usd  REAL    NOT NULL,
-      departure_date   TEXT    NOT NULL,
-      arrival_date     TEXT,
+      cargo_value_usd  NUMERIC(14,2)    NOT NULL,
+      departure_date   DATE    NOT NULL,
+      arrival_date     DATE,
       status           TEXT    NOT NULL,
       FOREIGN KEY (vessel_id) REFERENCES vessels(vessel_id)
     );
@@ -298,14 +310,14 @@ export function seedDatabase(database: Database): void {
 
   // ── Trade Finance Facilities ──────────────────────────────────────────────
   database.run(`
-    CREATE TABLE IF NOT EXISTS trade_finance_facilities (
-      facility_id     INTEGER PRIMARY KEY AUTOINCREMENT,
+    CREATE TABLE trade_finance_facilities (
+      facility_id     INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
       customer_id     INTEGER NOT NULL,
       vessel_id       INTEGER,
       facility_type   TEXT    NOT NULL,
-      facility_amount REAL    NOT NULL,
-      utilised_amount REAL    NOT NULL,
-      expiry_date     TEXT    NOT NULL,
+      facility_amount NUMERIC(14,2)    NOT NULL,
+      utilised_amount NUMERIC(14,2)    NOT NULL,
+      expiry_date     DATE    NOT NULL,
       status          TEXT    NOT NULL,
       FOREIGN KEY (customer_id) REFERENCES customers(customer_id),
       FOREIGN KEY (vessel_id)   REFERENCES vessels(vessel_id)
@@ -400,10 +412,10 @@ export function seedDatabase(database: Database): void {
   // 36 rows across 11 customers (IDs 1–11), Jan–Jun 2024. Timestamps enable
   // cohort-retention analysis (Level 68) and session-gap detection (Level 69).
   database.run(`
-    CREATE TABLE IF NOT EXISTS portal_logins (
-      login_id    INTEGER PRIMARY KEY AUTOINCREMENT,
+    CREATE TABLE portal_logins (
+      login_id    INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
       customer_id INTEGER NOT NULL,
-      login_at    TEXT    NOT NULL,
+      login_at    TIMESTAMP    NOT NULL,
       FOREIGN KEY (customer_id) REFERENCES customers(customer_id)
     );
   `);
@@ -444,25 +456,26 @@ export function seedDatabase(database: Database): void {
   );
 
   // ── Indexes ───────────────────────────────────────────────────────────────
-  database.run('CREATE INDEX IF NOT EXISTS idx_accounts_customer  ON accounts(customer_id)');
-  database.run('CREATE INDEX IF NOT EXISTS idx_accounts_product   ON accounts(product_id)');
-  database.run('CREATE INDEX IF NOT EXISTS idx_accounts_branch    ON accounts(branch_id)');
-  database.run('CREATE INDEX IF NOT EXISTS idx_accounts_status    ON accounts(status)');
-  database.run('CREATE INDEX IF NOT EXISTS idx_transactions_acct  ON transactions(account_id)');
-  database.run('CREATE INDEX IF NOT EXISTS idx_transactions_date  ON transactions(transaction_date)');
-  database.run('CREATE INDEX IF NOT EXISTS idx_transactions_type  ON transactions(transaction_type)');
-  database.run('CREATE INDEX IF NOT EXISTS idx_loans_customer     ON loans(customer_id)');
-  database.run('CREATE INDEX IF NOT EXISTS idx_loans_status       ON loans(status)');
-  database.run('CREATE INDEX IF NOT EXISTS idx_customers_segment  ON customers(segment)');
-  database.run('CREATE INDEX IF NOT EXISTS idx_vessels_type       ON vessels(vessel_type)');
-  database.run('CREATE INDEX IF NOT EXISTS idx_shipments_vessel   ON cargo_shipments(vessel_id)');
-  database.run('CREATE INDEX IF NOT EXISTS idx_shipments_status   ON cargo_shipments(status)');
-  database.run('CREATE INDEX IF NOT EXISTS idx_tff_customer       ON trade_finance_facilities(customer_id)');
-  database.run('CREATE INDEX IF NOT EXISTS idx_tff_status         ON trade_finance_facilities(status)');
-  database.run('CREATE INDEX IF NOT EXISTS idx_shipments_departure ON cargo_shipments(departure_date)');
-  database.run('CREATE INDEX IF NOT EXISTS idx_customers_ab_group  ON customers(ab_test_group)');
-  database.run('CREATE INDEX IF NOT EXISTS idx_accounts_opened_date ON accounts(opened_date)');
-  database.run('CREATE INDEX IF NOT EXISTS idx_transactions_channel  ON transactions(channel)');
-  database.run('CREATE INDEX IF NOT EXISTS idx_portal_logins_customer ON portal_logins(customer_id)');
-  database.run('CREATE INDEX IF NOT EXISTS idx_portal_logins_at       ON portal_logins(login_at)');
+  database.run('CREATE INDEX idx_accounts_customer  ON accounts(customer_id)');
+  database.run('CREATE INDEX idx_accounts_product   ON accounts(product_id)');
+  database.run('CREATE INDEX idx_accounts_branch    ON accounts(branch_id)');
+  database.run('CREATE INDEX idx_accounts_status    ON accounts(status)');
+  database.run('CREATE INDEX idx_transactions_acct  ON transactions(account_id)');
+  database.run('CREATE INDEX idx_transactions_date  ON transactions(transaction_date)');
+  database.run('CREATE INDEX idx_transactions_type  ON transactions(transaction_type)');
+  database.run('CREATE INDEX idx_loans_customer     ON loans(customer_id)');
+  database.run('CREATE INDEX idx_loans_status       ON loans(status)');
+  database.run('CREATE INDEX idx_customers_segment  ON customers(segment)');
+  database.run('CREATE INDEX idx_vessels_type       ON vessels(vessel_type)');
+  database.run('CREATE INDEX idx_shipments_vessel   ON cargo_shipments(vessel_id)');
+  database.run('CREATE INDEX idx_shipments_status   ON cargo_shipments(status)');
+  database.run('CREATE INDEX idx_tff_customer       ON trade_finance_facilities(customer_id)');
+  database.run('CREATE INDEX idx_tff_status         ON trade_finance_facilities(status)');
+  database.run('CREATE INDEX idx_shipments_departure ON cargo_shipments(departure_date)');
+  database.run('CREATE INDEX idx_customers_ab_group  ON customers(ab_test_group)');
+  database.run('CREATE INDEX idx_accounts_opened_date ON accounts(opened_date)');
+  database.run('CREATE INDEX idx_transactions_channel  ON transactions(channel)');
+  database.run('CREATE INDEX idx_portal_logins_customer ON portal_logins(customer_id)');
+  database.run('CREATE INDEX idx_portal_logins_at       ON portal_logins(login_at)');
+  return statements.join('\n');
 }

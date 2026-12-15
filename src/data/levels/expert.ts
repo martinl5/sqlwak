@@ -164,7 +164,7 @@ SELECT month_num,
     description: `Cohort analysis: group customers by the year they joined LCB, then measure total accounts opened and average balance per cohort.
 
 Return \`cohort_year\`, \`customers_acquired\`, \`total_accounts\`, and \`avg_balance_per_customer\` (2dp), ordered by cohort_year.`,
-    hint: 'Use strftime(\'%Y\', join_date) to extract the cohort year, then aggregate with a join to accounts.',
+    hint: 'Use TO_CHAR(join_date, \'YYYY\') to extract the cohort year, then aggregate with a join to accounts.',
     seedQuery: `WITH cohorts AS (
   SELECT customer_id,
           AS cohort_year
@@ -177,7 +177,7 @@ SELECT
  ORDER BY `,
     solutionQuery: `WITH cohorts AS (
   SELECT customer_id,
-         strftime('%Y', join_date) AS cohort_year
+         TO_CHAR(join_date, 'YYYY') AS cohort_year
     FROM customers
 )
 SELECT c.cohort_year,
@@ -606,7 +606,7 @@ ORDER BY c.ab_test_group`,
     title: 'Month-over-Month Cargo Revenue Growth (LAG)',
     description: `The CFO's dashboard needs a monthly revenue trend for the cargo fleet with explicit month-on-month percentage change.
 
-Step 1 — CTE 'monthly': GROUP cargo_shipments by STRFTIME('%Y-%m', departure_date), compute monthly_revenue_usd = ROUND(SUM(cargo_value_usd), 0).
+Step 1 — CTE 'monthly': GROUP cargo_shipments by TO_CHAR(departure_date, 'YYYY-MM'), compute monthly_revenue_usd = ROUND(SUM(cargo_value_usd), 0).
 Step 2 — CTE 'with_lag': apply LAG(monthly_revenue_usd) OVER (ORDER BY month) as prev_month_revenue_usd.
 Step 3 — Outer SELECT: compute mom_growth_pct = ROUND(100.0 * (monthly_revenue_usd - prev_month_revenue_usd) / prev_month_revenue_usd, 1).
 
@@ -614,8 +614,8 @@ Return month, monthly_revenue_usd, prev_month_revenue_usd, mom_growth_pct, order
 (The first row will have NULL for prev_month_revenue_usd and mom_growth_pct — that is correct.)`,
     hint: 'Two CTEs: first aggregates by month, second adds LAG(...) OVER (ORDER BY month). The outer query computes (current - prev) / prev * 100 for the growth rate.',
     seedQuery: `WITH monthly AS (
-  SELECT STRFTIME('%Y-%m', departure_date) AS month,
-         ROUND(SUM(cargo_value_usd), 0)    AS monthly_revenue_usd
+  SELECT TO_CHAR(departure_date, 'YYYY-MM') AS month,
+         ROUND(SUM(cargo_value_usd), 0)     AS monthly_revenue_usd
     FROM cargo_shipments
    GROUP BY
 ),
@@ -630,10 +630,10 @@ SELECT month, monthly_revenue_usd, prev_month_revenue_usd,
   FROM with_lag
  ORDER BY month`,
     solutionQuery: `WITH monthly AS (
-  SELECT STRFTIME('%Y-%m', departure_date) AS month,
-         ROUND(SUM(cargo_value_usd), 0)    AS monthly_revenue_usd
+  SELECT TO_CHAR(departure_date, 'YYYY-MM') AS month,
+         ROUND(SUM(cargo_value_usd), 0)     AS monthly_revenue_usd
     FROM cargo_shipments
-   GROUP BY STRFTIME('%Y-%m', departure_date)
+   GROUP BY TO_CHAR(departure_date, 'YYYY-MM')
 ),
 with_lag AS (
   SELECT month,
@@ -663,10 +663,10 @@ SELECT month,
 
 For every vessel with multiple voyages, show the gap in days between each departure and the vessel's next departure.
 
-Use LEAD() in a CTE to look ahead to the next departure_date within the same vessel_id, ordered by departure_date. In the outer query, compute idle_days using JULIANDAY arithmetic and filter out rows with no next departure.
+Use LEAD() in a CTE to look ahead to the next departure_date within the same vessel_id, ordered by departure_date. In the outer query, compute idle_days by subtracting departure_date from the next departure, and filter out rows with no next departure. In PostgreSQL, subtracting one DATE from another gives whole days.
 
 Return \`vessel_name\`, \`vessel_type\`, \`departure_date\`, \`next_departure\`, and \`idle_days\` (integer), ordered by vessel_name then departure_date.`,
-    hint: 'CTE: LEAD(departure_date) OVER (PARTITION BY vessel_id ORDER BY departure_date) AS next_departure. Outer: CAST(JULIANDAY(next_departure) - JULIANDAY(departure_date) AS INTEGER) AS idle_days, WHERE next_departure IS NOT NULL.',
+    hint: 'CTE: LEAD(departure_date) OVER (PARTITION BY vessel_id ORDER BY departure_date) AS next_departure. Outer: next_departure - departure_date AS idle_days, WHERE next_departure IS NOT NULL.',
     seedQuery: `WITH vessel_schedule AS (
   SELECT v.vessel_name,
          v.vessel_type,
@@ -701,7 +701,7 @@ SELECT vessel_name,
        vessel_type,
        departure_date,
        next_departure,
-       CAST(JULIANDAY(next_departure) - JULIANDAY(departure_date) AS INTEGER) AS idle_days
+       next_departure - departure_date AS idle_days
   FROM vessel_schedule
  WHERE next_departure IS NOT NULL
  ORDER BY vessel_name, departure_date`,
@@ -714,7 +714,7 @@ SELECT vessel_name,
     title: 'Segment Balance Median (Window-Based)',
     description: `Risk Analytics wants the median account balance per customer segment. Unlike the mean, the median resists distortion from ultra-high-net-worth Private Banking clients.
 
-Since SQLite lacks PERCENTILE_CONT, implement the window-based median: assign a rank to each account within its segment using ROW_NUMBER() OVER (PARTITION BY segment ORDER BY balance), then count group size with COUNT(*) OVER (PARTITION BY segment). The middle row(s) satisfy rn IN ((cnt+1)/2, (cnt+2)/2); taking AVG of those rows gives the median for both odd and even group sizes.
+PostgreSQL has a built-in for this: PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY balance). It returns double precision, so cast it with ::numeric before ROUND. The game accepts it, but this level teaches the window-based median, which works in any SQL dialect. Assign a rank to each account within its segment using ROW_NUMBER() OVER (PARTITION BY segment ORDER BY balance), then count group size with COUNT(*) OVER (PARTITION BY segment). The middle row(s) satisfy rn IN ((cnt+1)/2, (cnt+2)/2); taking AVG of those rows gives the median for both odd and even group sizes.
 
 Return \`segment\` and \`median_balance\` (2dp), ordered by \`median_balance\` descending.`,
     hint: 'CTE: JOIN accounts to customers, compute ROW_NUMBER() OVER (PARTITION BY c.segment ORDER BY a.balance) AS rn and COUNT(*) OVER (PARTITION BY c.segment) AS cnt. Outer: WHERE rn IN ((cnt+1)/2, (cnt+2)/2), GROUP BY segment, SELECT ROUND(AVG(balance),2) AS median_balance.',
@@ -764,9 +764,9 @@ Use conditional aggregation: for each month, count how many transactions used ea
 
 Return \`month\` (YYYY-MM), \`paynow\`, \`fast\`, \`giro\`, \`card\`, and \`atm\` (all as integers), ordered by \`month\`.
 
-This is the canonical SQL pivot pattern — used in virtually every product-analytics and finance-ops context. No PIVOT keyword exists in SQLite; you achieve it with \`COUNT(CASE WHEN channel = '...' THEN 1 END)\` inside a GROUP BY.`,
-    hint: 'Use COUNT(CASE WHEN channel = \'PayNow\' THEN 1 END) AS paynow (and similar) inside GROUP BY STRFTIME(\'%Y-%m\', transaction_date).',
-    seedQuery: `SELECT STRFTIME('%Y-%m', transaction_date) AS month,
+This is the standard SQL pivot pattern. PostgreSQL has no PIVOT keyword, so you pivot with \`COUNT(CASE WHEN channel = '...' THEN 1 END)\` inside a GROUP BY. PostgreSQL also accepts the shorter \`COUNT(*) FILTER (WHERE channel = '...')\`.`,
+    hint: 'Use COUNT(CASE WHEN channel = \'PayNow\' THEN 1 END) AS paynow (and similar) inside GROUP BY TO_CHAR(transaction_date, \'YYYY-MM\').',
+    seedQuery: `SELECT TO_CHAR(transaction_date, 'YYYY-MM') AS month,
        COUNT(CASE WHEN channel =        THEN 1 END) AS paynow,
        COUNT(CASE WHEN channel =        THEN 1 END) AS fast,
        COUNT(CASE WHEN channel =        THEN 1 END) AS giro,
@@ -775,14 +775,14 @@ This is the canonical SQL pivot pattern — used in virtually every product-anal
   FROM transactions
  GROUP BY
  ORDER BY month`,
-    solutionQuery: `SELECT STRFTIME('%Y-%m', transaction_date)            AS month,
+    solutionQuery: `SELECT TO_CHAR(transaction_date, 'YYYY-MM')           AS month,
        COUNT(CASE WHEN channel = 'PayNow' THEN 1 END) AS paynow,
        COUNT(CASE WHEN channel = 'FAST'   THEN 1 END) AS fast,
        COUNT(CASE WHEN channel = 'GIRO'   THEN 1 END) AS giro,
        COUNT(CASE WHEN channel = 'Card'   THEN 1 END) AS card,
        COUNT(CASE WHEN channel = 'ATM'    THEN 1 END) AS atm
   FROM transactions
- GROUP BY STRFTIME('%Y-%m', transaction_date)
+ GROUP BY TO_CHAR(transaction_date, 'YYYY-MM')
  ORDER BY month`,
     epoch: 'Expert',
     difficulty: 4,
@@ -793,51 +793,39 @@ This is the canonical SQL pivot pattern — used in virtually every product-anal
     title: 'Cargo Revenue Rolling 3-Month Volatility',
     description: `Risk Management wants to quantify how much monthly cargo revenue varies over rolling 3-month windows — a measure of freight-market volatility that informs hedging decisions.
 
-Since SQLite lacks a built-in STDDEV function, implement population standard deviation using the algebraic identity:
+Use a CTE to aggregate total monthly cargo revenue (in USD millions, 2dp). In the outer query, use a \`ROWS BETWEEN 2 PRECEDING AND CURRENT ROW\` window to produce both a 3-month moving average and a 3-month rolling volatility (population standard deviation).
 
-  σ = SQRT( AVG(x²) − AVG(x)² )
-
-Use a CTE to aggregate total monthly cargo revenue (in USD millions, 2dp). In the outer query, apply this formula over a \`ROWS BETWEEN 2 PRECEDING AND CURRENT ROW\` window to produce both a 3-month moving average and a 3-month rolling volatility.
+PostgreSQL aggregate functions also work as window functions, so \`STDDEV_POP(x) OVER w\` gives the rolling volatility directly. Name the window once with a \`WINDOW w AS (...)\` clause instead of repeating it.
 
 Return \`month\`, \`revenue_musd\`, \`moving_avg\` (2dp), and \`rolling_3m_vol\` (2dp, population std dev), ordered by \`month\`.
 
-This algebraic variance identity is the standard approach whenever a dialect lacks STDDEV — used in Spark SQL, BigQuery legacy SQL, and SQLite-backed analytics workloads.`,
-    hint: 'CTE: GROUP BY STRFTIME(\'%Y-%m\', departure_date), SUM(cargo_value_usd)/1e6. Outer: AVG(rev) OVER w for moving_avg; ROUND(SQRT(AVG(rev*rev) OVER w - AVG(rev) OVER w * AVG(rev) OVER w), 2) for rolling_3m_vol. Window: ORDER BY month ROWS BETWEEN 2 PRECEDING AND CURRENT ROW.',
+For dialects without a standard-deviation function, the same number comes from the identity σ = SQRT( AVG(x²) − AVG(x)² ).`,
+    hint: 'CTE: GROUP BY TO_CHAR(departure_date, \'YYYY-MM\'), SUM(cargo_value_usd)/1e6. Outer: ROUND(AVG(revenue_musd) OVER w, 2) and ROUND(STDDEV_POP(revenue_musd) OVER w, 2), with WINDOW w AS (ORDER BY month ROWS BETWEEN 2 PRECEDING AND CURRENT ROW).',
     seedQuery: `WITH monthly AS (
-  SELECT STRFTIME('%Y-%m', departure_date)         AS month,
+  SELECT TO_CHAR(departure_date, 'YYYY-MM')          AS month,
          ROUND(SUM(cargo_value_usd) / 1000000.0, 2) AS revenue_musd
     FROM cargo_shipments
-   GROUP BY STRFTIME('%Y-%m', departure_date)
+   GROUP BY TO_CHAR(departure_date, 'YYYY-MM')
 )
 SELECT month,
        revenue_musd,
-       ROUND(AVG(revenue_musd) OVER (
-         ORDER BY month ROWS BETWEEN     PRECEDING AND CURRENT ROW
-       ), 2) AS moving_avg,
-       ROUND(SQRT(
-         AVG(revenue_musd * revenue_musd) OVER (ORDER BY month ROWS BETWEEN     PRECEDING AND CURRENT ROW) -
-         AVG(revenue_musd) OVER (ORDER BY month ROWS BETWEEN     PRECEDING AND CURRENT ROW) *
-         AVG(revenue_musd) OVER (ORDER BY month ROWS BETWEEN     PRECEDING AND CURRENT ROW)
-       ), 2) AS rolling_3m_vol
+       ROUND(     OVER w, 2) AS moving_avg,
+       ROUND(     OVER w, 2) AS rolling_3m_vol
   FROM monthly
+WINDOW w AS (ORDER BY month ROWS BETWEEN     PRECEDING AND CURRENT ROW)
  ORDER BY month`,
     solutionQuery: `WITH monthly AS (
-  SELECT STRFTIME('%Y-%m', departure_date)              AS month,
-         ROUND(SUM(cargo_value_usd) / 1000000.0, 2)    AS revenue_musd
+  SELECT TO_CHAR(departure_date, 'YYYY-MM')          AS month,
+         ROUND(SUM(cargo_value_usd) / 1000000.0, 2) AS revenue_musd
     FROM cargo_shipments
-   GROUP BY STRFTIME('%Y-%m', departure_date)
+   GROUP BY TO_CHAR(departure_date, 'YYYY-MM')
 )
 SELECT month,
        revenue_musd,
-       ROUND(AVG(revenue_musd) OVER (
-         ORDER BY month ROWS BETWEEN 2 PRECEDING AND CURRENT ROW
-       ), 2) AS moving_avg,
-       ROUND(SQRT(
-         AVG(revenue_musd * revenue_musd) OVER (ORDER BY month ROWS BETWEEN 2 PRECEDING AND CURRENT ROW) -
-         AVG(revenue_musd) OVER (ORDER BY month ROWS BETWEEN 2 PRECEDING AND CURRENT ROW) *
-         AVG(revenue_musd) OVER (ORDER BY month ROWS BETWEEN 2 PRECEDING AND CURRENT ROW)
-       ), 2) AS rolling_3m_vol
+       ROUND(AVG(revenue_musd) OVER w, 2)        AS moving_avg,
+       ROUND(STDDEV_POP(revenue_musd) OVER w, 2) AS rolling_3m_vol
   FROM monthly
+WINDOW w AS (ORDER BY month ROWS BETWEEN 2 PRECEDING AND CURRENT ROW)
  ORDER BY month`,
     epoch: 'Expert',
     difficulty: 4,
@@ -919,9 +907,9 @@ In the outer query, add:
 Return all six months ordered by \`month\`.
 
 Running totals with \`SUM() OVER (ROWS UNBOUNDED PRECEDING)\` underpin every treasury ledger, account statement, and real-time P&L feed at banks, fintechs, and trading desks. The explicit frame is required for deterministic ordering in any dialect.`,
-    hint: "CTE: GROUP BY STRFTIME('%Y-%m', transaction_date), SUM CASE WHEN transaction_type = 'Credit' / 'Debit'. Outer: ROUND(SUM(net_flow) OVER (ORDER BY month ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW), 2) AS running_net_balance.",
+    hint: "CTE: GROUP BY TO_CHAR(transaction_date, 'YYYY-MM'), SUM CASE WHEN transaction_type = 'Credit' / 'Debit'. Outer: ROUND(SUM(net_flow) OVER (ORDER BY month ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW), 2) AS running_net_balance.",
     seedQuery: `WITH monthly_flows AS (
-  SELECT STRFTIME('%Y-%m', transaction_date)                                         AS month,
+  SELECT TO_CHAR(transaction_date, 'YYYY-MM')                                         AS month,
          ROUND(SUM(CASE WHEN transaction_type =        THEN amount ELSE 0 END), 2)   AS total_credits,
          ROUND(SUM(CASE WHEN transaction_type =        THEN amount ELSE 0 END), 2)   AS total_debits,
          ROUND(SUM(CASE WHEN transaction_type = 'Credit' THEN amount ELSE -amount END), 2) AS net_flow
@@ -937,7 +925,7 @@ SELECT month,
   FROM monthly_flows
  ORDER BY month`,
     solutionQuery: `WITH monthly_flows AS (
-  SELECT STRFTIME('%Y-%m', transaction_date)                                              AS month,
+  SELECT TO_CHAR(transaction_date, 'YYYY-MM')                                              AS month,
          ROUND(SUM(CASE WHEN transaction_type = 'Credit' THEN amount ELSE 0 END), 2)     AS total_credits,
          ROUND(SUM(CASE WHEN transaction_type = 'Debit'  THEN amount ELSE 0 END), 2)     AS total_debits,
          ROUND(SUM(CASE WHEN transaction_type = 'Credit' THEN amount ELSE -amount END), 2) AS net_flow
@@ -1043,8 +1031,8 @@ Prefer \`NOT EXISTS\` over \`NOT IN\` for anti-joins: if the \`NOT IN\` subquery
     description: `The Digital Banking squad needs to know how well our onboarding funnel retains new users. Every customer who logs into the portal for the first time in a given month forms a **cohort**. Measure how many returned the following month.
 
 Using the \`portal_logins\` table:
-1. A first CTE (\`first_logins\`) finds each customer's earliest login and labels them with their **cohort month** (\`STRFTIME('%Y-%m', MIN(login_at))\`).
-2. A second CTE (\`retained\`) finds the \`DISTINCT\` set of customers who logged in during **the month immediately after** their cohort month — use \`DATE(first_login_at, '+1 month')\` to derive the next month and compare it with \`STRFTIME('%Y-%m', pl.login_at)\`.
+1. A first CTE (\`first_logins\`) finds each customer's earliest login and labels them with their **cohort month** (\`TO_CHAR(MIN(login_at), 'YYYY-MM')\`).
+2. A second CTE (\`retained\`) finds the \`DISTINCT\` set of customers who logged in during **the month immediately after** their cohort month. Format \`first_login_at + INTERVAL '1 month'\` with \`TO_CHAR(..., 'YYYY-MM')\` and compare it with \`TO_CHAR(pl.login_at, 'YYYY-MM')\`.
 3. The outer query LEFT JOINs \`first_logins\` to \`retained\` and aggregates per cohort:
    - \`cohort_month\` — the calendar month (YYYY-MM)
    - \`cohort_size\` — total distinct customers whose first login was in that month
@@ -1054,11 +1042,11 @@ Using the \`portal_logins\` table:
 Order by \`cohort_month\`.
 
 Cohort retention is the first metric every Head of Growth asks for and a fixture in FAANG and fintech DS interviews. This exact three-CTE pattern (cohort definition → activity join → aggregation) appears in Stripe, Revolut, and DBS DS take-home tests.`,
-    hint: "CTE 1: SELECT customer_id, MIN(login_at) AS first_login_at, STRFTIME('%Y-%m', MIN(login_at)) AS cohort_month FROM portal_logins GROUP BY customer_id. CTE 2: DISTINCT customer_ids where STRFTIME('%Y-%m', pl.login_at) = STRFTIME('%Y-%m', DATE(fl.first_login_at, '+1 month')). Outer: LEFT JOIN + COUNT DISTINCT + ROUND.",
+    hint: "CTE 1: SELECT customer_id, MIN(login_at) AS first_login_at, TO_CHAR(MIN(login_at), 'YYYY-MM') AS cohort_month FROM portal_logins GROUP BY customer_id. CTE 2: DISTINCT customer_ids where TO_CHAR(pl.login_at, 'YYYY-MM') = TO_CHAR(fl.first_login_at + INTERVAL '1 month', 'YYYY-MM'). Outer: LEFT JOIN + COUNT DISTINCT + ROUND.",
     seedQuery: `WITH first_logins AS (
   SELECT customer_id,
          MIN(login_at)                         AS first_login_at,
-         STRFTIME('%Y-%m', MIN(login_at))      AS cohort_month
+         TO_CHAR(MIN(login_at), 'YYYY-MM')      AS cohort_month
     FROM portal_logins
    GROUP BY customer_id
 ),
@@ -1066,7 +1054,7 @@ retained AS (
   SELECT DISTINCT fl.customer_id
     FROM first_logins fl
     JOIN portal_logins pl ON pl.customer_id = fl.customer_id
-   WHERE STRFTIME('%Y-%m', pl.login_at) = STRFTIME('%Y-%m', DATE(fl.first_login_at,     ))
+   WHERE TO_CHAR(pl.login_at, 'YYYY-MM') = TO_CHAR(fl.first_login_at +      , 'YYYY-MM')
 )
 SELECT fl.cohort_month,
        COUNT(DISTINCT fl.customer_id)                                                      AS cohort_size,
@@ -1079,7 +1067,7 @@ SELECT fl.cohort_month,
     solutionQuery: `WITH first_logins AS (
   SELECT customer_id,
          MIN(login_at)                         AS first_login_at,
-         STRFTIME('%Y-%m', MIN(login_at))      AS cohort_month
+         TO_CHAR(MIN(login_at), 'YYYY-MM')      AS cohort_month
     FROM portal_logins
    GROUP BY customer_id
 ),
@@ -1087,7 +1075,7 @@ retained AS (
   SELECT DISTINCT fl.customer_id
     FROM first_logins fl
     JOIN portal_logins pl ON pl.customer_id = fl.customer_id
-   WHERE STRFTIME('%Y-%m', pl.login_at) = STRFTIME('%Y-%m', DATE(fl.first_login_at, '+1 month'))
+   WHERE TO_CHAR(pl.login_at, 'YYYY-MM') = TO_CHAR(fl.first_login_at + INTERVAL '1 month', 'YYYY-MM')
 )
 SELECT fl.cohort_month,
        COUNT(DISTINCT fl.customer_id)                                                      AS cohort_size,
@@ -1113,14 +1101,14 @@ Using \`portal_logins\`, reconstruct sessions and return per-customer session st
 
 The four-CTE approach:
 1. **\`lag_applied\`**: use \`LAG(login_at) OVER (PARTITION BY customer_id ORDER BY login_at)\` to fetch each row's previous login timestamp.
-2. **\`session_flags\`**: \`CASE WHEN prev_login_at IS NULL OR (JULIANDAY(login_at) - JULIANDAY(prev_login_at)) * 24 * 60 > 30 THEN 1 ELSE 0 END AS is_new_session\`.
+2. **\`session_flags\`**: \`CASE WHEN prev_login_at IS NULL OR login_at - prev_login_at > INTERVAL '30 minutes' THEN 1 ELSE 0 END AS is_new_session\`. Subtracting one TIMESTAMP from another gives an INTERVAL, which you can compare with \`INTERVAL '30 minutes'\`.
 3. **\`sessions_numbered\`**: \`SUM(is_new_session) OVER (PARTITION BY customer_id ORDER BY login_at)\` gives each row a stable session ID within the customer.
-4. **\`session_stats\`**: GROUP BY customer_id + session_id → compute \`CAST(ROUND((JULIANDAY(MAX(login_at)) - JULIANDAY(MIN(login_at))) * 24 * 60) AS INTEGER) AS duration_mins\`.
+4. **\`session_stats\`**: GROUP BY customer_id and session_id, then compute \`ROUND(EXTRACT(EPOCH FROM MAX(login_at) - MIN(login_at)) / 60)::INTEGER AS duration_mins\`. \`EXTRACT(EPOCH FROM interval)\` returns the interval in seconds.
 
 Outer query: COUNT sessions and MAX duration per customer, ORDER BY \`customer_id\`.
 
-Sessionization is the canonical "gaps and islands" interview question at FAANG, fintech, and product-analytics roles. The four-CTE pattern — LAG → flag → cumsum → aggregate — works identically in BigQuery, Redshift, Snowflake, Spark SQL, and SQLite.`,
-    hint: "CTE 1: LAG(login_at) OVER (PARTITION BY customer_id ORDER BY login_at). CTE 2: CASE WHEN prev IS NULL OR (JULIANDAY(login_at)-JULIANDAY(prev))*24*60 > 30 THEN 1 ELSE 0 END. CTE 3: SUM(is_new_session) OVER (...) AS session_id. CTE 4: GROUP BY customer_id, session_id → CAST(ROUND(duration_mins) AS INTEGER). Final: COUNT + MAX per customer.",
+Sessionization is the canonical "gaps and islands" interview question at FAANG, fintech, and product-analytics roles. The four CTEs apply LAG, flag new sessions, take a running sum, and aggregate. The same pattern runs unchanged in PostgreSQL, BigQuery, Redshift, Snowflake, and Spark SQL.`,
+    hint: "CTE 1: LAG(login_at) OVER (PARTITION BY customer_id ORDER BY login_at). CTE 2: CASE WHEN prev IS NULL OR login_at - prev > INTERVAL '30 minutes' THEN 1 ELSE 0 END. CTE 3: SUM(is_new_session) OVER (...) AS session_id. CTE 4: GROUP BY customer_id, session_id → ROUND(EXTRACT(EPOCH FROM MAX(login_at) - MIN(login_at)) / 60)::INTEGER. Final: COUNT + MAX per customer.",
     seedQuery: `WITH lag_applied AS (
   SELECT customer_id,
          login_at,
@@ -1132,7 +1120,7 @@ session_flags AS (
          login_at,
          CASE
            WHEN prev_login_at IS NULL
-             OR (JULIANDAY(login_at) - JULIANDAY(prev_login_at)) * 24 * 60 >
+             OR login_at - prev_login_at > INTERVAL '          '
            THEN 1
            ELSE 0
          END AS is_new_session
@@ -1147,7 +1135,7 @@ sessions_numbered AS (
 session_stats AS (
   SELECT customer_id,
          session_id,
-         CAST(ROUND((JULIANDAY(MAX(login_at)) - JULIANDAY(MIN(login_at))) * 24 * 60) AS INTEGER) AS duration_mins
+         ROUND(EXTRACT(EPOCH FROM MAX(login_at) - MIN(login_at)) / 60)::INTEGER AS duration_mins
     FROM sessions_numbered
    GROUP BY customer_id, session_id
 )
@@ -1168,7 +1156,7 @@ session_flags AS (
          login_at,
          CASE
            WHEN prev_login_at IS NULL
-             OR (JULIANDAY(login_at) - JULIANDAY(prev_login_at)) * 24 * 60 > 30
+             OR login_at - prev_login_at > INTERVAL '30 minutes'
            THEN 1
            ELSE 0
          END AS is_new_session
@@ -1183,7 +1171,7 @@ sessions_numbered AS (
 session_stats AS (
   SELECT customer_id,
          session_id,
-         CAST(ROUND((JULIANDAY(MAX(login_at)) - JULIANDAY(MIN(login_at))) * 24 * 60) AS INTEGER) AS duration_mins
+         ROUND(EXTRACT(EPOCH FROM MAX(login_at) - MIN(login_at)) / 60)::INTEGER AS duration_mins
     FROM sessions_numbered
    GROUP BY customer_id, session_id
 )
@@ -1270,7 +1258,7 @@ SELECT g.risk_grade,
     id: 71,
     title: 'Loan Portfolio Year-over-Year Disbursement Growth',
     description: `Strategy Analytics needs a historical view of LCB's loan origination volume. For **every year** in which loans were originated, compute:
-- \`loan_year\` — \`STRFTIME('%Y', start_date)\`
+- \`loan_year\` — \`TO_CHAR(start_date, 'YYYY')\`
 - \`loan_count\` — number of loans originated that year
 - \`total_disbursed\` — total principal disbursed
 - \`yoy_growth_pct\` — year-over-year change in total_disbursed, ROUND to 1 dp — **NULL for the first year**
@@ -1287,9 +1275,9 @@ Outer SELECT:
 ORDER BY loan_year.
 
 This is the Year-over-Year growth pattern used in strategic planning decks, investor relations reporting, and loan-book analytics at commercial banks, DBS, and GIC. The \`LAG(...) OVER\` → CASE WHEN NULL combination is the canonical SQL idiom for computing period-over-period changes.`,
-    hint: 'CTE yearly: SELECT STRFTIME(\'%Y\', start_date) AS loan_year, COUNT(*) AS loan_count, SUM(principal_amount) AS total_disbursed FROM loans GROUP BY loan_year. CTE with_lag: SELECT *, LAG(total_disbursed) OVER (ORDER BY loan_year) AS prev_disbursed FROM yearly. Outer: CASE WHEN prev_disbursed IS NULL THEN NULL ELSE ROUND(100.0*(total_disbursed-prev_disbursed)/prev_disbursed, 1) END AS yoy_growth_pct. ORDER BY loan_year.',
+    hint: 'CTE yearly: SELECT TO_CHAR(start_date, \'YYYY\') AS loan_year, COUNT(*) AS loan_count, SUM(principal_amount) AS total_disbursed FROM loans GROUP BY loan_year. CTE with_lag: SELECT *, LAG(total_disbursed) OVER (ORDER BY loan_year) AS prev_disbursed FROM yearly. Outer: CASE WHEN prev_disbursed IS NULL THEN NULL ELSE ROUND(100.0*(total_disbursed-prev_disbursed)/prev_disbursed, 1) END AS yoy_growth_pct. ORDER BY loan_year.',
     seedQuery: `WITH yearly AS (
-  SELECT STRFTIME('%Y', start_date) AS loan_year,
+  SELECT TO_CHAR(start_date, 'YYYY') AS loan_year,
          COUNT(*) AS loan_count,
          SUM(principal_amount) AS total_disbursed
     FROM loans
@@ -1312,7 +1300,7 @@ SELECT loan_year,
   FROM with_lag
  ORDER BY loan_year`,
     solutionQuery: `WITH yearly AS (
-  SELECT STRFTIME('%Y', start_date) AS loan_year,
+  SELECT TO_CHAR(start_date, 'YYYY') AS loan_year,
          COUNT(*) AS loan_count,
          SUM(principal_amount) AS total_disbursed
     FROM loans
@@ -1519,8 +1507,8 @@ Formula: accrued_interest = principal × (rate / 100) × days_elapsed / 365
 
 Return \`loan_id\`, \`customer_name\`, \`principal_amount\`, \`interest_rate\`, and \`accrued_interest_usd\` (rounded to 2 dp), ordered by accrued_interest_usd descending.
 
-Note: Use JULIANDAY('2026-07-06') - JULIANDAY(l.start_date) for days_elapsed. Include only loans with status = 'Active'.`,
-    hint: "JOIN loans to customers on customer_id. Filter WHERE l.status = 'Active'. Compute ROUND(l.principal_amount * (l.interest_rate / 100.0) * (JULIANDAY('2026-07-06') - JULIANDAY(l.start_date)) / 365.0, 2) AS accrued_interest_usd. No CTE needed — a single SELECT with the arithmetic expression is sufficient. ORDER BY accrued_interest_usd DESC.",
+Note: Use DATE '2026-07-06' - l.start_date for days_elapsed. Subtracting one DATE from another gives whole days. Include only loans with status = 'Active'.`,
+    hint: "JOIN loans to customers on customer_id. Filter WHERE l.status = 'Active'. Compute ROUND(l.principal_amount * (l.interest_rate / 100.0) * (DATE '2026-07-06' - l.start_date) / 365.0, 2) AS accrued_interest_usd. No CTE needed. A single SELECT with the arithmetic expression is enough. ORDER BY accrued_interest_usd DESC.",
     seedQuery: `SELECT
   l.loan_id,
   c.customer_name,
@@ -1528,7 +1516,7 @@ Note: Use JULIANDAY('2026-07-06') - JULIANDAY(l.start_date) for days_elapsed. In
   l.interest_rate,
   ROUND(
     l.principal_amount * (l.interest_rate / 100.0) *
-    (JULIANDAY(   ) - JULIANDAY(l.start_date)) / 365.0,
+    (DATE '    ' - l.start_date) / 365.0,
   2) AS accrued_interest_usd
 FROM loans l
 JOIN customers c ON l.customer_id =
@@ -1541,7 +1529,7 @@ ORDER BY accrued_interest_usd DESC`,
   l.interest_rate,
   ROUND(
     l.principal_amount * (l.interest_rate / 100.0) *
-    (JULIANDAY('2026-07-06') - JULIANDAY(l.start_date)) / 365.0,
+    (DATE '2026-07-06' - l.start_date) / 365.0,
     2
   ) AS accrued_interest_usd
 FROM loans l
@@ -1638,29 +1626,29 @@ The standard SQL technique is a **date spine**: a recursive CTE that generates e
 WITH RECURSIVE months(month) AS (
   SELECT '2024-01'
   UNION ALL
-  SELECT STRFTIME('%Y-%m', DATE(month || '-01', '+1 month'))
+  SELECT TO_CHAR(TO_DATE(month, 'YYYY-MM') + INTERVAL '1 month', 'YYYY-MM')
   FROM months
   WHERE month < '2024-06'
 )
 \`\`\`
-\`WITH RECURSIVE\` is the standard SQL mechanism for iterative computation. Each row generates the next by advancing the date by one month; the \`WHERE\` clause is the termination condition.
+\`WITH RECURSIVE\` is the standard SQL mechanism for iterative computation. Each step parses the month with \`TO_DATE\`, adds \`INTERVAL '1 month'\`, and formats the result back to YYYY-MM with \`TO_CHAR\`. The \`WHERE\` clause stops the recursion.
 
 **Step 2 — Aggregate actual revenue by month**, then LEFT JOIN the spine to it.
 
 Return \`month\`, \`shipments\` (COALESCE to 0), \`revenue_m_usd\` (SUM of cargo_value_usd ÷ 1 000 000, ROUND to 2 dp, COALESCE to 0.00), and \`status\` ('No shipments' when the month had no data, 'Active' otherwise), ordered by month.
 
 **Why it matters:** Date spines are fundamental to every BI pipeline at FAANG, digital banks, and sovereign wealth funds. Without them, a simple GROUP BY silently hides zero-activity periods — which masquerades as missing ETL runs in production dashboards.`,
-    hint: "WITH RECURSIVE months(month) AS (SELECT '2024-01' UNION ALL SELECT STRFTIME('%Y-%m', DATE(month || '-01', '+1 month')) FROM months WHERE month < '2024-06'), monthly_revenue AS (SELECT STRFTIME('%Y-%m', departure_date) AS month, COUNT(*) AS shipment_count, ROUND(SUM(cargo_value_usd)/1000000.0,2) AS revenue_m_usd FROM cargo_shipments GROUP BY month) — outer: SELECT m.month, COALESCE(r.shipment_count,0) AS shipments, COALESCE(r.revenue_m_usd,0.00) AS revenue_m_usd, CASE WHEN r.month IS NULL THEN 'No shipments' ELSE 'Active' END AS status FROM months m LEFT JOIN monthly_revenue r ON m.month = r.month ORDER BY m.month.",
+    hint: "WITH RECURSIVE months(month) AS (SELECT '2024-01' UNION ALL SELECT TO_CHAR(TO_DATE(month, 'YYYY-MM') + INTERVAL '1 month', 'YYYY-MM') FROM months WHERE month < '2024-06'), monthly_revenue AS (SELECT TO_CHAR(departure_date, 'YYYY-MM') AS month, COUNT(*) AS shipment_count, ROUND(SUM(cargo_value_usd)/1000000.0,2) AS revenue_m_usd FROM cargo_shipments GROUP BY month). Outer: SELECT m.month, COALESCE(r.shipment_count,0) AS shipments, COALESCE(r.revenue_m_usd,0.00) AS revenue_m_usd, CASE WHEN r.month IS NULL THEN 'No shipments' ELSE 'Active' END AS status FROM months m LEFT JOIN monthly_revenue r ON m.month = r.month ORDER BY m.month.",
     seedQuery: `WITH RECURSIVE months(month) AS (
   SELECT '2024-01'
   UNION ALL
-  SELECT STRFTIME('%Y-%m', DATE(month || '-01', '+1 month'))
+  SELECT TO_CHAR(TO_DATE(month, 'YYYY-MM') + INTERVAL '1 month', 'YYYY-MM')
   FROM months
   WHERE month <
 ),
 monthly_revenue AS (
   SELECT
-    STRFTIME('%Y-%m', departure_date) AS month,
+    TO_CHAR(departure_date, 'YYYY-MM') AS month,
     COUNT(*)                                        AS shipment_count,
     ROUND(SUM(cargo_value_usd) / 1000000.0, 2)    AS revenue_m_usd
   FROM cargo_shipments
@@ -1677,13 +1665,13 @@ ORDER BY m.month`,
     solutionQuery: `WITH RECURSIVE months(month) AS (
   SELECT '2024-01'
   UNION ALL
-  SELECT STRFTIME('%Y-%m', DATE(month || '-01', '+1 month'))
+  SELECT TO_CHAR(TO_DATE(month, 'YYYY-MM') + INTERVAL '1 month', 'YYYY-MM')
   FROM months
   WHERE month < '2024-06'
 ),
 monthly_revenue AS (
   SELECT
-    STRFTIME('%Y-%m', departure_date) AS month,
+    TO_CHAR(departure_date, 'YYYY-MM') AS month,
     COUNT(*)                                        AS shipment_count,
     ROUND(SUM(cargo_value_usd) / 1000000.0, 2)    AS revenue_m_usd
   FROM cargo_shipments

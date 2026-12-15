@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Database, Table, ChevronDown, ChevronRight, Search } from 'lucide-react';
+import { Database, Table, ChevronDown, ChevronRight, Search, BookOpen } from 'lucide-react';
 
 interface ColumnInfo {
   name: string;
@@ -25,7 +25,7 @@ const SCHEMA: Record<string, TableSchema> = {
       { name: 'customer_name', type: 'TEXT',    description: 'Full customer name'                                       },
       { name: 'segment',       type: 'TEXT',    description: 'Banking tier: Mass / Priority / Private / SME'           },
       { name: 'credit_score',  type: 'INTEGER', description: 'Credit score (300–850)'                                  },
-      { name: 'join_date',     type: 'TEXT',    description: 'Date customer onboarded (YYYY-MM-DD)'                    },
+      { name: 'join_date',     type: 'DATE',    description: 'Date customer onboarded (YYYY-MM-DD)'                    },
       { name: 'email',         type: 'TEXT',    description: 'Contact email'                                           },
     ],
     sample: 'SELECT * FROM customers LIMIT 5;',
@@ -36,8 +36,8 @@ const SCHEMA: Record<string, TableSchema> = {
       { name: 'product_id',    type: 'INTEGER', description: 'Unique identifier', primaryKey: true },
       { name: 'product_name',  type: 'TEXT',    description: 'Full product name (e.g. LCB EasySave Account)' },
       { name: 'product_type',  type: 'TEXT',    description: 'Category: Savings / Current / Fixed Deposit / Investment / Loan / Credit Card' },
-      { name: 'interest_rate', type: 'REAL',    description: 'Annual interest rate (%)' },
-      { name: 'min_balance',   type: 'REAL',    description: 'Minimum balance required (SGD)' },
+      { name: 'interest_rate', type: 'NUMERIC(5,2)',    description: 'Annual interest rate (%)' },
+      { name: 'min_balance',   type: 'NUMERIC(14,2)',    description: 'Minimum balance required (SGD)' },
     ],
     sample: 'SELECT * FROM products;',
   },
@@ -59,8 +59,8 @@ const SCHEMA: Record<string, TableSchema> = {
       { name: 'customer_id', type: 'INTEGER', description: 'FK → customers',    foreignKey: 'customers.customer_id' },
       { name: 'product_id',  type: 'INTEGER', description: 'FK → products',     foreignKey: 'products.product_id'   },
       { name: 'branch_id',   type: 'INTEGER', description: 'FK → branches',     foreignKey: 'branches.branch_id'    },
-      { name: 'balance',     type: 'REAL',    description: 'Current balance (SGD)' },
-      { name: 'opened_date', type: 'TEXT',    description: 'Account open date (YYYY-MM-DD)' },
+      { name: 'balance',     type: 'NUMERIC(14,2)',    description: 'Current balance (SGD)' },
+      { name: 'opened_date', type: 'DATE',    description: 'Account open date (YYYY-MM-DD)' },
       { name: 'status',      type: 'TEXT',    description: 'Active / Dormant / Closed' },
     ],
     sample: 'SELECT * FROM accounts LIMIT 5;',
@@ -70,9 +70,9 @@ const SCHEMA: Record<string, TableSchema> = {
     columns: [
       { name: 'transaction_id',   type: 'INTEGER', description: 'Unique identifier', primaryKey: true },
       { name: 'account_id',       type: 'INTEGER', description: 'FK → accounts', foreignKey: 'accounts.account_id' },
-      { name: 'amount',           type: 'REAL',    description: 'Transaction amount (SGD)' },
+      { name: 'amount',           type: 'NUMERIC(14,2)',    description: 'Transaction amount (SGD)' },
       { name: 'transaction_type', type: 'TEXT',    description: 'Credit or Debit' },
-      { name: 'transaction_date', type: 'TEXT',    description: 'Date (YYYY-MM-DD)' },
+      { name: 'transaction_date', type: 'DATE',    description: 'Date (YYYY-MM-DD)' },
       { name: 'merchant_category',type: 'TEXT',    description: 'Category: Salary Credit / Hawker Centre / Grab / MRT Top-up / …' },
       { name: 'channel',          type: 'TEXT',    description: 'Channel: PayNow / FAST / GIRO / ATM / Card / Online / Branch' },
     ],
@@ -84,10 +84,10 @@ const SCHEMA: Record<string, TableSchema> = {
       { name: 'loan_id',          type: 'INTEGER', description: 'Unique identifier', primaryKey: true },
       { name: 'customer_id',      type: 'INTEGER', description: 'FK → customers', foreignKey: 'customers.customer_id' },
       { name: 'product_id',       type: 'INTEGER', description: 'FK → products',  foreignKey: 'products.product_id'   },
-      { name: 'principal_amount', type: 'REAL',    description: 'Original loan principal (SGD)' },
-      { name: 'interest_rate',    type: 'REAL',    description: 'Annual interest rate (%)' },
+      { name: 'principal_amount', type: 'NUMERIC(14,2)',    description: 'Original loan principal (SGD)' },
+      { name: 'interest_rate',    type: 'NUMERIC(5,2)',    description: 'Annual interest rate (%)' },
       { name: 'term_months',      type: 'INTEGER', description: 'Loan term in months' },
-      { name: 'start_date',       type: 'TEXT',    description: 'Loan disbursement date (YYYY-MM-DD)' },
+      { name: 'start_date',       type: 'DATE',    description: 'Loan disbursement date (YYYY-MM-DD)' },
       { name: 'status',           type: 'TEXT',    description: 'Active / Paid Off / Default' },
       { name: 'risk_grade',       type: 'TEXT',    description: 'Risk grade A (best) → E (worst)' },
     ],
@@ -114,9 +114,9 @@ const SCHEMA: Record<string, TableSchema> = {
       { name: 'origin_port',      type: 'TEXT',    description: 'Departure port (e.g. Singapore, Port Klang)' },
       { name: 'destination_port', type: 'TEXT',    description: 'Arrival port (e.g. Rotterdam, Shanghai)' },
       { name: 'cargo_type',       type: 'TEXT',    description: 'Electronics / Crude Oil / Grain / Steel / Chemicals / Consumer Goods' },
-      { name: 'cargo_value_usd',  type: 'REAL',    description: 'Declared cargo value (USD)' },
-      { name: 'departure_date',   type: 'TEXT',    description: 'Date vessel departed (YYYY-MM-DD)' },
-      { name: 'arrival_date',     type: 'TEXT',    description: 'Date vessel arrived — NULL if still at sea' },
+      { name: 'cargo_value_usd',  type: 'NUMERIC(14,2)',    description: 'Declared cargo value (USD)' },
+      { name: 'departure_date',   type: 'DATE',    description: 'Date vessel departed (YYYY-MM-DD)' },
+      { name: 'arrival_date',     type: 'DATE',    description: 'Date vessel arrived — NULL if still at sea' },
       { name: 'status',           type: 'TEXT',    description: 'In Transit / Arrived / Delayed' },
     ],
     sample: 'SELECT * FROM cargo_shipments LIMIT 5;',
@@ -128,9 +128,9 @@ const SCHEMA: Record<string, TableSchema> = {
       { name: 'customer_id',     type: 'INTEGER', description: 'FK → customers', foreignKey: 'customers.customer_id' },
       { name: 'vessel_id',       type: 'INTEGER', description: 'FK → vessels (nullable)', foreignKey: 'vessels.vessel_id' },
       { name: 'facility_type',   type: 'TEXT',    description: 'Letter of Credit / Shipping Guarantee / Trade Loan / Bills Discount' },
-      { name: 'facility_amount', type: 'REAL',    description: 'Total approved facility (USD)' },
-      { name: 'utilised_amount', type: 'REAL',    description: 'Amount currently drawn down (USD)' },
-      { name: 'expiry_date',     type: 'TEXT',    description: 'Facility expiry date (YYYY-MM-DD)' },
+      { name: 'facility_amount', type: 'NUMERIC(14,2)',    description: 'Total approved facility (USD)' },
+      { name: 'utilised_amount', type: 'NUMERIC(14,2)',    description: 'Amount currently drawn down (USD)' },
+      { name: 'expiry_date',     type: 'DATE',    description: 'Facility expiry date (YYYY-MM-DD)' },
       { name: 'status',          type: 'TEXT',    description: 'Active / Expired / Cancelled' },
     ],
     sample: 'SELECT * FROM trade_finance_facilities;',
@@ -140,11 +140,22 @@ const SCHEMA: Record<string, TableSchema> = {
     columns: [
       { name: 'login_id',    type: 'INTEGER', description: 'Unique identifier', primaryKey: true },
       { name: 'customer_id', type: 'INTEGER', description: 'FK → customers', foreignKey: 'customers.customer_id' },
-      { name: 'login_at',    type: 'TEXT',    description: 'Login timestamp (YYYY-MM-DD HH:MM:SS)' },
+      { name: 'login_at',    type: 'TIMESTAMP',    description: 'Login timestamp (YYYY-MM-DD HH:MM:SS)' },
     ],
     sample: 'SELECT * FROM portal_logins ORDER BY customer_id, login_at;',
   },
 };
+
+const PG_DOCS = [
+  { label: 'SELECT syntax',                path: 'sql-select.html' },
+  { label: 'Functions and operators',      path: 'functions.html' },
+  { label: 'Date/time functions',          path: 'functions-datetime.html' },
+  { label: 'Formatting (TO_CHAR)',         path: 'functions-formatting.html' },
+  { label: 'Aggregate functions',          path: 'functions-aggregate.html' },
+  { label: 'Window functions',             path: 'tutorial-window.html' },
+  { label: 'WITH queries (CTEs)',          path: 'queries-with.html' },
+  { label: 'Data types',                   path: 'datatype.html' },
+];
 
 export default function SchemaViewer() {
   const [expandedTables, setExpandedTables] = useState<Set<string>>(new Set(['customers']));
@@ -260,6 +271,31 @@ export default function SchemaViewer() {
           </p>
         )}
       </div>
+
+      <details className="px-3 py-2" style={{ borderTop: '1px solid var(--lcb-border)' }}>
+        <summary
+          className="flex items-center gap-2 cursor-pointer text-xs font-semibold uppercase tracking-widest"
+          style={{ fontFamily: 'var(--font-ibm-plex-mono)', color: 'var(--lcb-gold)' }}
+        >
+          <BookOpen className="w-3.5 h-3.5" />
+          PostgreSQL reference
+        </summary>
+        <ul className="mt-2 space-y-1">
+          {PG_DOCS.map(({ label, path }) => (
+            <li key={path}>
+              <a
+                href={`https://www.postgresql.org/docs/current/${path}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-xs underline-offset-2 hover:underline"
+                style={{ fontFamily: 'var(--font-ibm-plex-mono)', color: '#7dd3fc' }}
+              >
+                {label} ↗
+              </a>
+            </li>
+          ))}
+        </ul>
+      </details>
 
       {/* Footer */}
       <div

@@ -164,16 +164,16 @@ Return \`customer_name\`, \`segment\`, \`principal_amount\`, and \`risk_grade\` 
     description: `Finance wants a month-by-month summary of total transaction volume for the H1 2024 performance report.
 
 Return \`month\` (as YYYY-MM), \`total_amount\`, and \`transaction_count\`, ordered by month.`,
-    hint: 'Use strftime(\'%Y-%m\', transaction_date) and GROUP BY the result.',
+    hint: 'Use TO_CHAR(transaction_date, \'YYYY-MM\') and GROUP BY the result.',
     seedQuery: `SELECT
   FROM transactions
  GROUP BY
  ORDER BY `,
-    solutionQuery: `SELECT strftime('%Y-%m', transaction_date) AS month,
-       ROUND(SUM(amount), 2)                AS total_amount,
-       COUNT(*)                              AS transaction_count
+    solutionQuery: `SELECT TO_CHAR(transaction_date, 'YYYY-MM') AS month,
+       ROUND(SUM(amount), 2)                   AS total_amount,
+       COUNT(*)                                AS transaction_count
   FROM transactions
- GROUP BY strftime('%Y-%m', transaction_date)
+ GROUP BY TO_CHAR(transaction_date, 'YYYY-MM')
  ORDER BY month`,
     epoch: 'Intermediate',
     difficulty: 2,

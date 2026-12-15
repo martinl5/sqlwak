@@ -1,16 +1,17 @@
 'use client';
 
 import { useState, useCallback, useRef, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import Editor, { Monaco, loader } from '@monaco-editor/react';
 import { Play, Lightbulb, X, Anchor, Check, HelpCircle, Compass } from 'lucide-react';
 import { useGameStore } from '@/store/useGameStore';
-import { executeQuery } from '@/lib/db';
+import { executeReadOnlyQuery } from '@/lib/db';
 import { validateQuery, getExpectedShape } from '@/lib/validator';
 import { levels } from '@/data/levels';
 import { epochOf, xpFor, EPOCH_RANK } from '@/lib/progression';
 
 // Serve Monaco from /public (synced from node_modules by
-// scripts/sync-sql-assets.mjs) instead of the default jsdelivr CDN — the
+// scripts/sync-vendor-assets.mjs) instead of the default jsdelivr CDN — the
 // editor is the product, so it must not depend on a third party being up.
 loader.config({ paths: { vs: '/vendor/monaco/vs' } });
 
@@ -57,13 +58,34 @@ function splitHint(hint: string): string[] {
   ];
 }
 
+type PopupBox = { top: number; left: number; width: number };
+
+const SHORTCUTS_WIDTH = 280;
+const VIEWPORT_MARGIN = 8;
+
+function shortcutsBoxBelow(anchor: HTMLElement | null): PopupBox | null {
+  if (!anchor) return null;
+  const r = anchor.getBoundingClientRect();
+  const width = Math.min(SHORTCUTS_WIDTH, window.innerWidth - VIEWPORT_MARGIN * 2);
+  const left = Math.min(
+    Math.max(VIEWPORT_MARGIN, r.right - width),
+    window.innerWidth - VIEWPORT_MARGIN - width,
+  );
+  return { top: r.bottom + 10, left, width };
+}
+
 export default function SQLPanel({ onQueryRun }: SQLPanelProps) {
   const [query, setQuery]           = useState('');
   const [error, setError]           = useState<string | null>(null);
   const [failedAttempts, setFailedAttempts] = useState(0);
   const [doubloonAmt, setDoubloonAmt] = useState<number | null>(null);
   const [hintChunkIdx, setHintChunkIdx] = useState(0);
-  const [showShortcuts, setShowShortcuts] = useState(false);
+  const [shortcutsBox, setShortcutsBox] = useState<PopupBox | null>(null);
+  const shortcutsButtonRef          = useRef<HTMLButtonElement>(null);
+  const showShortcuts               = shortcutsBox !== null;
+  const toggleShortcuts = useCallback(() => {
+    setShortcutsBox((box) => (box ? null : shortcutsBoxBelow(shortcutsButtonRef.current)));
+  }, []);
   const editorRef                   = useRef<unknown>(null);
   const monacoRef                   = useRef<Monaco | null>(null);
   const dismissTimerRef             = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -98,14 +120,25 @@ export default function SQLPanel({ onQueryRun }: SQLPanelProps) {
       if ((e.target as HTMLElement).tagName === 'TEXTAREA') return;
       if (e.key === '?' && !e.metaKey && !e.ctrlKey && !e.altKey) {
         e.preventDefault();
-        setShowShortcuts((s) => !s);
+        toggleShortcuts();
       } else if (e.key === 'Escape') {
-        setShowShortcuts(false);
+        setShortcutsBox(null);
       }
     };
     window.addEventListener('keydown', handler);
     return () => window.removeEventListener('keydown', handler);
-  }, []);
+  }, [toggleShortcuts]);
+
+  useEffect(() => {
+    if (!showShortcuts) return;
+    const follow = () => setShortcutsBox((box) => box && shortcutsBoxBelow(shortcutsButtonRef.current));
+    window.addEventListener('resize', follow);
+    window.addEventListener('scroll', follow, true);
+    return () => {
+      window.removeEventListener('resize', follow);
+      window.removeEventListener('scroll', follow, true);
+    };
+  }, [showShortcuts]);
 
   // Touch devices get a 16px editor font (anything smaller makes iOS zoom the
   // whole page when the editor focuses) and word wrap for narrow screens.
@@ -218,7 +251,7 @@ export default function SQLPanel({ onQueryRun }: SQLPanelProps) {
 
   // Run: execute the query and show its results — no grading, no penalty.
   // Exploring the data is how analysts actually work, so it's free.
-  const handleRun = useCallback(() => {
+  const handleRun = useCallback(async () => {
     const activeQuery = getEditorText().trim();
     if (!activeQuery) {
       setError('Type a query first — try SELECT * FROM customers LIMIT 5');
@@ -228,7 +261,7 @@ export default function SQLPanel({ onQueryRun }: SQLPanelProps) {
     setError(null);
     setStoreError(null);
     try {
-      const result = executeQuery(activeQuery);
+      const result = await executeReadOnlyQuery(activeQuery);
       setQueryResult(result);
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Query execution failed';
@@ -242,7 +275,7 @@ export default function SQLPanel({ onQueryRun }: SQLPanelProps) {
   }, [getEditorText, setIsExecuting, setQueryResult, setStoreError, onQueryRun]);
 
   // Submit: grade the query against the level's expected report.
-  const handleSubmit = useCallback(() => {
+  const handleSubmit = useCallback(async () => {
     const activeQuery = getEditorText().trim();
     if (!activeQuery) {
       setError('Write your query before submitting — the Harbour Master expects a report.');
@@ -254,7 +287,7 @@ export default function SQLPanel({ onQueryRun }: SQLPanelProps) {
     setStoreError(null);
 
     try {
-      const result = validateQuery(activeQuery, level?.solutionQuery || '', {
+      const result = await validateQuery(activeQuery, level?.solutionQuery || '', {
         orderMatters: level?.orderMatters,
       });
       setQueryResult(result.userResult || null);
@@ -315,8 +348,21 @@ export default function SQLPanel({ onQueryRun }: SQLPanelProps) {
   const epoch = epochOf(currentLevel);
   // Escalating disclosure: after three failed attempts, reveal the expected
   // result's shape (columns + row count) without revealing its values.
+  const [shapeFor, setShapeFor] = useState<{
+    solution: string;
+    shape: { columns: string[]; rows: number } | null;
+  } | null>(null);
+  const shapeUnlocked = failedAttempts >= 3 && !!level;
+  useEffect(() => {
+    if (!shapeUnlocked || !level) return;
+    let live = true;
+    getExpectedShape(level.solutionQuery).then((shape) => {
+      if (live) setShapeFor({ solution: level.solutionQuery, shape });
+    });
+    return () => { live = false; };
+  }, [shapeUnlocked, level]);
   const expectedShape =
-    failedAttempts >= 3 && level ? getExpectedShape(level.solutionQuery) : null;
+    shapeUnlocked && shapeFor?.solution === level?.solutionQuery ? shapeFor.shape : null;
 
   const hintChunks = level?.hint ? splitHint(level.hint) : [];
 
@@ -358,7 +404,8 @@ export default function SQLPanel({ onQueryRun }: SQLPanelProps) {
           {/* ── Keyboard Shortcuts Help ───────────────────────────── */}
           <div className="relative">
             <button
-              onClick={() => setShowShortcuts((s) => !s)}
+              ref={shortcutsButtonRef}
+              onClick={toggleShortcuts}
               title="Keyboard shortcuts (?)"
               aria-label="Toggle keyboard shortcuts"
               className="lcb-icon-btn flex items-center justify-center w-6 h-6 transition-opacity hover:opacity-80"
@@ -371,13 +418,15 @@ export default function SQLPanel({ onQueryRun }: SQLPanelProps) {
               <HelpCircle className="w-3.5 h-3.5" />
             </button>
 
-            {showShortcuts && (
+            {shortcutsBox && createPortal(
               <div
-                className="absolute z-50"
+                className="fixed z-50"
                 style={{
-                  bottom: 'calc(100% + 10px)',
-                  right: 0,
-                  width: 280,
+                  top: shortcutsBox.top,
+                  left: shortcutsBox.left,
+                  width: shortcutsBox.width,
+                  maxHeight: `calc(100dvh - ${shortcutsBox.top + VIEWPORT_MARGIN}px)`,
+                  overflowY: 'auto',
                   background: 'var(--lcb-black)',
                   border: '1px solid rgba(201,168,76,0.35)',
                   borderRadius: 6,
@@ -394,7 +443,7 @@ export default function SQLPanel({ onQueryRun }: SQLPanelProps) {
                     Navigator&apos;s Chart
                   </span>
                   <button
-                    onClick={() => setShowShortcuts(false)}
+                    onClick={() => setShortcutsBox(null)}
                     className="ml-auto lcb-icon-btn p-0.5 transition-opacity hover:opacity-60"
                     style={{ color: 'var(--lcb-muted)' }}
                     aria-label="Close shortcuts"
@@ -448,7 +497,8 @@ export default function SQLPanel({ onQueryRun }: SQLPanelProps) {
                     Run freely to explore — only Submit counts toward grading.
                   </p>
                 </div>
-              </div>
+              </div>,
+              document.body,
             )}
           </div>
 

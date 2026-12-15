@@ -18,7 +18,7 @@ const { useGameStore } = await import('@/store/useGameStore');
 const { MAX_LEVEL, xpFor } = await import('@/lib/progression');
 
 beforeEach(() => {
-  useGameStore.getState().resetGame();
+  useGameStore.setState(useGameStore.getInitialState(), true);
 });
 
 describe('completeLevel', () => {
@@ -118,18 +118,5 @@ describe('rehydrateFleet', () => {
     useGameStore.getState().rehydrateFleet(1200);
     useGameStore.getState().rehydrateFleet(1200);
     expect(useGameStore.getState().boids.length).toBe(1);
-  });
-});
-
-describe('resetGame', () => {
-  it('returns progression to the initial state', () => {
-    useGameStore.getState().completeLevel(1);
-    useGameStore.getState().completeLevel(2);
-    useGameStore.getState().resetGame();
-    const s = useGameStore.getState();
-    expect(s.currentLevel).toBe(1);
-    expect(s.completedLevels).toEqual([]);
-    expect(s.totalXp).toBe(0);
-    expect(s.currentStreak).toBe(0);
   });
 });

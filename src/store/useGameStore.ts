@@ -28,15 +28,12 @@ interface GameState {
   lastSpawnedBird: { x: number; y: number } | null;
   hasSeenOnboarding: boolean;
 
-  // User
-  userName: string | null;
 
   // Actions
   setCurrentLevel: (level: number) => void;
   completeLevel: (level: number) => void;
   rehydrateFleet: (width: number) => void;
   addBoid: (boid: Boid) => void;
-  removeBoid: (id: number) => void;
   setQueryResult: (result: QueryResult | null) => void;
   setError: (error: string | null) => void;
   setIsExecuting: (isExecuting: boolean) => void;
@@ -44,8 +41,6 @@ interface GameState {
   setShowLevelUp: (show: boolean) => void;
   setLastSpawnedBird: (pos: { x: number; y: number } | null) => void;
   setHasSeenOnboarding: () => void;
-  setUserName: (name: string | null) => void;
-  resetGame: () => void;
   goToPreviousLevel: () => void;
 }
 
@@ -54,7 +49,7 @@ export const useGameStore = create<GameState>()(
     (set, get) => ({
       currentLevel: 1,
       completedLevels: [],
-      levelHistory: [],
+      levelHistory: [1],
       totalXp: 0,
       currentStreak: 0,
       boids: [],
@@ -66,7 +61,6 @@ export const useGameStore = create<GameState>()(
       showLevelUp: false,
       lastSpawnedBird: null,
       hasSeenOnboarding: false,
-      userName: null,
 
       setCurrentLevel: (level) =>
         set((state) => ({
@@ -135,11 +129,6 @@ export const useGameStore = create<GameState>()(
           flockSize: state.flockSize + 1,
         })),
 
-      removeBoid: (id) =>
-        set((state) => ({
-          boids: state.boids.filter((b) => b.id !== id),
-          flockSize: Math.max(0, state.flockSize - 1),
-        })),
 
       setQueryResult: (result) => set({ queryResult: result }),
       setError: (error) => set({ error }),
@@ -148,22 +137,7 @@ export const useGameStore = create<GameState>()(
       setShowLevelUp: (show) => set({ showLevelUp: show }),
       setLastSpawnedBird: (pos) => set({ lastSpawnedBird: pos }),
       setHasSeenOnboarding: () => set({ hasSeenOnboarding: true }),
-      setUserName: (name) => set({ userName: name }),
 
-      resetGame: () =>
-        set({
-          currentLevel: 1,
-          completedLevels: [],
-          levelHistory: [1],
-          totalXp: 0,
-          currentStreak: 0,
-          boids: [],
-          flockSize: 0,
-          queryResult: null,
-          error: null,
-          hasAttemptedCurrent: false,
-          showLevelUp: false,
-        }),
 
       goToPreviousLevel: () => {
         const state = get();
@@ -188,7 +162,6 @@ export const useGameStore = create<GameState>()(
         completedLevels: state.completedLevels,
         levelHistory: state.levelHistory,
         flockSize: state.flockSize,
-        userName: state.userName,
         totalXp: state.totalXp,
         currentStreak: state.currentStreak,
         hasSeenOnboarding: state.hasSeenOnboarding,

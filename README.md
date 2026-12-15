@@ -52,8 +52,9 @@ Lion City Bank has 9 tables across retail banking and maritime trade finance:
 
 ## Technical Stack
 
-- **Frontend**: Next.js 15, TypeScript, Tailwind CSS
-- **Database**: SQLite via WebAssembly (all query execution is client-side — no backend)
+- **Frontend**: Next.js 16, TypeScript, Tailwind CSS
+- **Database**: PostgreSQL in the browser through [PGlite](https://pglite.dev), a WebAssembly build of PostgreSQL. Every query runs client-side, with no backend.
+- **SQL reference**: Levels use PostgreSQL syntax. See the [PostgreSQL manual](https://www.postgresql.org/docs/current/sql-select.html). The Schema panel in the game links to the manual pages players use most.
 - **Deployment**: Vercel
 
 ---
