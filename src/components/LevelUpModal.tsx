@@ -5,7 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import confetti from 'canvas-confetti';
 import { useGameStore } from '@/store/useGameStore';
 import { levels } from '@/data/levels';
-import { epochOf, shipFor, xpFor, EPOCH_RANK, MAX_LEVEL } from '@/lib/progression';
+import { epochOf, shipFor, EPOCH_RANK, MAX_LEVEL } from '@/lib/progression';
 import { X, Anchor, ArrowRight, ChevronDown, ChevronRight } from 'lucide-react';
 
 const EPOCH_NEXT_HINT: Record<number, string> = {
@@ -36,18 +36,20 @@ const EPOCH_NEXT_HINT: Record<number, string> = {
 };
 
 export default function LevelUpModal() {
-  const { showLevelUp, setShowLevelUp, currentLevel, completeLevel, completedLevels, flockSize } = useGameStore();
+  const { phase, completedLevels, acknowledgeSolve } = useGameStore();
   const [showSolution, setShowSolution] = useState(false);
 
-  const ship  = shipFor(currentLevel);
-  const epoch = epochOf(currentLevel);
-  const level = levels.find((l) => l.id === currentLevel);
-  // completeLevel runs on close, so at display time this still tells us
-  // whether the solve was a replay (XP is only banked once per level).
-  const isReplay = completedLevels.includes(currentLevel);
+  // The store banked the Solve at grading; the modal only shows it and hands
+  // the player on to the next Level when closed.
+  const solve   = phase.kind === 'solved' ? phase : null;
+  const isOpen  = solve !== null;
+  const levelId = solve?.levelId ?? 1;
+  const ship    = shipFor(levelId);
+  const epoch   = epochOf(levelId);
+  const level   = levels.find((l) => l.id === levelId);
 
   useEffect(() => {
-    if (!showLevelUp) return;
+    if (!isOpen) return;
     const end = Date.now() + 1800;
     const frame = () => {
       confetti({ particleCount: 2, angle: 60,  spread: 55, origin: { x: 0, y: 0.7 }, colors: ['#c9a84c','#e8e6e0','#22c55e'], disableForReducedMotion: true });
@@ -55,26 +57,24 @@ export default function LevelUpModal() {
       if (Date.now() < end) requestAnimationFrame(frame);
     };
     frame();
-  }, [showLevelUp]);
+  }, [isOpen]);
 
   const handleClose = useCallback(() => {
-    setShowLevelUp(false);
-    setShowSolution(false); // collapsed again for the next solve
-    completeLevel(currentLevel);
-  }, [setShowLevelUp, completeLevel, currentLevel]);
+    setShowSolution(false); // collapsed again for the next Solve
+    acknowledgeSolve();
+  }, [acknowledgeSolve]);
 
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' && showLevelUp) handleClose(); };
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' && isOpen) handleClose(); };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [showLevelUp, handleClose]);
+  }, [isOpen, handleClose]);
 
-  const nextHintKey = [10, 20, 30, 40, 44, 54, 57, 59, 61, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77].find((k) => currentLevel < k) ?? 77;
-  const xpEarned    = xpFor(currentLevel);
+  const nextHintKey = [10, 20, 30, 40, 44, 54, 57, 59, 61, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77].find((k) => levelId < k) ?? 77;
 
   return (
     <AnimatePresence>
-      {showLevelUp && (
+      {solve && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
           {/* Backdrop */}
           <motion.div
@@ -118,7 +118,7 @@ export default function LevelUpModal() {
                 className="text-center text-xs tracking-widest uppercase mb-1"
                 style={{ fontFamily: 'var(--font-ibm-plex-mono)', color: 'var(--lcb-muted)' }}
               >
-                Query Accepted
+                {solve.replay ? 'Replay Accepted' : 'Query Accepted'}
               </motion.p>
               <motion.h2
                 id="level-up-title"
@@ -128,7 +128,7 @@ export default function LevelUpModal() {
                 className="text-center text-2xl font-bold"
                 style={{ fontFamily: 'var(--font-playfair)', color: 'var(--lcb-white)' }}
               >
-                Level {currentLevel} Complete
+                Level {levelId} {solve.replay ? 'Replayed' : 'Complete'}
               </motion.h2>
             </div>
 
@@ -142,7 +142,9 @@ export default function LevelUpModal() {
             >
               <span className="text-lg">🚢</span>
               <span className="text-xs" style={{ fontFamily: 'var(--font-ibm-plex-mono)', color: 'var(--lcb-gold)' }}>
-                {ship.species} docked in the harbour
+                {solve.replay
+                  ? `${ship.species} already in your Fleet`
+                  : `${ship.species} docked in the harbour`}
               </span>
             </motion.div>
 
@@ -154,7 +156,7 @@ export default function LevelUpModal() {
               className="grid grid-cols-2 gap-2 mx-6 mt-3"
             >
               {[
-                { label: 'Fleet Size', value: flockSize },
+                { label: 'Fleet Size', value: completedLevels.length },
                 { label: 'Current Tier', value: epoch },
               ].map(({ label, value }) => (
                 <div
@@ -194,7 +196,7 @@ export default function LevelUpModal() {
             >
               <span style={{ fontSize: 15, filter: 'drop-shadow(0 0 6px rgba(201,168,76,0.7))' }}>⬡</span>
               <span className="text-sm font-bold tracking-wide" style={{ fontFamily: 'var(--font-ibm-plex-mono)', color: 'var(--lcb-gold)' }}>
-                {isReplay ? 'Replay — XP already banked' : `+${xpEarned} XP Earned`}
+                {solve.replay ? 'Replay — XP already banked' : `+${solve.xpAwarded} XP Earned`}
               </span>
             </motion.div>
 
@@ -244,7 +246,7 @@ export default function LevelUpModal() {
             )}
 
             {/* Next level hint */}
-            {currentLevel < MAX_LEVEL && (
+            {levelId < MAX_LEVEL && (
               <motion.div
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
@@ -253,7 +255,7 @@ export default function LevelUpModal() {
                 style={{ borderLeft: '2px solid var(--lcb-border)', background: 'rgba(255,255,255,0.02)' }}
               >
                 <p className="text-xs" style={{ color: 'var(--lcb-muted)', fontFamily: 'var(--font-ibm-plex-mono)' }}>
-                  Next → Level {currentLevel + 1}
+                  Next → Level {levelId + 1}
                 </p>
                 <p className="text-xs mt-0.5" style={{ color: 'var(--lcb-white)', opacity: 0.7, fontFamily: 'var(--font-ibm-plex-mono)' }}>
                   {EPOCH_NEXT_HINT[nextHintKey]}

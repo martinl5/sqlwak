@@ -1,9 +1,10 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 
-// The store persists via localStorage; give Node a minimal implementation
-// before the store module is imported.
+// The store persists to window.localStorage, which it looks up once when the
+// module is created. Give Node a minimal implementation for that moment only,
+// so PGlite never mistakes this process for a browser.
 const backing = new Map<string, string>();
-globalThis.localStorage = {
+const localStorage = {
   getItem: (k: string) => backing.get(k) ?? null,
   setItem: (k: string, v: string) => void backing.set(k, v),
   removeItem: (k: string) => void backing.delete(k),
@@ -14,109 +15,257 @@ globalThis.localStorage = {
   },
 } as Storage;
 
-const { useGameStore } = await import('@/store/useGameStore');
+const { levels } = await import('@/data/levels');
 const { MAX_LEVEL, xpFor } = await import('@/lib/progression');
+await import('@/lib/db');
+Object.assign(globalThis, { window: { localStorage } });
+const { useGameStore } = await import('@/store/useGameStore');
+Reflect.deleteProperty(globalThis, 'window');
+
+const STORAGE_KEY = 'lcb-analytics-storage';
+const WRONG_QUERY = 'SELECT 1 AS wrong';
+
+const store = () => useGameStore.getState();
+const solutionOf = (levelId: number) => levels.find((l) => l.id === levelId)!.solutionQuery;
+
+async function solve(levelId: number) {
+  store().setCurrentLevel(levelId);
+  await store().submit(solutionOf(levelId));
+}
+
+async function solveAndContinue(levelId: number) {
+  await solve(levelId);
+  store().acknowledgeSolve();
+}
+
+/** Page reload: in-memory state is lost, then rebuilt from what was persisted. */
+async function reload() {
+  const saved = localStorage.getItem(STORAGE_KEY);
+  useGameStore.setState(useGameStore.getInitialState(), true);
+  if (saved === null) localStorage.removeItem(STORAGE_KEY);
+  else localStorage.setItem(STORAGE_KEY, saved);
+  await useGameStore.persist.rehydrate();
+}
 
 beforeEach(() => {
   useGameStore.setState(useGameStore.getInitialState(), true);
 });
 
-describe('completeLevel', () => {
-  it('records completion, awards epoch XP, and advances to the next level', () => {
-    useGameStore.getState().completeLevel(1);
-    const s = useGameStore.getState();
-    expect(s.completedLevels).toEqual([1]);
-    expect(s.totalXp).toBe(xpFor(1));
-    expect(s.currentLevel).toBe(2);
-    expect(s.currentStreak).toBe(1);
+describe('a first Solve', () => {
+  it('banks completion, XP and the Solve streak at grading, then advances on acknowledge', async () => {
+    await store().submit(solutionOf(1));
+
+    expect(store().completedLevels).toEqual([1]);
+    expect(store().totalXp).toBe(xpFor(1));
+    expect(store().solveStreak).toBe(1);
+    expect(store().phase).toEqual({ kind: 'solved', levelId: 1, replay: false, xpAwarded: xpFor(1) });
+    expect(store().currentLevel).toBe(1);
+
+    store().acknowledgeSolve();
+
+    expect(store().currentLevel).toBe(2);
+    expect(store().phase).toEqual({ kind: 'idle' });
+    expect(store().feedback).toEqual({ result: null, message: null });
+    expect(store().levelHistory).toContain(2);
   });
 
-  it('awards more XP for higher epochs', () => {
+  it('awards the Level’s epoch XP', async () => {
     expect(xpFor(41)).toBeGreaterThan(xpFor(1));
-    useGameStore.getState().completeLevel(41);
-    expect(useGameStore.getState().totalXp).toBe(xpFor(41));
+    await solve(41);
+    expect(store().totalXp).toBe(xpFor(41));
   });
 
-  it('does not award XP again when a level is replayed', () => {
-    useGameStore.getState().completeLevel(1);
-    useGameStore.getState().completeLevel(1);
-    const s = useGameStore.getState();
-    expect(s.completedLevels).toEqual([1]);
-    expect(s.totalXp).toBe(xpFor(1));
-    // ...but the solve streak still counts both solves
-    expect(s.currentStreak).toBe(2);
+  it('stays on the final Level after acknowledging it', async () => {
+    await solveAndContinue(MAX_LEVEL);
+    expect(store().currentLevel).toBe(MAX_LEVEL);
+    expect(store().phase).toEqual({ kind: 'idle' });
   });
 
-  it('does not advance past the final level', () => {
-    useGameStore.getState().completeLevel(MAX_LEVEL);
-    expect(useGameStore.getState().currentLevel).toBe(MAX_LEVEL);
+  it('survives a reload before the level-up modal is closed', async () => {
+    await solve(1);
+    await reload();
+
+    expect(store().completedLevels).toEqual([1]);
+    expect(store().totalXp).toBe(xpFor(1));
+    expect(store().solveStreak).toBe(1);
+    expect(store().currentLevel).toBe(1);
+    expect(store().phase).toEqual({ kind: 'idle' });
+  });
+});
+
+describe('a Replay', () => {
+  it('opens the level-up as a Replay with no XP, no new Ship and the streak unchanged', async () => {
+    await solveAndContinue(1);
+    const before = { ...store() };
+
+    await solve(1);
+
+    expect(store().phase).toEqual({ kind: 'solved', levelId: 1, replay: true, xpAwarded: 0 });
+    expect(store().totalXp).toBe(before.totalXp);
+    expect(store().solveStreak).toBe(before.solveStreak);
+    expect(store().completedLevels).toEqual(before.completedLevels);
+  });
+});
+
+describe('a failed Attempt', () => {
+  it('shows one feedback message with the query’s result and resets the Solve streak', async () => {
+    await solveAndContinue(1);
+    expect(store().solveStreak).toBe(1);
+
+    await store().submit(WRONG_QUERY);
+
+    expect(store().feedback.message).toEqual(expect.any(String));
+    expect(store().feedback.result).toEqual({ columns: ['wrong'], values: [[1]] });
+    expect(store().failedAttempts).toBe(1);
+    expect(store().solveStreak).toBe(0);
+    expect(store().phase).toEqual({ kind: 'idle' });
+    expect(store().completedLevels).toEqual([1]);
   });
 
-  it('does not duplicate levels in history', () => {
-    useGameStore.getState().setCurrentLevel(2);
-    useGameStore.getState().completeLevel(1);
-    const history = useGameStore.getState().levelHistory;
-    expect(new Set(history).size).toBe(history.length);
+  it('leaves the Solve streak alone on a Level already completed', async () => {
+    await solveAndContinue(1);
+    await solveAndContinue(2);
+    expect(store().solveStreak).toBe(2);
+
+    store().setCurrentLevel(1);
+    await store().submit(WRONG_QUERY);
+
+    expect(store().failedAttempts).toBe(1);
+    expect(store().solveStreak).toBe(2);
+  });
+
+  it('counts per Level and resets when the Level changes', async () => {
+    await store().submit(WRONG_QUERY);
+    await store().submit(WRONG_QUERY);
+    expect(store().failedAttempts).toBe(2);
+
+    store().setCurrentLevel(3);
+
+    expect(store().failedAttempts).toBe(0);
+    expect(store().feedback).toEqual({ result: null, message: null });
+  });
+
+  it('is not counted for an empty query', async () => {
+    await store().submit('   ');
+    expect(store().feedback.message).toEqual(expect.any(String));
+    expect(store().failedAttempts).toBe(0);
+  });
+});
+
+describe('a Run', () => {
+  it('shows the query’s result without grading it', async () => {
+    await store().run(solutionOf(1));
+
+    expect(store().feedback.result?.columns.length).toBeGreaterThan(0);
+    expect(store().feedback.message).toBeNull();
+    expect(store().completedLevels).toEqual([]);
+    expect(store().phase).toEqual({ kind: 'idle' });
+  });
+
+  it('shows a rejected query’s error as the feedback message', async () => {
+    await store().run('DELETE FROM customers');
+
+    expect(store().feedback).toEqual({ result: null, message: expect.any(String) });
+    expect(store().failedAttempts).toBe(0);
+  });
+});
+
+describe('Run and Submit are ignored', () => {
+  it('while an Attempt is being graded', async () => {
+    await Promise.all([
+      store().submit(WRONG_QUERY),
+      store().run('SELECT 2 AS other'),
+      store().submit(WRONG_QUERY),
+    ]);
+    expect(store().failedAttempts).toBe(1);
+    expect(store().feedback.result).toEqual({ columns: ['wrong'], values: [[1]] });
+  });
+
+  it('so a double Submit of a Solve banks it once', async () => {
+    await Promise.all([store().submit(solutionOf(1)), store().submit(solutionOf(1))]);
+    expect(store().totalXp).toBe(xpFor(1));
+    expect(store().completedLevels).toEqual([1]);
+  });
+
+  it('while a Solve awaits acknowledgement', async () => {
+    await solve(1);
+    const solved = { ...store() };
+
+    await store().submit(solutionOf(1));
+    await store().submit(WRONG_QUERY);
+    await store().run('SELECT 2 AS other');
+
+    expect(store().totalXp).toBe(solved.totalXp);
+    expect(store().completedLevels).toEqual(solved.completedLevels);
+    expect(store().solveStreak).toBe(solved.solveStreak);
+    expect(store().feedback).toBe(solved.feedback);
+    expect(store().phase).toEqual(solved.phase);
   });
 });
 
 describe('navigation', () => {
-  it('setCurrentLevel resets the attempt flag and tracks history', () => {
-    useGameStore.getState().setHasAttemptedCurrent(true);
-    useGameStore.getState().setCurrentLevel(5);
-    const s = useGameStore.getState();
-    expect(s.currentLevel).toBe(5);
-    expect(s.hasAttemptedCurrent).toBe(false);
-    expect(s.levelHistory).toContain(5);
-  });
-
   it('goToPreviousLevel walks back through history and is a no-op at the start', () => {
-    useGameStore.getState().setCurrentLevel(3);
-    useGameStore.getState().setCurrentLevel(7);
-    useGameStore.getState().goToPreviousLevel();
-    expect(useGameStore.getState().currentLevel).toBe(3);
+    store().setCurrentLevel(3);
+    store().setCurrentLevel(7);
+    store().goToPreviousLevel();
+    expect(store().currentLevel).toBe(3);
 
-    useGameStore.getState().goToPreviousLevel();
-    expect(useGameStore.getState().currentLevel).toBe(1);
+    store().goToPreviousLevel();
+    expect(store().currentLevel).toBe(1);
 
-    useGameStore.getState().goToPreviousLevel(); // history exhausted — no-op
-    expect(useGameStore.getState().currentLevel).toBe(1);
+    store().goToPreviousLevel(); // history exhausted — no-op
+    expect(store().currentLevel).toBe(1);
+  });
+
+  it('does not duplicate Levels in history when a Solve advances', async () => {
+    store().setCurrentLevel(2);
+    await solveAndContinue(1);
+    const history = store().levelHistory;
+    expect(new Set(history).size).toBe(history.length);
+  });
+
+  it('discards a Run that finishes after the player left the Level', async () => {
+    const pending = store().run('SELECT 1 AS stale');
+    store().setCurrentLevel(4);
+    await pending;
+
+    expect(store().feedback).toEqual({ result: null, message: null });
+    expect(store().phase).toEqual({ kind: 'idle' });
   });
 });
 
-describe('query state on navigation', () => {
-  it('clears stale results and errors when moving between levels', () => {
-    useGameStore.getState().setQueryResult({ columns: ['a'], values: [[1]] });
-    useGameStore.getState().setError('boom');
-    useGameStore.getState().setCurrentLevel(5);
-    expect(useGameStore.getState().queryResult).toBeNull();
-    expect(useGameStore.getState().error).toBeNull();
+describe('persisted progress from version 0', () => {
+  it('drops the flockSize counter and starts the Solve streak afresh', async () => {
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({
+        state: {
+          currentLevel: 4,
+          completedLevels: [1, 2, 3],
+          levelHistory: [1, 2, 3, 4],
+          flockSize: 7,
+          totalXp: 30,
+          currentStreak: 9,
+          hasSeenOnboarding: true,
+        },
+        version: 0,
+      })
+    );
 
-    useGameStore.getState().setQueryResult({ columns: ['a'], values: [[1]] });
-    useGameStore.getState().completeLevel(5);
-    expect(useGameStore.getState().queryResult).toBeNull();
-  });
-});
+    await useGameStore.persist.rehydrate();
 
-describe('rehydrateFleet', () => {
-  it('restores up to ten ships from completed levels', () => {
-    for (let i = 1; i <= 12; i++) useGameStore.getState().completeLevel(i);
-    useGameStore.getState().rehydrateFleet(1200);
-    const boids = useGameStore.getState().boids;
-    expect(boids.length).toBe(10);
-    // Most recent completions, negative ids (no spawn fanfare on the canvas)
-    expect(boids.map((b) => b.level)).toEqual([3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
-    expect(boids.every((b) => b.id < 0)).toBe(true);
-    expect(boids.every((b) => b.x >= 0 && b.x <= 1200)).toBe(true);
-  });
+    const s = store();
+    expect(s.currentLevel).toBe(4);
+    expect(s.completedLevels).toEqual([1, 2, 3]);
+    expect(s.levelHistory).toEqual([1, 2, 3, 4]);
+    expect(s.totalXp).toBe(30);
+    expect(s.hasSeenOnboarding).toBe(true);
+    expect(s.solveStreak).toBe(0);
+    expect(s).not.toHaveProperty('flockSize');
+    expect(s).not.toHaveProperty('currentStreak');
 
-  it('is a no-op when ships already exist or nothing is completed', () => {
-    useGameStore.getState().rehydrateFleet(1200);
-    expect(useGameStore.getState().boids.length).toBe(0);
-
-    useGameStore.getState().completeLevel(1);
-    useGameStore.getState().rehydrateFleet(1200);
-    useGameStore.getState().rehydrateFleet(1200);
-    expect(useGameStore.getState().boids.length).toBe(1);
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY)!);
+    expect(saved.version).toBe(1);
+    expect(saved.state).not.toHaveProperty('flockSize');
   });
 });

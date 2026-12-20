@@ -32,7 +32,7 @@ export default function GameProvider() {
   const [promotionRank, setPromotionRank]       = useState<string | null>(null);
   const [prevRank, setPrevRank]                 = useState<string | null>(null);
   const rightPanelRef = useRef<HTMLDivElement>(null);
-  const { currentLevel, totalXp, currentStreak, rehydrateFleet } = useGameStore();
+  const { currentLevel, totalXp, solveStreak } = useGameStore();
 
   // Career-rank ladder derived from the level data (see progression.ts),
   // so every rank up to Managing Director is actually reachable.
@@ -52,11 +52,6 @@ export default function GameProvider() {
       .then(() => setIsDbReady(true))
       .catch((err) => setDbError(err instanceof Error ? err.message : 'Failed to initialise database'));
   }, []);
-
-  // Restore docked ships from saved progress once the harbour has a size.
-  useEffect(() => {
-    if (isDbReady && dimensions.width > 0) rehydrateFleet(dimensions.width);
-  }, [isDbReady, dimensions.width, rehydrateFleet]);
 
   // Whenever a query runs, surface its output: switch the right panel to the
   // Results tab and, on stacked (mobile) layouts, bring it into view.
@@ -207,14 +202,14 @@ export default function GameProvider() {
             )}
           </div>
 
-          {/* Streak */}
-          {currentStreak > 0 && (
+          {/* Solve streak */}
+          {solveStreak > 0 && (
             <div
               className="flex items-center gap-1 px-1.5 py-0.5"
               style={{ background: 'rgba(249,115,22,0.12)', border: '1px solid rgba(249,115,22,0.3)', borderRadius: 3 }}
             >
               <span style={{ fontSize: 10 }}>🔥</span>
-              <span style={{ color: '#f97316', fontWeight: 600 }}>{currentStreak}</span>
+              <span style={{ color: '#f97316', fontWeight: 600 }}>{solveStreak}</span>
             </div>
           )}
 
