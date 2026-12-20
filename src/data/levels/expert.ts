@@ -709,16 +709,17 @@ SELECT month,
     title: 'Vessel Maintenance Window Planner (LEAD)',
     description: `Port Operations needs to identify idle periods between consecutive voyages for each vessel — the windows when dry-dock maintenance or crew rotations can be scheduled.
 
-For every vessel with multiple voyages, show the gap in days between each departure and the vessel's next departure.
+For every vessel with multiple voyages, show where each voyage was headed and the gap in days between its departure and the vessel's next departure.
 
-Use LEAD() in a CTE to look ahead to the next departure_date within the same vessel_id, ordered by departure_date. In the outer query, compute idle_days by subtracting departure_date from the next departure, and filter out rows with no next departure. In PostgreSQL, subtracting one DATE from another gives whole days.
+Use LEAD() in a CTE to look ahead to the next departure_date within the same vessel_id, ordered by departure_date. A vessel can depart twice on one date, so add shipment_id as a tie-breaker; without it, which of the two voyages gets the 0-day gap is arbitrary. In the outer query, compute idle_days by subtracting departure_date from the next departure, and filter out rows with no next departure. In PostgreSQL, subtracting one DATE from another gives whole days.
 
-Return \`vessel_name\`, \`vessel_type\`, \`departure_date\`, \`next_departure\`, and \`idle_days\` (integer), ordered by vessel_name then departure_date.`,
-    hint: 'CTE: LEAD(departure_date) OVER (PARTITION BY vessel_id ORDER BY departure_date, shipment_id) AS next_departure; shipment_id breaks ties if a vessel ever departs twice on one date. Outer: next_departure - departure_date AS idle_days, WHERE next_departure IS NOT NULL.',
+Return \`vessel_name\`, \`vessel_type\`, \`departure_date\`, \`destination_port\`, \`next_departure\`, and \`idle_days\` (integer), ordered by vessel_name then departure_date.`,
+    hint: 'CTE: LEAD(departure_date) OVER (PARTITION BY vessel_id ORDER BY departure_date, shipment_id) AS next_departure; shipment_id breaks the tie when a vessel departs twice on one date. Outer: next_departure - departure_date AS idle_days, WHERE next_departure IS NOT NULL.',
     seedQuery: `WITH vessel_schedule AS (
   SELECT v.vessel_name,
          v.vessel_type,
          cs.departure_date,
+         cs.destination_port,
          LEAD(cs.departure_date) OVER (
            PARTITION BY cs.vessel_id
            ORDER BY cs.departure_date, cs.shipment_id
@@ -729,6 +730,7 @@ Return \`vessel_name\`, \`vessel_type\`, \`departure_date\`, \`next_departure\`,
 SELECT vessel_name,
        vessel_type,
        departure_date,
+       destination_port,
        next_departure,
         AS idle_days
   FROM vessel_schedule
@@ -738,6 +740,7 @@ SELECT vessel_name,
   SELECT v.vessel_name,
          v.vessel_type,
          cs.departure_date,
+         cs.destination_port,
          LEAD(cs.departure_date) OVER (
            PARTITION BY cs.vessel_id
            ORDER BY cs.departure_date, cs.shipment_id
@@ -748,6 +751,7 @@ SELECT vessel_name,
 SELECT vessel_name,
        vessel_type,
        departure_date,
+       destination_port,
        next_departure,
        next_departure - departure_date AS idle_days
   FROM vessel_schedule
@@ -1387,10 +1391,10 @@ SELECT loan_year,
 
 | step | stage | customer_count | conversion_pct |
 |---|---|---|---|
-| 1 | All Customers | 20 | 100.0 |
-| 2 | Loan Applicants | 15 | 75.0 |
-| 3 | Active Loan Holders | 12 | 60.0 |
-| 4 | Active Home Loan Holders | 5 | 25.0 |
+| 1 | All Customers | 21 | 100.0 |
+| 2 | Loan Applicants | 15 | 71.4 |
+| 3 | Active Loan Holders | 12 | 57.1 |
+| 4 | Active Home Loan Holders | 5 | 23.8 |
 
 Use **two CTEs**:
 1. **\`funnel\`**: a \`UNION ALL\` of four scalar aggregate queries, each tagged with an \`ord\` (1–4) and a \`stage\` label — one row per funnel stage. The four stages:
