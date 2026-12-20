@@ -42,7 +42,7 @@ exports[`level 2 — 'Total Customer Count' > solution output matches the snapsh
   ],
   "values": [
     [
-      20,
+      21,
     ],
   ],
 }
@@ -345,7 +345,7 @@ exports[`level 6 — 'Total Salary Credits' > solution output matches the snapsh
   ],
   "values": [
     [
-      87750,
+      89625,
     ],
   ],
 }
@@ -358,7 +358,7 @@ exports[`level 7 — 'Average Customer Credit Score' > solution output matches t
   ],
   "values": [
     [
-      702.75,
+      697.8571428571429,
     ],
   ],
 }
@@ -493,6 +493,11 @@ exports[`level 11 — 'Accounts Without a Loan' > solution output matches the sn
       14000,
       "Active",
     ],
+    [
+      41,
+      5000,
+      "Active",
+    ],
   ],
 }
 `;
@@ -596,13 +601,13 @@ exports[`level 12 — 'Balances Ranked High to Low' > solution output matches th
       14000,
     ],
     [
-      28,
-      14,
+      6,
+      3,
       12000,
     ],
     [
-      6,
-      3,
+      28,
+      14,
       12000,
     ],
     [
@@ -624,6 +629,11 @@ exports[`level 12 — 'Balances Ranked High to Low' > solution output matches th
       22,
       11,
       7200,
+    ],
+    [
+      41,
+      21,
+      5000,
     ],
     [
       2,
@@ -691,6 +701,11 @@ exports[`level 12 — 'Balances Ranked High to Low' > solution output matches th
       50,
     ],
     [
+      10,
+      5,
+      0,
+    ],
+    [
       8,
       4,
       0,
@@ -698,11 +713,6 @@ exports[`level 12 — 'Balances Ranked High to Low' > solution output matches th
     [
       30,
       15,
-      0,
-    ],
-    [
-      10,
-      5,
       0,
     ],
   ],
@@ -758,7 +768,7 @@ exports[`level 14 — 'Transaction Count by Channel' > solution output matches t
       22,
     ],
     [
-      "ATM",
+      "GIRO",
       22,
     ],
     [
@@ -766,19 +776,19 @@ exports[`level 14 — 'Transaction Count by Channel' > solution output matches t
       22,
     ],
     [
-      "Online",
-      21,
-    ],
-    [
       "Card",
-      21,
+      22,
     ],
     [
-      "GIRO",
-      21,
+      "ATM",
+      22,
     ],
     [
       "Branch",
+      21,
+    ],
+    [
+      "Online",
       21,
     ],
   ],
@@ -884,13 +894,13 @@ exports[`level 15 — 'Customer Names on Accounts' > solution output matches the
       14000,
     ],
     [
-      "David Chua",
-      28,
+      "Aisha Binte Yusof",
+      6,
       12000,
     ],
     [
-      "Aisha Binte Yusof",
-      6,
+      "David Chua",
+      28,
       12000,
     ],
     [
@@ -912,6 +922,11 @@ exports[`level 15 — 'Customer Names on Accounts' > solution output matches the
       "Kavitha Rajan",
       22,
       7200,
+    ],
+    [
+      "Hafiz Rahman",
+      41,
+      5000,
     ],
     [
       "Tan Wei Ling",
@@ -979,6 +994,11 @@ exports[`level 15 — 'Customer Names on Accounts' > solution output matches the
       50,
     ],
     [
+      "Priya Krishnamurthy",
+      10,
+      0,
+    ],
+    [
       "James Lim",
       8,
       0,
@@ -986,11 +1006,6 @@ exports[`level 15 — 'Customer Names on Accounts' > solution output matches the
     [
       "Siti Rahimah",
       30,
-      0,
-    ],
-    [
-      "Priya Krishnamurthy",
-      10,
       0,
     ],
   ],
@@ -1052,8 +1067,13 @@ exports[`level 16 — 'Total Balance per Branch' > solution output matches the s
     ],
     [
       "LCB Woodlands",
-      4,
-      51130,
+      5,
+      56130,
+    ],
+    [
+      "LCB Yishun",
+      0,
+      0,
     ],
   ],
 }
@@ -1080,7 +1100,7 @@ exports[`level 17 — 'Average Balance by Segment' > solution output matches the
     ],
     [
       "Mass",
-      514.29,
+      813.33,
     ],
   ],
 }
@@ -1095,7 +1115,7 @@ exports[`level 18 — 'High-Volume Segments' > solution output matches the snaps
   "values": [
     [
       "Mass",
-      14,
+      15,
     ],
     [
       "Priority",
@@ -1284,8 +1304,8 @@ exports[`level 23 — 'Monthly Transaction Totals' > solution output matches the
   "values": [
     [
       "2024-01",
-      20354,
-      25,
+      22293.5,
+      27,
     ],
     [
       "2024-02",
@@ -1383,7 +1403,7 @@ exports[`level 25 — 'Active vs Dormant Account Count' > solution output matche
   "values": [
     [
       "Active",
-      32,
+      33,
     ],
     [
       "Dormant",
@@ -1541,8 +1561,8 @@ exports[`level 27 — 'Branch Transaction Volume' > solution output matches the 
     ],
     [
       "LCB Jurong East",
-      15,
-      43463,
+      17,
+      45402.5,
     ],
     [
       "LCB Tampines Hub",
@@ -1682,6 +1702,11 @@ exports[`level 28 — 'Credit Score Banding' > solution output matches the snaps
       "Fair",
     ],
     [
+      "Hafiz Rahman",
+      600,
+      "Fair",
+    ],
+    [
       "Priya Krishnamurthy",
       590,
       "Fair",
@@ -1729,12 +1754,12 @@ exports[`level 29 — 'Top Debit Spend by Category' > solution output matches th
       3416,
     ],
     [
-      "Muhammad Farhan",
+      "Wong Ah Kow",
       "HDB Town Council",
       1350,
     ],
     [
-      "Wong Ah Kow",
+      "Muhammad Farhan",
       "HDB Town Council",
       1350,
     ],
@@ -1952,79 +1977,84 @@ exports[`level 31 — 'Running Cumulative Deposits' > solution output matches th
       8238590.5,
     ],
     [
+      41,
+      5000,
+      8243590.5,
+    ],
+    [
       35,
       2100,
-      8240690.5,
+      8245690.5,
     ],
     [
       3,
       1200,
-      8241890.5,
+      8246890.5,
     ],
     [
       13,
       890,
-      8242780.5,
+      8247780.5,
     ],
     [
       25,
       750,
-      8243530.5,
+      8248530.5,
     ],
     [
       36,
       600,
-      8244130.5,
+      8249130.5,
     ],
     [
       9,
       520,
-      8244650.5,
+      8249650.5,
     ],
     [
       29,
       310,
-      8244960.5,
+      8249960.5,
     ],
     [
       4,
       300,
-      8245260.5,
+      8250260.5,
     ],
     [
       26,
       200,
-      8245460.5,
+      8250460.5,
     ],
     [
       19,
       180,
-      8245640.5,
+      8250640.5,
     ],
     [
       14,
       100,
-      8245740.5,
+      8250740.5,
     ],
     [
       20,
       50,
-      8245790.5,
+      8250790.5,
     ],
     [
       8,
       0,
-      8245790.5,
+      8250790.5,
     ],
     [
       10,
       0,
-      8245790.5,
+      8250790.5,
     ],
     [
       30,
       0,
-      8245790.5,
+      8250790.5,
     ],
   ],
 }
@@ -2040,46 +2070,52 @@ exports[`level 32 — 'Rank Customers Within Segment' > solution output matches 
   ],
   "values": [
     [
+      "Hafiz Rahman",
+      "Mass",
+      5000,
+      1,
+    ],
+    [
       "Fiona Tan",
       "Mass",
       2700,
-      1,
+      2,
     ],
     [
       "Rajesh Nair",
       "Mass",
       1500,
-      2,
+      3,
     ],
     [
       "Muhammad Farhan",
       "Mass",
       990,
-      3,
+      4,
     ],
     [
       "Nur Hidayah",
       "Mass",
       950,
-      4,
+      5,
     ],
     [
       "Priya Krishnamurthy",
       "Mass",
       520,
-      5,
+      6,
     ],
     [
       "Siti Rahimah",
       "Mass",
       310,
-      6,
+      7,
     ],
     [
       "Lee Hui Min",
       "Mass",
       230,
-      7,
+      8,
     ],
     [
       "Lim Boon Keng",
@@ -2174,15 +2210,15 @@ exports[`level 33 — 'Month-over-Month Transaction Growth' > solution output ma
   "values": [
     [
       "2024-01",
-      20354,
+      22293.5,
       null,
       null,
     ],
     [
       "2024-02",
       19571,
-      20354,
-      -3.85,
+      22293.5,
+      -12.21,
     ],
     [
       "2024-03",
@@ -2313,7 +2349,7 @@ exports[`level 36 — 'Balance Quartiles with NTILE' > solution output matches t
     [
       "Rajan Selvam",
       78500,
-      2,
+      1,
     ],
     [
       "Anand Krishnaswamy",
@@ -2353,7 +2389,7 @@ exports[`level 36 — 'Balance Quartiles with NTILE' > solution output matches t
     [
       "Suresh Pillai",
       15000,
-      3,
+      2,
     ],
     [
       "Michelle Koh",
@@ -2392,6 +2428,11 @@ exports[`level 36 — 'Balance Quartiles with NTILE' > solution output matches t
     ],
     [
       "Tan Wei Ling",
+      5000,
+      3,
+    ],
+    [
+      "Hafiz Rahman",
       5000,
       4,
     ],
@@ -2888,6 +2929,12 @@ exports[`level 38 — 'Account Age in Days' > solution output matches the snapsh
       "2023-02-01",
       515,
     ],
+    [
+      41,
+      "Hafiz Rahman",
+      "2024-05-20",
+      41,
+    ],
   ],
 }
 `;
@@ -2902,7 +2949,7 @@ exports[`level 39 — 'Transactions Above Personal Average' > solution output ma
   ],
   "values": [
     [
-      75,
+      115,
       "Fiona Tan",
       8250,
       "Salary Credit",
@@ -2914,19 +2961,13 @@ exports[`level 39 — 'Transactions Above Personal Average' > solution output ma
       "Salary Credit",
     ],
     [
-      115,
+      75,
       "Fiona Tan",
       8250,
       "Salary Credit",
     ],
     [
-      145,
-      "Nur Hidayah",
-      6750,
-      "Salary Credit",
-    ],
-    [
-      65,
+      105,
       "Nur Hidayah",
       6750,
       "Salary Credit",
@@ -2938,19 +2979,19 @@ exports[`level 39 — 'Transactions Above Personal Average' > solution output ma
       "Salary Credit",
     ],
     [
-      105,
+      65,
       "Nur Hidayah",
       6750,
       "Salary Credit",
     ],
     [
-      15,
-      "Chen Mei Ling",
-      5250,
+      145,
+      "Nur Hidayah",
+      6750,
       "Salary Credit",
     ],
     [
-      95,
+      55,
       "Chen Mei Ling",
       5250,
       "Salary Credit",
@@ -2962,7 +3003,13 @@ exports[`level 39 — 'Transactions Above Personal Average' > solution output ma
       "Salary Credit",
     ],
     [
-      55,
+      95,
+      "Chen Mei Ling",
+      5250,
+      "Salary Credit",
+    ],
+    [
+      15,
       "Chen Mei Ling",
       5250,
       "Salary Credit",
@@ -3010,15 +3057,15 @@ exports[`level 39 — 'Transactions Above Personal Average' > solution output ma
       "Overseas",
     ],
     [
+      151,
+      "Aisha Binte Yusof",
+      1875,
+      "Salary Credit",
+    ],
+    [
       147,
       "David Chua",
       1858,
-      "Overseas",
-    ],
-    [
-      57,
-      "Suresh Pillai",
-      1788,
       "Overseas",
     ],
   ],
@@ -3097,6 +3144,11 @@ exports[`level 40 — 'Investment Cross-Sell Targets' > solution output matches 
       "Nur Hidayah",
       "Mass",
       610,
+    ],
+    [
+      "Hafiz Rahman",
+      "Mass",
+      600,
     ],
     [
       "Priya Krishnamurthy",
@@ -3395,8 +3447,8 @@ exports[`level 44 — 'Vessel Cargo Revenue Ranking' > solution output matches t
     [
       "MV Marina Star",
       "Tanker",
-      3,
-      15900000,
+      4,
+      19500000,
       1,
     ],
     [
@@ -3480,8 +3532,8 @@ exports[`level 45 — 'Customer Lifetime Value Estimate' > solution output match
       "Aisha Binte Yusof",
       "Priority",
       100760,
-      15500,
-      1526.9,
+      17439.5,
+      1528.84,
     ],
     [
       "Rajan Selvam",
@@ -3517,6 +3569,13 @@ exports[`level 45 — 'Customer Lifetime Value Estimate' > solution output match
       49300,
       560,
       740.06,
+    ],
+    [
+      "Hafiz Rahman",
+      "Mass",
+      5000,
+      0,
+      75,
     ],
     [
       "Fiona Tan",
@@ -3611,74 +3670,79 @@ exports[`level 47 — 'Rolling 30-Day Debit Spend' > solution output matches the
       60,
     ],
     [
+      "2024-01-05",
+      64.5,
+      124.5,
+    ],
+    [
       "2024-01-06",
       65,
-      125,
+      189.5,
     ],
     [
       "2024-01-08",
       69,
-      194,
+      258.5,
     ],
     [
       "2024-01-09",
       186,
-      380,
+      444.5,
     ],
     [
       "2024-01-11",
       120,
-      500,
+      564.5,
     ],
     [
       "2024-01-12",
       50,
-      550,
+      614.5,
     ],
     [
       "2024-01-14",
       450,
-      1000,
+      1064.5,
     ],
     [
       "2024-01-17",
       868,
-      1868,
+      1932.5,
     ],
     [
       "2024-01-18",
       139,
-      2007,
+      2071.5,
     ],
     [
       "2024-01-20",
       199,
-      2206,
+      2270.5,
     ],
     [
       "2024-01-21",
       30,
-      2236,
+      2300.5,
     ],
     [
       "2024-01-23",
       30,
-      2266,
+      2330.5,
     ],
     [
       "2024-01-24",
       450,
-      2716,
+      2780.5,
     ],
     [
       "2024-02-01",
       526,
-      3192,
+      3256.5,
     ],
     [
       "2024-02-02",
       209,
-      3391,
+      3455.5,
     ],
     [
       "2024-02-04",
@@ -3744,11 +3808,6 @@ exports[`level 47 — 'Rolling 30-Day Debit Spend' > solution output matches the
       "2024-02-27",
       1098,
       4884,
-    ],
-    [
-      "2024-03-01",
-      1788,
-      6672,
     ],
   ],
 }
@@ -3888,6 +3947,12 @@ exports[`level 49 — 'Customer Acquisition Cohort Analysis' > solution output m
       2,
       230,
     ],
+    [
+      "2024",
+      1,
+      1,
+      5000,
+    ],
   ],
 }
 `;
@@ -3950,6 +4015,13 @@ exports[`level 51 — 'Customer Churn Risk Signals' > solution output matches th
       "2021-10-17",
       "2024-05-04",
       1,
+    ],
+    [
+      "Hafiz Rahman",
+      "Mass",
+      "2024-05-20",
+      null,
+      0,
     ],
     [
       "Lee Hui Min",
@@ -4164,6 +4236,14 @@ exports[`level 53 — 'Transaction Anomaly Z-Score' > solution output matches th
       211.5,
       -1.52,
     ],
+    [
+      152,
+      5,
+      64.5,
+      "Dining",
+      2823.25,
+      -1.96,
+    ],
   ],
 }
 `;
@@ -4181,13 +4261,13 @@ exports[`level 54 — 'LCB Executive Dashboard' > solution output matches the sn
   ],
   "values": [
     [
-      20,
-      32,
-      8241301,
+      21,
+      33,
+      8246301,
       2173000,
-      6068301,
+      6073301,
       25,
-      87750,
+      89625,
     ],
   ],
 }
@@ -4239,33 +4319,33 @@ exports[`level 55 — 'Port Throughput Analysis' > solution output matches the s
       6,
     ],
     [
+      "Port Klang",
+      5,
+      7930000,
+      7,
+    ],
+    [
       "Sydney",
       4,
       7500000,
-      7,
+      8,
+    ],
+    [
+      "Shanghai",
+      4,
+      7240000,
+      9,
     ],
     [
       "Hamburg",
       3,
       6500000,
-      8,
-    ],
-    [
-      "Port Klang",
-      4,
-      4330000,
-      9,
+      10,
     ],
     [
       "Bangkok",
       4,
       3850000,
-      10,
-    ],
-    [
-      "Shanghai",
-      3,
-      3640000,
       11,
     ],
     [
@@ -4407,9 +4487,9 @@ exports[`level 56 — 'Voyage Revenue 7-Day Moving Average' > solution output ma
       521429,
     ],
     [
-      "2024-06-01",
-      4900000,
-      700000,
+      "2024-05-30",
+      8500000,
+      1292857,
     ],
   ],
 }
@@ -4510,9 +4590,9 @@ exports[`level 58 — 'Digital Onboarding A/B Test: Conversi…' > solution outp
   "values": [
     [
       "A",
-      10,
-      4,
-      40,
+      11,
+      5,
+      45.5,
     ],
     [
       "B",
@@ -4559,15 +4639,9 @@ exports[`level 59 — 'Month-over-Month Cargo Revenue Growth…' > solution outp
     ],
     [
       "2024-05",
-      17330000,
+      25830000,
       19630000,
-      -11.7,
-    ],
-    [
-      "2024-06",
-      4900000,
-      17330000,
-      -71.7,
+      31.6,
     ],
   ],
 }
@@ -4579,6 +4653,7 @@ exports[`level 60 — 'Vessel Maintenance Window Planner (LE…' > solution outp
     "vessel_name",
     "vessel_type",
     "departure_date",
+    "destination_port",
     "next_departure",
     "idle_days",
   ],
@@ -4587,6 +4662,7 @@ exports[`level 60 — 'Vessel Maintenance Window Planner (LE…' > solution outp
       "MV Coral Princess",
       "Tanker",
       "2024-03-01",
+      "Busan",
       "2024-05-05",
       65,
     ],
@@ -4594,6 +4670,7 @@ exports[`level 60 — 'Vessel Maintenance Window Planner (LE…' > solution outp
       "MV Eastern Promise",
       "Container",
       "2024-03-10",
+      "Sydney",
       "2024-05-15",
       66,
     ],
@@ -4601,6 +4678,7 @@ exports[`level 60 — 'Vessel Maintenance Window Planner (LE…' > solution outp
       "MV Golden Lion",
       "RORO",
       "2024-02-10",
+      "Sydney",
       "2024-04-10",
       60,
     ],
@@ -4608,6 +4686,7 @@ exports[`level 60 — 'Vessel Maintenance Window Planner (LE…' > solution outp
       "MV Harbour Grace",
       "Bulk Carrier",
       "2024-02-15",
+      "Hamburg",
       "2024-04-25",
       70,
     ],
@@ -4615,6 +4694,7 @@ exports[`level 60 — 'Vessel Maintenance Window Planner (LE…' > solution outp
       "MV Lion Prosperity",
       "Container",
       "2024-01-05",
+      "Rotterdam",
       "2024-03-15",
       70,
     ],
@@ -4622,6 +4702,7 @@ exports[`level 60 — 'Vessel Maintenance Window Planner (LE…' > solution outp
       "MV Lion Prosperity",
       "Container",
       "2024-03-15",
+      "Shanghai",
       "2024-05-20",
       66,
     ],
@@ -4629,6 +4710,7 @@ exports[`level 60 — 'Vessel Maintenance Window Planner (LE…' > solution outp
       "MV Marina Star",
       "Tanker",
       "2024-01-15",
+      "Dubai",
       "2024-04-01",
       77,
     ],
@@ -4636,13 +4718,23 @@ exports[`level 60 — 'Vessel Maintenance Window Planner (LE…' > solution outp
       "MV Marina Star",
       "Tanker",
       "2024-04-01",
-      "2024-06-01",
-      61,
+      "Los Angeles",
+      "2024-05-30",
+      59,
+    ],
+    [
+      "MV Marina Star",
+      "Tanker",
+      "2024-05-30",
+      "Sydney",
+      "2024-05-30",
+      0,
     ],
     [
       "MV Ocean Venture",
       "Container",
       "2024-02-20",
+      "Rotterdam",
       "2024-05-01",
       71,
     ],
@@ -4650,6 +4742,7 @@ exports[`level 60 — 'Vessel Maintenance Window Planner (LE…' > solution outp
       "MV Pacific Triumph",
       "Container",
       "2024-02-01",
+      "Los Angeles",
       "2024-04-05",
       64,
     ],
@@ -4657,6 +4750,7 @@ exports[`level 60 — 'Vessel Maintenance Window Planner (LE…' > solution outp
       "MV Straits Eagle",
       "Bulk Carrier",
       "2024-01-10",
+      "Shanghai",
       "2024-03-20",
       70,
     ],
@@ -4664,6 +4758,7 @@ exports[`level 60 — 'Vessel Maintenance Window Planner (LE…' > solution outp
       "MV Straits Eagle",
       "Bulk Carrier",
       "2024-03-20",
+      "Busan",
       "2024-05-25",
       66,
     ],
@@ -4671,6 +4766,7 @@ exports[`level 60 — 'Vessel Maintenance Window Planner (LE…' > solution outp
       "MV Trade Winds",
       "Bulk Carrier",
       "2024-03-05",
+      "Dubai",
       "2024-05-10",
       66,
     ],
@@ -4699,7 +4795,7 @@ exports[`level 61 — 'Segment Balance Median (Window-Based)' > solution output 
     ],
     [
       "Mass",
-      305,
+      310,
     ],
   ],
 }
@@ -4720,8 +4816,8 @@ exports[`level 62 — 'Monthly Payment Channel Mix (Pivot)' > solution output ma
       "2024-01",
       4,
       4,
+      5,
       4,
-      3,
       4,
     ],
     [
@@ -4803,15 +4899,9 @@ exports[`level 63 — 'Cargo Revenue Rolling 3-Month Volatil…' > solution outp
     ],
     [
       "2024-05",
-      17.33,
-      15.65,
-      4.12,
-    ],
-    [
-      "2024-06",
-      4.9,
-      13.95,
-      6.47,
+      25.83,
+      18.48,
+      6.52,
     ],
   ],
 }
@@ -4876,45 +4966,45 @@ exports[`level 65 — 'Monthly Portfolio Cash Flow & Running…' > solution outp
   "values": [
     [
       "2024-01",
-      17638,
-      2716,
-      14922,
-      14922,
+      19513,
+      2780.5,
+      16732.5,
+      16732.5,
     ],
     [
       "2024-02",
       14687,
       4884,
       9803,
-      24725,
+      26535.5,
     ],
     [
       "2024-03",
       23176,
       4278,
       18898,
-      43623,
+      45433.5,
     ],
     [
       "2024-04",
       11077,
       6954,
       4123,
-      47746,
+      49556.5,
     ],
     [
       "2024-05",
       20040,
       3964,
       16076,
-      63822,
+      65632.5,
     ],
     [
       "2024-06",
       14317,
       6024,
       8293,
-      72115,
+      73925.5,
     ],
   ],
 }
@@ -4989,6 +5079,12 @@ exports[`level 67 — 'Lending Whitespace: Depositors Withou…' > solution outp
       "SME",
       690,
       89500,
+    ],
+    [
+      "Hafiz Rahman",
+      "Mass",
+      600,
+      5000,
     ],
     [
       "Fiona Tan",
@@ -5210,26 +5306,26 @@ exports[`level 72 — 'Loan Product Acquisition Funnel' > solution output matche
     [
       1,
       "All Customers",
-      20,
+      21,
       100,
     ],
     [
       2,
       "Loan Applicants",
       15,
-      75,
+      71.4,
     ],
     [
       3,
       "Active Loan Holders",
       12,
-      60,
+      57.1,
     ],
     [
       4,
       "Active Home Loan Holders",
       5,
-      25,
+      23.8,
     ],
   ],
 }
@@ -5383,18 +5479,18 @@ exports[`level 75 — 'A/B Test Sample-Ratio Mismatch (SRM) …' > solution outp
   "values": [
     [
       "A",
-      10,
-      10,
-      0,
-      0,
+      11,
+      10.5,
+      4.8,
+      0.05,
       "PASS",
     ],
     [
       "B",
       10,
-      10,
-      0,
-      0,
+      10.5,
+      -4.8,
+      0.05,
       "PASS",
     ],
   ],
@@ -5436,15 +5532,15 @@ exports[`level 76 — 'Monthly Revenue Completeness Check (W…' > solution outp
     ],
     [
       "2024-05",
-      6,
-      17.33,
+      8,
+      25.83,
       "Active",
     ],
     [
       "2024-06",
-      1,
-      4.9,
-      "Active",
+      0,
+      0,
+      "No shipments",
     ],
   ],
 }
@@ -5481,9 +5577,9 @@ exports[`level 77 — 'Fleet Voyage Bookends (FIRST_VALUE + …' > solution outp
       3,
       "MV Marina Star",
       "Tanker",
-      3,
+      4,
       "Singapore",
-      "Singapore",
+      "Port Klang",
     ],
     [
       4,

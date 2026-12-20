@@ -144,6 +144,9 @@ export function buildSeedSql(): string {
     { name: 'Fiona Tan',          segment: 'Mass',     score: 640, join: '2021-10-17', ab: 'B' },
     { name: 'Rajan Selvam',       segment: 'SME',      score: 690, join: '2019-06-25', ab: 'A' },
     { name: 'Michelle Koh',       segment: 'Priority', score: 755, join: '2020-04-11', ab: 'B' },
+    // Opened an account but never transacted: the LEFT JOIN NULL case for
+    // levels 45 (LTV needs COALESCE) and 51 (churn needs IS NULL).
+    { name: 'Hafiz Rahman',       segment: 'Mass',     score: 600, join: '2024-05-20', ab: 'A' },
   ];
   customers.forEach(c =>
     database.run(
@@ -164,6 +167,8 @@ export function buildSeedSql(): string {
     { name: 'LCB Changi Business Park', region: 'East',    type: 'Business Centre' },
     { name: 'LCB One-North',            region: 'West',    type: 'Business Centre' },
     { name: 'LCB Raffles Place',        region: 'Central', type: 'Business Centre' },
+    // Newly opened, no accounts yet: level 16 needs COALESCE(SUM, 0).
+    { name: 'LCB Yishun',               region: 'North',   type: 'Community'       },
   ];
   branches.forEach(b =>
     database.run(
@@ -173,7 +178,7 @@ export function buildSeedSql(): string {
   );
 
   // ── Seed: Accounts ────────────────────────────────────────────────────────
-  // 2 accounts per customer (40 total). Primary product varies by segment; secondary is often
+  // 2 accounts per customer 1–20 (40 total; customer 21's one account follows). Primary product varies by segment; secondary is often
   // a PayNow Wallet or Fixed Deposit. A handful are Dormant / Closed.
   const primaryProducts = [2, 1, 2, 13, 1, 11, 1, 2, 11, 1, 2, 13, 1, 11, 1, 2, 13, 1, 11, 2];
   const secondaryProducts = [4, 14, 6, 10, 14, 3, 14, 4, 3, 14, 4, 6, 14, 3, 14, 4, 6, 14, 3, 4];
@@ -222,8 +227,16 @@ export function buildSeedSql(): string {
     );
   }
 
+  // Customer 21 (Hafiz Rahman): one Active account and, below, no
+  // transactions. Its 5000.00 balance ties account 2 across level 36's
+  // quartile 3/4 boundary, so NTILE needs the account_id tie-breaker.
+  database.run(
+    `INSERT INTO accounts (customer_id, product_id, branch_id, balance, opened_date, status) VALUES (?, ?, ?, ?, ?, ?)`,
+    [21, 1, 5, 5000.00, '2024-05-20', 'Active']
+  );
+
   // ── Seed: Transactions ────────────────────────────────────────────────────
-  // 150 transactions spread across Jan–Jun 2024
+  // 150 transactions spread across Jan–Jun 2024 (accounts 1–40), plus two below
   const categories = [
     'Hawker Centre','MRT Top-up','Grab','HDB Town Council','Salary Credit',
     'NTUC FairPrice','Overseas','Dining','Retail','Utilities',
@@ -256,9 +269,23 @@ export function buildSeedSql(): string {
       [accountId, amount, txType, date, category, channel]
     );
   }
+  // Two more transactions on account 5's first date (2024-01-05): a second
+  // salary credit and a dining debit. "First transaction" (level 37) and
+  // "first salary credit" (level 73) are then fixed only by the
+  // transaction_id tie-breaker; without it PostgreSQL picks a later row.
+  const sameDayExtras: [number, number, string, string, string, string][] = [
+    [5, 1875.00, 'Credit', '2024-01-05', 'Salary Credit', 'GIRO'],
+    [5,   64.50, 'Debit',  '2024-01-05', 'Dining',        'Card'],
+  ];
+  sameDayExtras.forEach(row =>
+    database.run(
+      `INSERT INTO transactions (account_id, amount, transaction_type, transaction_date, merchant_category, channel) VALUES (?, ?, ?, ?, ?, ?)`,
+      row
+    )
+  );
 
   // ── Seed: Loans ───────────────────────────────────────────────────────────
-  // 15 loans for customers 1–15 only; customers 16–20 have no loan
+  // 15 loans for customers 1–15 only; customers 16–21 have no loan
   const loanProductIds  = [7, 8, 9, 7, 8, 9, 7, 8, 9, 7, 8, 9, 7, 8, 9];
   const principals      = [380000,85000,15000,420000,70000,25000,350000,60000,10000,450000,95000,20000,280000,55000,8000];
   const loanRates       = [2.50,2.78,5.50,2.50,2.78,5.50,2.50,2.78,5.50,2.50,2.78,5.50,2.50,2.78,5.50];
@@ -373,7 +400,11 @@ export function buildSeedSql(): string {
     [10, 'Port Klang',       'Busan',          'Consumer Goods',  430000, '2024-05-15', '2024-05-25', 'Arrived'   ],
     [1,  'Singapore',        'Hamburg',        'Electronics',    3100000, '2024-05-20', null,          'In Transit'],
     [2,  'Bangkok',          'Dubai',          'Grain',           550000, '2024-05-25', '2024-06-10', 'Arrived'   ],
-    [3,  'Singapore',        'Sydney',         'Crude Oil',      4900000, '2024-06-01', null,          'In Transit'],
+    // June 2024 has no departures, so level 76's date spine has a zero month.
+    [3,  'Singapore',        'Sydney',         'Crude Oil',      4900000, '2024-05-30', null,          'In Transit'],
+    // Vessel 3 departs twice on 2024-05-30: its last voyage (levels 60, 77)
+    // is only fixed by the shipment_id tie-breaker.
+    [3,  'Port Klang',       'Shanghai',       'Crude Oil',      3600000, '2024-05-30', null,          'In Transit'],
   ];
   shipmentData.forEach(([vid, orig, dest, cargo, val, dep, arr, stat]) =>
     database.run(
