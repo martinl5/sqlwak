@@ -25,7 +25,7 @@ A **Solve** of a **Level** the player has already completed. Earns no XP and add
 _Avoid_: redo, retry
 
 **Solve streak**:
-The number of **Solves** in a row since the player's last failed **Attempt**.
+The number of **Solves** in a row since the player's last failed **Attempt**, counting only Levels not yet completed; **Replays** neither extend nor break it.
 _Avoid_: streak (alone), combo
 
 ## Harbour
