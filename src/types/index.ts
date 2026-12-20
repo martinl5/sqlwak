@@ -22,16 +22,3 @@ export interface QueryResult {
   values: unknown[][];
   rowCount?: number;
 }
-
-export interface Boid {
-  id: number;
-  x: number;
-  y: number;
-  vx: number;
-  vy: number;
-  level: number;
-  species: string;
-  color: string;
-  size: number;
-  trail: { x: number; y: number }[];
-}

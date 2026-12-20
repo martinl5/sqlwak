@@ -25,7 +25,7 @@ A **Solve** of a **Level** the player has already completed. Earns no XP and add
 _Avoid_: redo, retry
 
 **Solve streak**:
-The number of **Solves** in a row since the player's last failed **Attempt**.
+The number of **Solves** in a row since the player's last failed **Attempt**, counting only Levels not yet completed; **Replays** neither extend nor break it.
 _Avoid_: streak (alone), combo
 
 ## Harbour
@@ -37,3 +37,7 @@ _Avoid_: boid, bird, vessel (a table in the bank's data)
 **Fleet**:
 All of the player's **Ships**: exactly one per completed **Level**.
 _Avoid_: flock, flockSize
+
+**Harbour**:
+The scene behind the editor where the latest ten **Ships** of the **Fleet** sail.
+_Avoid_: canvas, background

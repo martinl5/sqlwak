@@ -26,12 +26,15 @@ interface SpawnEffect {
   maxAge: number;
 }
 
-interface FlockCanvasProps {
+interface HarbourCanvasProps {
   width: number;
   height: number;
 }
 
-export default function FlockCanvas({ width, height }: FlockCanvasProps) {
+/** How many of the Fleet's latest Ships sail in the Harbour. */
+const HARBOUR_CAPACITY = 10;
+
+export default function HarbourCanvas({ width, height }: HarbourCanvasProps) {
   const canvasRef              = useRef<HTMLCanvasElement>(null);
   const shipsRef               = useRef<ShipEntity[]>([]);
   const ambientShipsRef        = useRef<ShipEntity[]>([]);
@@ -39,8 +42,9 @@ export default function FlockCanvas({ width, height }: FlockCanvasProps) {
   const animationRef           = useRef<number>(0);
   const frameRef               = useRef<number>(0);
   const initializedRef         = useRef<boolean>(false);
+  const fleetDockedRef         = useRef<boolean>(false);
 
-  const { boids, currentLevel, addBoid, lastSpawnedBird, setLastSpawnedBird } = useGameStore();
+  const { completedLevels, currentLevel } = useGameStore();
 
   // Horizon line splits sky (above) from water (below)
   const horizonY = useCallback(() => height * 0.58, [height]);
@@ -72,25 +76,30 @@ export default function FlockCanvas({ width, height }: FlockCanvasProps) {
     ambientShipsRef.current = ambient;
   }, [width, height]);
 
-  // ── Sync store boids → ShipEntity list ───────────────────────────────────
-  const syncShips = useCallback(() => {
-    const currentIds = new Set(shipsRef.current.map((s) => s.id));
+  // ── Fleet → Harbour ships ─────────────────────────────────────────────────
+  // One Ship per completed Level, keyed by Level id. Ships in the Fleet when
+  // the Harbour first draws are spread across the water already docked; a
+  // Level completed after that sails in from the left with horn rings.
+  useEffect(() => {
     const hz = height * 0.58;
     const waterH = height - hz;
+    const harbour = completedLevels.slice(-HARBOUR_CAPACITY);
+    const sailsIn = fleetDockedRef.current;
+    fleetDockedRef.current = true;
 
-    boids.forEach((boid) => {
-      if (currentIds.has(boid.id)) return;
-      const info = shipFor(boid.level);
+    const present = new Set(shipsRef.current.map((s) => s.id));
+    harbour.forEach((levelId, i) => {
+      if (present.has(levelId)) return;
+      const info = shipFor(levelId);
       const laneIdx = shipsRef.current.length % 5;
-      const laneY = hz + waterH * (0.12 + laneIdx * 0.17);
+      const lane = 0.12 + laneIdx * 0.17;
+      const laneY = hz + waterH * lane;
 
-      // Negative ids are fleet rehydrated from saved progress — they sail
-      // straight in without the horn-ring fanfare of a fresh solve.
-      if (boid.id >= 0) {
-        for (let i = 0; i < 8; i++) {
+      if (sailsIn) {
+        for (let r = 0; r < 8; r++) {
           spawnEffectsRef.current.push({
-            id: Date.now() + i,
-            x: boid.x || width * 0.5,
+            id: Date.now() + r,
+            x: 0,
             y: laneY,
             color: info.color,
             age: 0,
@@ -100,64 +109,22 @@ export default function FlockCanvas({ width, height }: FlockCanvasProps) {
       }
 
       shipsRef.current.push({
-        id: boid.id,
-        x: boid.x || 0,
+        id: levelId,
+        x: sailsIn ? -60 : ((i + 0.5) / harbour.length) * width,
         y: laneY,
         vx: 0.4 + Math.random() * 0.3,
         heading: 1,
-        type: levelToShipType(boid.level),
+        type: levelToShipType(levelId),
         color: info.color,
         size: info.size,
-        lane: 0.12 + laneIdx * 0.17,
+        lane,
         wakeOffset: Math.random() * Math.PI * 2,
       });
     });
 
-    const storeIds = new Set(boids.map((b) => b.id));
-    shipsRef.current = shipsRef.current.filter((s) => storeIds.has(s.id));
-  }, [boids, width, height]);
-
-  // ── Handle newly spawned ship ─────────────────────────────────────────────
-  useEffect(() => {
-    if (!lastSpawnedBird) return;
-
-    const info = shipFor(currentLevel);
-    const hz = height * 0.58;
-    const waterH = height - hz;
-    const laneIdx = shipsRef.current.length % 5;
-    const laneY = hz + waterH * (0.12 + laneIdx * 0.17);
-
-    const newShip: ShipEntity = {
-      id: Date.now(),
-      x: -60,
-      y: laneY,
-      vx: 0.5 + Math.random() * 0.3,
-      heading: 1,
-      type: levelToShipType(currentLevel),
-      color: info.color,
-      size: info.size,
-      lane: 0.12 + laneIdx * 0.17,
-      wakeOffset: 0,
-    };
-
-    shipsRef.current.push(newShip);
-    addBoid({
-      id: newShip.id,
-      x: newShip.x,
-      y: newShip.y,
-      vx: newShip.vx,
-      vy: 0,
-      level: currentLevel,
-      species: info.species,
-      color: info.color,
-      size: info.size,
-      trail: [],
-    });
-
-    // Consume the spawn request so later effect re-runs (e.g. the level
-    // advancing when the modal closes) don't dock a duplicate ship.
-    setLastSpawnedBird(null);
-  }, [lastSpawnedBird, currentLevel, addBoid, setLastSpawnedBird, height]);
+    const inHarbour = new Set(harbour);
+    shipsRef.current = shipsRef.current.filter((s) => inHarbour.has(s.id));
+  }, [completedLevels, width, height]);
 
   // ── Sky gradient progression ──────────────────────────────────────────────
   const getSkyColors = useCallback(() => {
@@ -233,8 +200,7 @@ export default function FlockCanvas({ width, height }: FlockCanvasProps) {
         ctx.stroke();
       }
 
-      // ── Sync + move player ships ─────────────────────────────────────────
-      syncShips();
+      // ── Move the Fleet's ships ───────────────────────────────────────────
       shipsRef.current.forEach((ship) => {
         ship.x += ship.vx * ship.heading;
         // Wrap around
@@ -277,7 +243,7 @@ export default function FlockCanvas({ width, height }: FlockCanvasProps) {
 
     draw();
     return () => { if (animationRef.current) cancelAnimationFrame(animationRef.current); };
-  }, [width, height, currentLevel, getSkyColors, syncShips, horizonY]);
+  }, [width, height, currentLevel, getSkyColors, horizonY]);
 
   return (
     <canvas
