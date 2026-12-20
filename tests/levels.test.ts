@@ -98,3 +98,49 @@ describe('level 61 accepts the PERCENTILE_CONT built-in its description offers',
     expect(compareResults(user, expected, orderMatters, orderKeys)).toBeNull();
   });
 });
+
+// Levels teach the best technique, but an older correct technique must still
+// pass: a player who writes it is right, just not optimal.
+const acceptedAlternatives: { id: number; technique: string; query: string }[] = [
+  {
+    id: 39,
+    technique: 'correlated scalar subquery on the customer',
+    query: `SELECT t.transaction_id, c.customer_name, t.amount, t.merchant_category
+  FROM transactions t
+  JOIN accounts a  ON t.account_id  = a.account_id
+  JOIN customers c ON a.customer_id = c.customer_id
+ WHERE t.amount > (
+   SELECT AVG(t2.amount)
+     FROM transactions t2
+     JOIN accounts a2 ON t2.account_id = a2.account_id
+    WHERE a2.customer_id = c.customer_id
+ )
+ ORDER BY t.amount DESC
+ LIMIT 20`,
+  },
+  {
+    id: 40,
+    technique: 'NOT IN anti-join',
+    query: `SELECT c.customer_name, c.segment, c.credit_score
+  FROM customers c
+ WHERE c.customer_id IN (SELECT customer_id FROM accounts WHERE status = 'Active')
+   AND c.customer_id NOT IN (
+     SELECT a.customer_id
+       FROM accounts a
+       JOIN products p ON a.product_id = p.product_id
+      WHERE p.product_type = 'Investment'
+   )
+ ORDER BY c.credit_score DESC`,
+  },
+];
+
+describe.each(acceptedAlternatives)('level $id accepts the $technique', ({ id, query }) => {
+  it('validates against the solution', async () => {
+    const level = levels.find((l) => l.id === id)!;
+    const expected = await runReadOnlyQuery(db, level.solutionQuery);
+    const user = await runReadOnlyQuery(db, query);
+    const orderMatters = level.orderMatters ?? solutionRequiresOrder(level.solutionQuery);
+    const orderKeys = extractOrderKeyIndices(level.solutionQuery, expected.columns);
+    expect(compareResults(user, expected, orderMatters, orderKeys)).toBeNull();
+  });
+});
