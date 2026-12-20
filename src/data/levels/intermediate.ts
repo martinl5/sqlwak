@@ -6,8 +6,10 @@ export const intermediateLevels: Level[] = [
     title: 'Total Balance per Branch',
     description: `Branch Directors want to know the total deposits held at each LCB branch to inform their performance scorecards.
 
-Return \`branch_name\`, the number of accounts as \`account_count\`, and \`SUM(balance)\` as \`total_balance\`, ordered by total_balance descending.`,
-    hint: 'LEFT JOIN branches to accounts on branch_id, then GROUP BY branch_id and branch_name.',
+Return \`branch_name\`, the number of accounts as \`account_count\`, and \`SUM(balance)\` as \`total_balance\`, ordered by total_balance descending.
+
+Keep branches with no accounts: they should show 0, not NULL. SUM over no rows returns NULL, and PostgreSQL sorts NULL first in a DESC order, so an empty branch would top the report.`,
+    hint: 'LEFT JOIN branches to accounts on branch_id, GROUP BY branch_id and branch_name, and wrap the sum in COALESCE(SUM(a.balance), 0).',
     seedQuery: `SELECT
   FROM branches b
   LEFT JOIN accounts a ON
@@ -15,7 +17,7 @@ Return \`branch_name\`, the number of accounts as \`account_count\`, and \`SUM(b
  ORDER BY `,
     solutionQuery: `SELECT b.branch_name,
        COUNT(a.account_id) AS account_count,
-       SUM(a.balance)      AS total_balance
+       COALESCE(SUM(a.balance), 0) AS total_balance
   FROM branches b
   LEFT JOIN accounts a ON b.branch_id = a.branch_id
  GROUP BY b.branch_id, b.branch_name
@@ -142,7 +144,7 @@ Return \`account_id\`, \`customer_id\`, and \`balance\`, ordered by balance desc
     description: `The Collections team needs the names and details of customers with a loan status of \`Default\` for immediate follow-up.
 
 Return \`customer_name\`, \`segment\`, \`principal_amount\`, and \`risk_grade\` for defaulted loans.`,
-    hint: 'JOIN customers to loans on customer_id, filtering WHERE l.status = Default.',
+    hint: 'JOIN customers to loans on customer_id, filtering WHERE l.status = \'Default\'.',
     seedQuery: `SELECT
   FROM customers c
   JOIN loans l ON
@@ -181,27 +183,29 @@ Return \`month\` (as YYYY-MM), \`total_amount\`, and \`transaction_count\`, orde
 
   {
     id: 24,
-    title: 'Savings and Investment Products',
-    description: `The Product team needs a combined list of all Savings and Investment products in one result set using a UNION.
+    title: 'Lending or Investment Customers',
+    description: `Wealth Management wants every customer who has a relationship with either the lending desk or the investment desk. Those facts live in two different tables: \`loans\` for lending, and \`accounts\` joined to \`products\` for Investment-type products.
 
-Return \`product_name\` and \`product_type\` for products of type \`Savings\` UNION those of type \`Investment\`, ordered by product_type then product_name.`,
-    hint: 'Write two SELECT statements connected by UNION and ORDER BY at the end.',
+Return a single column, \`customer_id\`, listing each such customer once, ordered by customer_id.
+
+UNION stacks two result sets and removes duplicate rows, so a customer with both a loan and an Investment account appears once. UNION ALL keeps duplicates and skips that dedupe work: use it when the two sides cannot overlap. When both sides read the same table, you don't need either: one WHERE with OR or IN does it in a single scan.`,
+    hint: 'First SELECT: customer_id FROM loans. Second SELECT: a.customer_id FROM accounts a JOIN products p ON a.product_id = p.product_id WHERE p.product_type = \'Investment\'. Join them with UNION (not UNION ALL), and put one ORDER BY at the very end.',
     seedQuery: `SELECT
-  FROM products
- WHERE
+  FROM loans
 UNION
 SELECT
-  FROM products
+  FROM accounts a
+  JOIN products p ON
  WHERE
  ORDER BY `,
-    solutionQuery: `SELECT product_name, product_type
-  FROM products
- WHERE product_type = 'Savings'
+    solutionQuery: `SELECT customer_id
+  FROM loans
 UNION
-SELECT product_name, product_type
-  FROM products
- WHERE product_type = 'Investment'
- ORDER BY product_type, product_name`,
+SELECT a.customer_id
+  FROM accounts a
+  JOIN products p ON a.product_id = p.product_id
+ WHERE p.product_type = 'Investment'
+ ORDER BY customer_id`,
     epoch: 'Intermediate',
     difficulty: 2,
   },
@@ -323,7 +327,7 @@ Order by credit_score descending.`,
     description: `Marketing Analytics needs to know where customers are spending the most on debit transactions per merchant category, to target rewards promotions.
 
 Return \`customer_name\`, \`merchant_category\`, and \`total_spend\` for all Debit transactions, grouped by customer and category, ordered by total_spend descending. Limit 10 rows.`,
-    hint: 'Three-table JOIN (transactions → accounts → customers) filtered by transaction_type = Debit, then GROUP BY customer and category.',
+    hint: 'Three-table JOIN (transactions → accounts → customers) filtered by transaction_type = \'Debit\', then GROUP BY customer and category.',
     seedQuery: `SELECT
   FROM transactions t
   JOIN accounts a  ON
