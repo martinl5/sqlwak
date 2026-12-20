@@ -4,7 +4,7 @@ import { useGameStore } from '@/store/useGameStore';
 import { epochOf } from '@/lib/progression';
 import { Ship, ChevronLeft, List } from 'lucide-react';
 
-interface FlockStatusProps {
+interface HarbourStatusProps {
   onOpenLevelNavigator: () => void;
 }
 
@@ -15,8 +15,8 @@ const EPOCH_COLOR: Record<string, string> = {
   Expert:       '#f59e0b',
 };
 
-export default function FlockStatus({ onOpenLevelNavigator }: FlockStatusProps) {
-  const { currentLevel, flockSize, goToPreviousLevel, levelHistory } = useGameStore();
+export default function HarbourStatus({ onOpenLevelNavigator }: HarbourStatusProps) {
+  const { currentLevel, completedLevels, goToPreviousLevel, levelHistory } = useGameStore();
   const epoch     = epochOf(currentLevel);
   const canGoBack = levelHistory.length > 1;
 
@@ -64,12 +64,12 @@ export default function FlockStatus({ onOpenLevelNavigator }: FlockStatusProps) 
 
       <div style={{ width: 1, height: 24, background: 'var(--lcb-border)' }} />
 
-      {/* Fleet size */}
+      {/* Fleet: one Ship per completed Level */}
       <div className="flex items-center gap-2">
         <Ship className="w-4 h-4" style={{ color: EPOCH_COLOR[epoch] }} />
         <div>
           <p className="text-xs uppercase tracking-widest" style={{ color: 'var(--lcb-muted)', fontFamily: 'var(--font-ibm-plex-mono)' }}>Fleet</p>
-          <p className="text-xl font-bold" style={{ fontFamily: 'var(--font-playfair)', color: 'var(--lcb-white)', lineHeight: 1 }}>{flockSize}</p>
+          <p className="text-xl font-bold" style={{ fontFamily: 'var(--font-playfair)', color: 'var(--lcb-white)', lineHeight: 1 }}>{completedLevels.length}</p>
         </div>
       </div>
 

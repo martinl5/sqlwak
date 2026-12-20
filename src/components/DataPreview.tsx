@@ -4,7 +4,9 @@ import { useGameStore } from '@/store/useGameStore';
 import { Table, Database } from 'lucide-react';
 
 export default function DataPreview() {
-  const { queryResult, error } = useGameStore();
+  // One feedback for the last Run or Attempt: its message (an error, or why
+  // an Attempt failed) and, when the query ran, its rows.
+  const { feedback: { result: queryResult, message } } = useGameStore();
 
   // Re-mount tbody whenever result shape changes to re-trigger row animations.
   // Derived from content — no refs or effects needed (React Compiler safe).
@@ -24,21 +26,14 @@ export default function DataPreview() {
     padding: '10px 12px',
   };
 
-  if (error) {
-    return (
-      <div className="h-full flex flex-col overflow-hidden fade-in-up" style={panelStyle}>
-        <div style={headerStyle} className="flex items-center gap-2">
-          <Database className="w-3.5 h-3.5" style={{ color: 'var(--lcb-gold)' }} />
-          <span className="text-xs font-semibold uppercase tracking-widest lcb-header" style={{ fontFamily: 'var(--font-ibm-plex-mono)', color: 'var(--lcb-white)' }}>
-            Query Results
-          </span>
-        </div>
-        <div className="flex-1 p-4">
-          <p className="text-xs" style={{ color: 'var(--lcb-red)', fontFamily: 'var(--font-ibm-plex-mono)' }}>{error}</p>
-        </div>
-      </div>
-    );
-  }
+  const messageLine = message && (
+    <p
+      className="text-xs px-4 py-3"
+      style={{ color: 'var(--lcb-red)', fontFamily: 'var(--font-ibm-plex-mono)', borderBottom: queryResult ? '1px solid var(--lcb-border)' : undefined }}
+    >
+      {message}
+    </p>
+  );
 
   if (!queryResult) {
     return (
@@ -49,15 +44,17 @@ export default function DataPreview() {
             Query Results
           </span>
         </div>
-        <div className="flex-1 flex flex-col items-center justify-center gap-2 px-6 text-center">
-          <p className="text-xs" style={{ color: 'var(--lcb-muted)', fontFamily: 'var(--font-ibm-plex-mono)' }}>
-            Nothing on the wire yet.
-          </p>
-          <p className="text-xs leading-5" style={{ color: 'var(--lcb-muted)', opacity: 0.7, fontFamily: 'var(--font-ibm-plex-mono)' }}>
-            Run your query to inspect its output — or explore freely, e.g.{' '}
-            <span style={{ color: 'var(--lcb-gold)' }}>SELECT * FROM customers LIMIT 5</span>
-          </p>
-        </div>
+        {messageLine || (
+          <div className="flex-1 flex flex-col items-center justify-center gap-2 px-6 text-center">
+            <p className="text-xs" style={{ color: 'var(--lcb-muted)', fontFamily: 'var(--font-ibm-plex-mono)' }}>
+              Nothing on the wire yet.
+            </p>
+            <p className="text-xs leading-5" style={{ color: 'var(--lcb-muted)', opacity: 0.7, fontFamily: 'var(--font-ibm-plex-mono)' }}>
+              Run your query to inspect its output — or explore freely, e.g.{' '}
+              <span style={{ color: 'var(--lcb-gold)' }}>SELECT * FROM customers LIMIT 5</span>
+            </p>
+          </div>
+        )}
       </div>
     );
   }
@@ -76,6 +73,7 @@ export default function DataPreview() {
             0 rows
           </span>
         </div>
+        {messageLine}
         <div className="flex-1 flex items-center justify-center px-6 text-center">
           <p className="text-xs leading-5" style={{ color: 'var(--lcb-muted)', fontFamily: 'var(--font-ibm-plex-mono)' }}>
             The query ran fine but returned no rows — check your WHERE conditions
@@ -99,6 +97,7 @@ export default function DataPreview() {
           {queryResult.values.length} rows
         </span>
       </div>
+      {messageLine}
 
       <div className="flex-1 overflow-auto">
         <table className="w-full text-xs" style={{ fontFamily: 'var(--font-ibm-plex-mono)', borderCollapse: 'collapse' }}>

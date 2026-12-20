@@ -1,14 +1,13 @@
 'use client';
 
-import { useState, useCallback, useRef, useEffect } from 'react';
+import { useState, useCallback, useRef, useEffect, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import Editor, { Monaco, loader } from '@monaco-editor/react';
 import { Play, Lightbulb, X, Anchor, Check, HelpCircle, Compass } from 'lucide-react';
-import { useGameStore } from '@/store/useGameStore';
-import { executeReadOnlyQuery } from '@/lib/db';
-import { validateQuery, getExpectedShape } from '@/lib/validator';
+import { useGameStore, type Feedback } from '@/store/useGameStore';
+import { getExpectedShape } from '@/lib/validator';
 import { levels } from '@/data/levels';
-import { epochOf, xpFor, EPOCH_RANK } from '@/lib/progression';
+import { epochOf, EPOCH_RANK } from '@/lib/progression';
 
 // Serve Monaco from /public (synced from node_modules by
 // scripts/sync-vendor-assets.mjs) instead of the default jsdelivr CDN — the
@@ -40,6 +39,45 @@ const SQL_SNIPPETS = [
   { label: 'LIMIT',    insert: '\nLIMIT '   },
 ];
 
+// Schema-aware SQL completions, registered once per page load.
+function registerLcbCompletions(monaco: Monaco) {
+  if (!lcbCompletionsRegistered) {
+    lcbCompletionsRegistered = true;
+    monaco.languages.registerCompletionItemProvider('sql', {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      provideCompletionItems(model: any, position: any) {
+        const word = model.getWordUntilPosition(position);
+        const range = {
+          startLineNumber: position.lineNumber,
+          endLineNumber:   position.lineNumber,
+          startColumn:     word.startColumn,
+          endColumn:       word.endColumn,
+        };
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const suggestions: any[] = [
+          ...Object.keys(LCB_SCHEMA).map(tbl => ({
+            label:      tbl,
+            kind:       monaco.languages.CompletionItemKind.Class,
+            insertText: tbl,
+            range,
+            detail:     'LCB table',
+          })),
+          ...Object.entries(LCB_SCHEMA).flatMap(([tbl, cols]) =>
+            cols.map(col => ({
+              label:      col,
+              kind:       monaco.languages.CompletionItemKind.Field,
+              insertText: col,
+              range,
+              detail:     tbl,
+            }))
+          ),
+        ];
+        return { suggestions };
+      },
+    });
+  }
+}
+
 interface SQLPanelProps {
   /** Called whenever a query produced output (or an error) worth looking at. */
   onQueryRun?: () => void;
@@ -56,6 +94,15 @@ function splitHint(hint: string): string[] {
     parts.slice(Math.ceil(n / 3), Math.ceil((2 * n) / 3)).join(' '),
     parts.slice(Math.ceil((2 * n) / 3)).join(' '),
   ];
+}
+
+const subscribeNever = () => () => {};
+
+const COARSE_POINTER = '(pointer: coarse)';
+function subscribeCoarsePointer(onChange: () => void) {
+  const mq = window.matchMedia(COARSE_POINTER);
+  mq.addEventListener('change', onChange);
+  return () => mq.removeEventListener('change', onChange);
 }
 
 type PopupBox = { top: number; left: number; width: number };
@@ -76,9 +123,6 @@ function shortcutsBoxBelow(anchor: HTMLElement | null): PopupBox | null {
 
 export default function SQLPanel({ onQueryRun }: SQLPanelProps) {
   const [query, setQuery]           = useState('');
-  const [error, setError]           = useState<string | null>(null);
-  const [failedAttempts, setFailedAttempts] = useState(0);
-  const [doubloonAmt, setDoubloonAmt] = useState<number | null>(null);
   const [hintChunkIdx, setHintChunkIdx] = useState(0);
   const [shortcutsBox, setShortcutsBox] = useState<PopupBox | null>(null);
   const shortcutsButtonRef          = useRef<HTMLButtonElement>(null);
@@ -88,31 +132,25 @@ export default function SQLPanel({ onQueryRun }: SQLPanelProps) {
   }, []);
   const editorRef                   = useRef<unknown>(null);
   const monacoRef                   = useRef<Monaco | null>(null);
-  const dismissTimerRef             = useRef<ReturnType<typeof setTimeout> | null>(null);
   // Monaco swallows ⌘↵/Ctrl↵ before they reach the window listener, so the
   // editor needs its own keybindings; routed through a ref to stay current.
   const handlersRef                 = useRef({ run: () => {}, submit: () => {} });
 
-  const {
-    currentLevel,
-    completedLevels,
-    isExecuting,
-    hasAttemptedCurrent,
-    setIsExecuting,
-    setQueryResult,
-    setError: setStoreError,
-    setShowLevelUp,
-    setLastSpawnedBird,
-    setHasAttemptedCurrent,
-  } = useGameStore();
+  const { currentLevel, phase, feedback, failedAttempts, run, submit } = useGameStore();
+  const isRunning = phase.kind === 'running';
+  // The toast is the editor's view of the feedback; dismissing it leaves the
+  // Results panel's copy in place.
+  const [dismissedFeedback, setDismissedFeedback] = useState<Feedback | null>(null);
+  const toastMessage = feedback !== dismissedFeedback ? feedback.message : null;
 
   const level = levels.find((l) => l.id === currentLevel);
 
   // ⌘ on Mac, Ctrl everywhere else — shown on the buttons.
-  const [modKey, setModKey] = useState('⌘');
-  useEffect(() => {
-    if (!/Mac|iP(hone|ad|od)/.test(navigator.platform)) setModKey('Ctrl');
-  }, []);
+  const modKey = useSyncExternalStore(
+    subscribeNever,
+    () => (/Mac|iP(hone|ad|od)/.test(navigator.platform) ? '⌘' : 'Ctrl'),
+    () => '⌘',
+  );
 
   // ? key toggles the shortcuts panel (ignored when editor textarea has focus).
   useEffect(() => {
@@ -142,14 +180,11 @@ export default function SQLPanel({ onQueryRun }: SQLPanelProps) {
 
   // Touch devices get a 16px editor font (anything smaller makes iOS zoom the
   // whole page when the editor focuses) and word wrap for narrow screens.
-  const [isTouch, setIsTouch] = useState(false);
-  useEffect(() => {
-    const mq = window.matchMedia('(pointer: coarse)');
-    setIsTouch(mq.matches);
-    const onChange = (e: MediaQueryListEvent) => setIsTouch(e.matches);
-    mq.addEventListener('change', onChange);
-    return () => mq.removeEventListener('change', onChange);
-  }, []);
+  const isTouch = useSyncExternalStore(
+    subscribeCoarsePointer,
+    () => window.matchMedia(COARSE_POINTER).matches,
+    () => false,
+  );
 
   const handleEditorMount = (editor: unknown, monaco: Monaco) => {
     editorRef.current  = editor;
@@ -187,47 +222,12 @@ export default function SQLPanel({ onQueryRun }: SQLPanelProps) {
       () => handlersRef.current.submit()
     );
 
-    // Register schema-aware SQL completions once per page load.
-    if (!lcbCompletionsRegistered) {
-      lcbCompletionsRegistered = true;
-      monaco.languages.registerCompletionItemProvider('sql', {
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        provideCompletionItems(model: any, position: any) {
-          const word = model.getWordUntilPosition(position);
-          const range = {
-            startLineNumber: position.lineNumber,
-            endLineNumber:   position.lineNumber,
-            startColumn:     word.startColumn,
-            endColumn:       word.endColumn,
-          };
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          const suggestions: any[] = [
-            ...Object.keys(LCB_SCHEMA).map(tbl => ({
-              label:      tbl,
-              kind:       monaco.languages.CompletionItemKind.Class,
-              insertText: tbl,
-              range,
-              detail:     'LCB table',
-            })),
-            ...Object.entries(LCB_SCHEMA).flatMap(([tbl, cols]) =>
-              cols.map(col => ({
-                label:      col,
-                kind:       monaco.languages.CompletionItemKind.Field,
-                insertText: col,
-                range,
-                detail:     tbl,
-              }))
-            ),
-          ];
-          return { suggestions };
-        },
-      });
-    }
+    registerLcbCompletions(monaco);
 
     ed.focus?.();
   };
 
-  const handleSnippetClick = (insert: string) => {
+  const handleSnippetClick = useCallback((insert: string) => {
     const editor = editorRef.current as {
       executeEdits?: (src: string, edits: unknown[]) => void;
       getPosition?: () => { lineNumber: number; column: number };
@@ -240,7 +240,7 @@ export default function SQLPanel({ onQueryRun }: SQLPanelProps) {
         text: insert,
       }]);
     }
-  };
+  }, []);
 
   // The editor model is the source of truth: React's onChange state can lag
   // a fast type-then-⌘↵ by a beat, which would silently run stale SQL.
@@ -249,68 +249,18 @@ export default function SQLPanel({ onQueryRun }: SQLPanelProps) {
     return ed?.getValue?.() ?? query;
   }, [query]);
 
-  // Run: execute the query and show its results — no grading, no penalty.
-  // Exploring the data is how analysts actually work, so it's free.
+  // Run is free exploration; Submit is an Attempt graded against the Level.
+  // The store ignores both while a Run or Attempt is in flight or a Solve
+  // awaits acknowledgement.
   const handleRun = useCallback(async () => {
-    const activeQuery = getEditorText().trim();
-    if (!activeQuery) {
-      setError('Type a query first — try SELECT * FROM customers LIMIT 5');
-      return;
-    }
-    setIsExecuting(true);
-    setError(null);
-    setStoreError(null);
-    try {
-      const result = await executeReadOnlyQuery(activeQuery);
-      setQueryResult(result);
-    } catch (err) {
-      const message = err instanceof Error ? err.message : 'Query execution failed';
-      setError(message);
-      setStoreError(message);
-      setQueryResult(null);
-    } finally {
-      setIsExecuting(false);
-      onQueryRun?.();
-    }
-  }, [getEditorText, setIsExecuting, setQueryResult, setStoreError, onQueryRun]);
+    await run(getEditorText());
+    onQueryRun?.();
+  }, [run, getEditorText, onQueryRun]);
 
-  // Submit: grade the query against the level's expected report.
   const handleSubmit = useCallback(async () => {
-    const activeQuery = getEditorText().trim();
-    if (!activeQuery) {
-      setError('Write your query before submitting — the Harbour Master expects a report.');
-      return;
-    }
-    setHasAttemptedCurrent(true);
-    setIsExecuting(true);
-    setError(null);
-    setStoreError(null);
-
-    try {
-      const result = await validateQuery(activeQuery, level?.solutionQuery || '', {
-        orderMatters: level?.orderMatters,
-      });
-      setQueryResult(result.userResult || null);
-      if (result.success) {
-        if (!completedLevels.includes(currentLevel)) setDoubloonAmt(xpFor(currentLevel));
-        const editor = editorRef.current as { getPosition?: () => { lineNumber: number; column: number } | null } | null;
-        const pos = editor?.getPosition?.();
-        if (pos) setLastSpawnedBird({ x: 150 + pos.column * 8, y: 100 + pos.lineNumber * 20 });
-        setShowLevelUp(true);
-      } else {
-        setError(result.message);
-        setFailedAttempts((n) => n + 1);
-      }
-    } catch (err) {
-      const message = err instanceof Error ? err.message : 'Query execution failed';
-      setError(message);
-      setStoreError(message);
-      setFailedAttempts((n) => n + 1);
-    } finally {
-      setIsExecuting(false);
-      onQueryRun?.();
-    }
-  }, [getEditorText, level, currentLevel, completedLevels, setIsExecuting, setQueryResult, setStoreError, setShowLevelUp, setLastSpawnedBird, setHasAttemptedCurrent, onQueryRun]);
+    await submit(getEditorText());
+    onQueryRun?.();
+  }, [submit, getEditorText, onQueryRun]);
 
   useEffect(() => {
     handlersRef.current = { run: handleRun, submit: handleSubmit };
@@ -327,20 +277,22 @@ export default function SQLPanel({ onQueryRun }: SQLPanelProps) {
     return () => window.removeEventListener('keydown', onKey);
   }, [handleRun, handleSubmit]);
 
-  // Auto-dismiss error toast after 7s
+  // Auto-dismiss the toast after 7s
   useEffect(() => {
-    if (error) {
-      if (dismissTimerRef.current) clearTimeout(dismissTimerRef.current);
-      dismissTimerRef.current = setTimeout(() => setError(null), 7000);
-    }
-    return () => { if (dismissTimerRef.current) clearTimeout(dismissTimerRef.current); };
-  }, [error]);
+    if (!feedback.message) return;
+    const timer = setTimeout(() => setDismissedFeedback(feedback), 7000);
+    return () => clearTimeout(timer);
+  }, [feedback]);
+
+  // A new Level starts from its seed query with the hint folded away.
+  const [seededLevel, setSeededLevel] = useState<number | null>(null);
+  if (seededLevel !== currentLevel) {
+    setSeededLevel(currentLevel);
+    setQuery(level?.seedQuery ?? '');
+    setHintChunkIdx(0);
+  }
 
   useEffect(() => {
-    setQuery(levels.find((l) => l.id === currentLevel)?.seedQuery ?? '');
-    setError(null);
-    setFailedAttempts(0);
-    setHintChunkIdx(0);
     const editor = editorRef.current as { focus?: () => void } | null;
     if (editor?.focus) setTimeout(() => editor.focus?.(), 50);
   }, [currentLevel]);
@@ -391,13 +343,9 @@ export default function SQLPanel({ onQueryRun }: SQLPanelProps) {
           </h2>
         </div>
         <div className="relative flex items-center gap-1.5 flex-shrink-0">
-          {doubloonAmt !== null && (
-            <div
-              className="doubloon-float"
-              style={{ bottom: '110%', right: 0 }}
-              onAnimationEnd={() => setDoubloonAmt(null)}
-            >
-              +{doubloonAmt} ⬡ XP
+          {phase.kind === 'solved' && phase.xpAwarded > 0 && (
+            <div className="doubloon-float" style={{ bottom: '110%', right: 0 }}>
+              +{phase.xpAwarded} ⬡ XP
             </div>
           )}
 
@@ -504,7 +452,7 @@ export default function SQLPanel({ onQueryRun }: SQLPanelProps) {
 
           <button
             onClick={handleRun}
-            disabled={isExecuting}
+            disabled={isRunning}
             title="Execute your query and inspect the results — exploration is free"
             className="flex items-center gap-1.5 px-3 py-2 text-xs font-semibold tracking-wider uppercase transition-opacity hover:opacity-80 disabled:opacity-40"
             style={{
@@ -521,7 +469,7 @@ export default function SQLPanel({ onQueryRun }: SQLPanelProps) {
           </button>
           <button
             onClick={handleSubmit}
-            disabled={isExecuting}
+            disabled={isRunning}
             title="Submit your answer to the Harbour Master for grading"
             className="flex items-center gap-1.5 px-3 py-2 text-xs font-semibold tracking-wider uppercase transition-opacity hover:opacity-85 disabled:opacity-40"
             style={{
@@ -532,7 +480,7 @@ export default function SQLPanel({ onQueryRun }: SQLPanelProps) {
             }}
           >
             <Check className="w-3 h-3" />
-            {isExecuting ? 'Running…' : 'Submit'}
+            {isRunning ? 'Running…' : 'Submit'}
             <span className="lcb-kbd-hint" style={{ opacity: 0.6, fontSize: 10 }}>⇧{modKey}↵</span>
           </button>
         </div>
@@ -543,7 +491,7 @@ export default function SQLPanel({ onQueryRun }: SQLPanelProps) {
         <p className="text-xs leading-5" style={{ color: 'var(--lcb-white)', opacity: 0.8, fontFamily: 'var(--font-ibm-plex-mono)', whiteSpace: 'pre-wrap' }}>
           {level?.description}
         </p>
-        {hasAttemptedCurrent && hintChunks.length > 0 && (
+        {failedAttempts > 0 && hintChunks.length > 0 && (
           <div className="mt-2">
             {hintChunkIdx > 0 && (
               <div
@@ -646,7 +594,7 @@ export default function SQLPanel({ onQueryRun }: SQLPanelProps) {
       </div>
 
       {/* ── Harbour Master Report toast ──────────────────────────────────── */}
-      {error && (
+      {toastMessage && (
         <div
           className="harbour-toast mx-3 mb-3"
           style={{
@@ -670,12 +618,12 @@ export default function SQLPanel({ onQueryRun }: SQLPanelProps) {
                   className="text-xs leading-5"
                   style={{ color: 'var(--lcb-red)', fontFamily: 'var(--font-ibm-plex-mono)', wordBreak: 'break-word' }}
                 >
-                  {error}
+                  {toastMessage}
                 </p>
               </div>
             </div>
             <button
-              onClick={() => setError(null)}
+              onClick={() => setDismissedFeedback(feedback)}
               className="lcb-icon-btn flex-shrink-0 p-0.5 transition-opacity hover:opacity-60"
               style={{ color: 'var(--lcb-muted)' }}
               aria-label="Dismiss"
