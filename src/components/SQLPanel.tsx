@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useCallback, useRef, useEffect } from 'react';
+import { useState, useCallback, useRef, useEffect, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import Editor, { Monaco, loader } from '@monaco-editor/react';
 import { Play, Lightbulb, X, Anchor, Check, HelpCircle, Compass } from 'lucide-react';
@@ -40,6 +40,45 @@ const SQL_SNIPPETS = [
   { label: 'LIMIT',    insert: '\nLIMIT '   },
 ];
 
+// Schema-aware SQL completions, registered once per page load.
+function registerLcbCompletions(monaco: Monaco) {
+  if (!lcbCompletionsRegistered) {
+    lcbCompletionsRegistered = true;
+    monaco.languages.registerCompletionItemProvider('sql', {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      provideCompletionItems(model: any, position: any) {
+        const word = model.getWordUntilPosition(position);
+        const range = {
+          startLineNumber: position.lineNumber,
+          endLineNumber:   position.lineNumber,
+          startColumn:     word.startColumn,
+          endColumn:       word.endColumn,
+        };
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const suggestions: any[] = [
+          ...Object.keys(LCB_SCHEMA).map(tbl => ({
+            label:      tbl,
+            kind:       monaco.languages.CompletionItemKind.Class,
+            insertText: tbl,
+            range,
+            detail:     'LCB table',
+          })),
+          ...Object.entries(LCB_SCHEMA).flatMap(([tbl, cols]) =>
+            cols.map(col => ({
+              label:      col,
+              kind:       monaco.languages.CompletionItemKind.Field,
+              insertText: col,
+              range,
+              detail:     tbl,
+            }))
+          ),
+        ];
+        return { suggestions };
+      },
+    });
+  }
+}
+
 interface SQLPanelProps {
   /** Called whenever a query produced output (or an error) worth looking at. */
   onQueryRun?: () => void;
@@ -56,6 +95,15 @@ function splitHint(hint: string): string[] {
     parts.slice(Math.ceil(n / 3), Math.ceil((2 * n) / 3)).join(' '),
     parts.slice(Math.ceil((2 * n) / 3)).join(' '),
   ];
+}
+
+const subscribeNever = () => () => {};
+
+const COARSE_POINTER = '(pointer: coarse)';
+function subscribeCoarsePointer(onChange: () => void) {
+  const mq = window.matchMedia(COARSE_POINTER);
+  mq.addEventListener('change', onChange);
+  return () => mq.removeEventListener('change', onChange);
 }
 
 type PopupBox = { top: number; left: number; width: number };
@@ -109,10 +157,11 @@ export default function SQLPanel({ onQueryRun }: SQLPanelProps) {
   const level = levels.find((l) => l.id === currentLevel);
 
   // ⌘ on Mac, Ctrl everywhere else — shown on the buttons.
-  const [modKey, setModKey] = useState('⌘');
-  useEffect(() => {
-    if (!/Mac|iP(hone|ad|od)/.test(navigator.platform)) setModKey('Ctrl');
-  }, []);
+  const modKey = useSyncExternalStore(
+    subscribeNever,
+    () => (/Mac|iP(hone|ad|od)/.test(navigator.platform) ? '⌘' : 'Ctrl'),
+    () => '⌘',
+  );
 
   // ? key toggles the shortcuts panel (ignored when editor textarea has focus).
   useEffect(() => {
@@ -142,14 +191,11 @@ export default function SQLPanel({ onQueryRun }: SQLPanelProps) {
 
   // Touch devices get a 16px editor font (anything smaller makes iOS zoom the
   // whole page when the editor focuses) and word wrap for narrow screens.
-  const [isTouch, setIsTouch] = useState(false);
-  useEffect(() => {
-    const mq = window.matchMedia('(pointer: coarse)');
-    setIsTouch(mq.matches);
-    const onChange = (e: MediaQueryListEvent) => setIsTouch(e.matches);
-    mq.addEventListener('change', onChange);
-    return () => mq.removeEventListener('change', onChange);
-  }, []);
+  const isTouch = useSyncExternalStore(
+    subscribeCoarsePointer,
+    () => window.matchMedia(COARSE_POINTER).matches,
+    () => false,
+  );
 
   const handleEditorMount = (editor: unknown, monaco: Monaco) => {
     editorRef.current  = editor;
@@ -187,47 +233,12 @@ export default function SQLPanel({ onQueryRun }: SQLPanelProps) {
       () => handlersRef.current.submit()
     );
 
-    // Register schema-aware SQL completions once per page load.
-    if (!lcbCompletionsRegistered) {
-      lcbCompletionsRegistered = true;
-      monaco.languages.registerCompletionItemProvider('sql', {
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        provideCompletionItems(model: any, position: any) {
-          const word = model.getWordUntilPosition(position);
-          const range = {
-            startLineNumber: position.lineNumber,
-            endLineNumber:   position.lineNumber,
-            startColumn:     word.startColumn,
-            endColumn:       word.endColumn,
-          };
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          const suggestions: any[] = [
-            ...Object.keys(LCB_SCHEMA).map(tbl => ({
-              label:      tbl,
-              kind:       monaco.languages.CompletionItemKind.Class,
-              insertText: tbl,
-              range,
-              detail:     'LCB table',
-            })),
-            ...Object.entries(LCB_SCHEMA).flatMap(([tbl, cols]) =>
-              cols.map(col => ({
-                label:      col,
-                kind:       monaco.languages.CompletionItemKind.Field,
-                insertText: col,
-                range,
-                detail:     tbl,
-              }))
-            ),
-          ];
-          return { suggestions };
-        },
-      });
-    }
+    registerLcbCompletions(monaco);
 
     ed.focus?.();
   };
 
-  const handleSnippetClick = (insert: string) => {
+  const handleSnippetClick = useCallback((insert: string) => {
     const editor = editorRef.current as {
       executeEdits?: (src: string, edits: unknown[]) => void;
       getPosition?: () => { lineNumber: number; column: number };
@@ -240,7 +251,7 @@ export default function SQLPanel({ onQueryRun }: SQLPanelProps) {
         text: insert,
       }]);
     }
-  };
+  }, []);
 
   // The editor model is the source of truth: React's onChange state can lag
   // a fast type-then-⌘↵ by a beat, which would silently run stale SQL.
@@ -336,11 +347,17 @@ export default function SQLPanel({ onQueryRun }: SQLPanelProps) {
     return () => { if (dismissTimerRef.current) clearTimeout(dismissTimerRef.current); };
   }, [error]);
 
-  useEffect(() => {
-    setQuery(levels.find((l) => l.id === currentLevel)?.seedQuery ?? '');
+  // A new Level starts from its seed query with the hint folded away.
+  const [seededLevel, setSeededLevel] = useState<number | null>(null);
+  if (seededLevel !== currentLevel) {
+    setSeededLevel(currentLevel);
+    setQuery(level?.seedQuery ?? '');
     setError(null);
     setFailedAttempts(0);
     setHintChunkIdx(0);
+  }
+
+  useEffect(() => {
     const editor = editorRef.current as { focus?: () => void } | null;
     if (editor?.focus) setTimeout(() => editor.focus?.(), 50);
   }, [currentLevel]);
