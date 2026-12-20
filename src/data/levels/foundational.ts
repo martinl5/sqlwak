@@ -98,7 +98,7 @@ Return \`transaction_id\`, \`amount\`, and \`transaction_date\`.`,
     description: `Treasury wants the aggregate value of all salary credits flowing into LCB accounts — a key indicator of customer payroll dependency.
 
 Return a single value aliased as \`total_salary_credits\` for all transactions where \`merchant_category\` is \`Salary Credit\`.`,
-    hint: 'SUM the amount column filtered by merchant_category = Salary Credit.',
+    hint: 'SUM the amount column filtered by merchant_category = \'Salary Credit\'.',
     seedQuery: `SELECT
   FROM transactions
  WHERE `,

@@ -24,6 +24,14 @@ describe('level catalog integrity', () => {
   });
 });
 
+describe('hint text', () => {
+  it('quotes the string values it compares against, so a copied hint parses', () => {
+    // `status = Active` reads as a column named Active; it must be 'Active'.
+    const unquoted = levels.filter((l) => /(?:=|<>)\s+(?:[A-Z][a-z]|[A-Z]\b)/.test(l.hint));
+    expect(unquoted.map((l) => l.id)).toEqual([]);
+  });
+});
+
 describe.each(levels)('level $id — $title', (level) => {
   let expected: QueryResult;
 

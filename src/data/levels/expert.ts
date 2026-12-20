@@ -135,10 +135,12 @@ Aggregate daily debit totals, then compute a 30-day rolling sum using a window f
   {
     id: 48,
     title: 'Loan Amortisation Schedule (Recursive CTE)',
-    description: `Using a recursive CTE, generate the first 12 months of the repayment schedule for Loan #1 (SGD 380,000 at 2.5% p.a., monthly payment ≈ SGD 1,760).
+    description: `Using a recursive CTE, generate the first 12 months of the repayment schedule for Loan #1 (SGD 380,000 at 2.5% p.a.). The customer pays a fixed SGD 1,760 a month, a little above the 300-month amortising payment of SGD 1,704.74, so the loan pays down early.
 
-Return \`month_num\` and \`remaining_balance\` (2dp) for months 1 through 12.`,
-    hint: 'Start the recursive CTE with month_num = 1 and balance = 380000, then each step: balance * (1 + 0.025/12) - 1760. Stop at month_num < 12.',
+Each month: add one month of interest (balance × 0.025 / 12), subtract the payment, and round the new balance to cents, as a bank ledger does. Rounding every step matters: rounding only at the end drifts by a cent or more within a year.
+
+Return \`month_num\` and \`remaining_balance\` for months 1 through 12. Month 1 is the opening balance, before any payment.`,
+    hint: 'Start the recursive CTE with month_num = 1 and balance = 380000, then each step: ROUND(balance * (1 + 0.025 / 12) - 1760, 2), rounding to cents every month. Stop at month_num < 12.',
     seedQuery: `WITH RECURSIVE schedule(month_num, balance) AS (
   SELECT 1, 380000.0
   UNION ALL
@@ -513,12 +515,12 @@ SELECT port,
     description: `Treasury's Risk desk needs a 7-day moving average of daily cargo revenue to smooth out scheduling noise and spot revenue trends.
 
 Step 1: Use a CTE to compute \`daily_revenue_usd\` by grouping \`cargo_shipments\` by \`departure_date\`.
-Step 2: Average it over the current departure date and the 6 calendar days before it: \`AVG(daily_revenue_usd) OVER (ORDER BY departure_date RANGE BETWEEN INTERVAL '6 days' PRECEDING AND CURRENT ROW)\`.
+Step 2: Sum it over the current departure date and the 6 calendar days before it, then divide by 7: \`SUM(daily_revenue_usd) OVER (ORDER BY departure_date RANGE BETWEEN INTERVAL '6 days' PRECEDING AND CURRENT ROW) / 7.0\`.
 
 Return \`departure_date\`, \`daily_revenue_usd\`, and \`revenue_7d_avg_usd\` (rounded to 0 dp), ordered by \`departure_date\`.
 
-Ships don't sail every day, so most dates have no row. ROWS BETWEEN 6 PRECEDING AND CURRENT ROW would average the last 7 *departure dates*, which here can span weeks. RANGE measures the distance in dates, so the window is a true 7 days.`,
-    hint: 'WITH daily AS (SELECT departure_date, ROUND(SUM(cargo_value_usd), 0) AS daily_revenue_usd FROM cargo_shipments GROUP BY departure_date), then ROUND(AVG(daily_revenue_usd) OVER (ORDER BY departure_date RANGE BETWEEN INTERVAL \'6 days\' PRECEDING AND CURRENT ROW), 0).',
+Ships don't sail every day, so most dates have no row. ROWS BETWEEN 6 PRECEDING AND CURRENT ROW would reach back 7 *departure dates*, which here can span weeks. RANGE measures the distance in dates, so the window covers exactly 7 calendar days. Divide the sum by 7, not with AVG: AVG divides by the number of rows in the window, i.e. sailing days, which overstates a daily average whenever some days had no sailings. A day with no sailing earned 0.`,
+    hint: 'WITH daily AS (SELECT departure_date, ROUND(SUM(cargo_value_usd), 0) AS daily_revenue_usd FROM cargo_shipments GROUP BY departure_date), then ROUND(SUM(daily_revenue_usd) OVER (ORDER BY departure_date RANGE BETWEEN INTERVAL \'6 days\' PRECEDING AND CURRENT ROW) / 7.0, 0).',
     seedQuery: `WITH daily AS (
   SELECT departure_date,
          ROUND(SUM(cargo_value_usd), 0) AS daily_revenue_usd
@@ -538,10 +540,10 @@ SELECT departure_date,
 )
 SELECT departure_date,
        daily_revenue_usd,
-       ROUND(AVG(daily_revenue_usd) OVER (
+       ROUND(SUM(daily_revenue_usd) OVER (
          ORDER BY departure_date
          RANGE BETWEEN INTERVAL '6 days' PRECEDING AND CURRENT ROW
-       ), 0) AS revenue_7d_avg_usd
+       ) / 7.0, 0) AS revenue_7d_avg_usd
   FROM daily
  ORDER BY departure_date`,
     epoch: 'Expert',
@@ -654,11 +656,11 @@ ORDER BY c.ab_test_group`,
 
 Step 1 — CTE 'monthly': GROUP cargo_shipments by TO_CHAR(departure_date, 'YYYY-MM'), compute monthly_revenue_usd = ROUND(SUM(cargo_value_usd), 0).
 Step 2 — CTE 'with_lag': apply LAG(monthly_revenue_usd) OVER (ORDER BY month) as prev_month_revenue_usd.
-Step 3 — Outer SELECT: compute mom_growth_pct = ROUND(100.0 * (monthly_revenue_usd - prev_month_revenue_usd) / prev_month_revenue_usd, 1).
+Step 3 — Outer SELECT: compute mom_growth_pct = ROUND(100.0 * (monthly_revenue_usd - prev_month_revenue_usd) / NULLIF(prev_month_revenue_usd, 0), 1). NULLIF turns a zero prior month into NULL, so the division can never fail.
 
 Return month, monthly_revenue_usd, prev_month_revenue_usd, mom_growth_pct, ordered by month.
 (The first row will have NULL for prev_month_revenue_usd and mom_growth_pct — that is correct.)`,
-    hint: 'Two CTEs: first aggregates by month, second adds LAG(...) OVER (ORDER BY month). The outer query computes (current - prev) / prev * 100 for the growth rate.',
+    hint: 'Two CTEs: first aggregates by month, second adds LAG(...) OVER (ORDER BY month). The outer query computes 100.0 * (current - prev) / NULLIF(prev, 0) for the growth rate.',
     seedQuery: `WITH monthly AS (
   SELECT TO_CHAR(departure_date, 'YYYY-MM') AS month,
          ROUND(SUM(cargo_value_usd), 0)     AS monthly_revenue_usd
@@ -672,7 +674,7 @@ with_lag AS (
     FROM monthly
 )
 SELECT month, monthly_revenue_usd, prev_month_revenue_usd,
-       ROUND(100.0 * (monthly_revenue_usd - prev_month_revenue_usd) /  , 1) AS mom_growth_pct
+       ROUND(100.0 * (monthly_revenue_usd - prev_month_revenue_usd) / NULLIF(  ), 1) AS mom_growth_pct
   FROM with_lag
  ORDER BY month`,
     solutionQuery: `WITH monthly AS (
@@ -690,7 +692,7 @@ with_lag AS (
 SELECT month,
        monthly_revenue_usd,
        prev_month_revenue_usd,
-       ROUND(100.0 * (monthly_revenue_usd - prev_month_revenue_usd) / prev_month_revenue_usd, 1) AS mom_growth_pct
+       ROUND(100.0 * (monthly_revenue_usd - prev_month_revenue_usd) / NULLIF(prev_month_revenue_usd, 0), 1) AS mom_growth_pct
   FROM with_lag
  ORDER BY month`,
     epoch: 'Expert',
@@ -712,14 +714,14 @@ For every vessel with multiple voyages, show the gap in days between each depart
 Use LEAD() in a CTE to look ahead to the next departure_date within the same vessel_id, ordered by departure_date. In the outer query, compute idle_days by subtracting departure_date from the next departure, and filter out rows with no next departure. In PostgreSQL, subtracting one DATE from another gives whole days.
 
 Return \`vessel_name\`, \`vessel_type\`, \`departure_date\`, \`next_departure\`, and \`idle_days\` (integer), ordered by vessel_name then departure_date.`,
-    hint: 'CTE: LEAD(departure_date) OVER (PARTITION BY vessel_id ORDER BY departure_date) AS next_departure. Outer: next_departure - departure_date AS idle_days, WHERE next_departure IS NOT NULL.',
+    hint: 'CTE: LEAD(departure_date) OVER (PARTITION BY vessel_id ORDER BY departure_date, shipment_id) AS next_departure; shipment_id breaks ties if a vessel ever departs twice on one date. Outer: next_departure - departure_date AS idle_days, WHERE next_departure IS NOT NULL.',
     seedQuery: `WITH vessel_schedule AS (
   SELECT v.vessel_name,
          v.vessel_type,
          cs.departure_date,
          LEAD(cs.departure_date) OVER (
            PARTITION BY cs.vessel_id
-           ORDER BY cs.departure_date
+           ORDER BY cs.departure_date, cs.shipment_id
          ) AS next_departure
     FROM cargo_shipments cs
     JOIN vessels v ON cs.vessel_id = v.vessel_id
@@ -738,7 +740,7 @@ SELECT vessel_name,
          cs.departure_date,
          LEAD(cs.departure_date) OVER (
            PARTITION BY cs.vessel_id
-           ORDER BY cs.departure_date
+           ORDER BY cs.departure_date, cs.shipment_id
          ) AS next_departure
     FROM cargo_shipments cs
     JOIN vessels v ON cs.vessel_id = v.vessel_id
@@ -952,7 +954,7 @@ In the outer query, add:
 
 Return all six months ordered by \`month\`.
 
-Running totals with \`SUM() OVER (ROWS UNBOUNDED PRECEDING)\` underpin every treasury ledger, account statement, and real-time P&L feed at banks, fintechs, and trading desks. The explicit frame is required for deterministic ordering in any dialect.`,
+Running totals with \`SUM() OVER (ROWS UNBOUNDED PRECEDING)\` underpin every treasury ledger, account statement, and real-time P&L feed at banks, fintechs, and trading desks. Spell the frame out: the default frame (RANGE) would give months that tie on the ORDER BY key the same running total.`,
     hint: "CTE: GROUP BY TO_CHAR(transaction_date, 'YYYY-MM'), SUM CASE WHEN transaction_type = 'Credit' / 'Debit'. Outer: ROUND(SUM(net_flow) OVER (ORDER BY month ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW), 2) AS running_net_balance.",
     seedQuery: `WITH monthly_flows AS (
   SELECT TO_CHAR(transaction_date, 'YYYY-MM')                                         AS month,
@@ -1157,7 +1159,7 @@ The four-CTE approach:
 
 Outer query: COUNT sessions and MAX duration per customer, ORDER BY \`customer_id\`.
 
-Sessionization is the canonical "gaps and islands" interview question at FAANG, fintech, and product-analytics roles. The four CTEs apply LAG, flag new sessions, take a running sum, and aggregate. The same pattern runs unchanged in PostgreSQL, BigQuery, Redshift, Snowflake, and Spark SQL.`,
+Sessionization is the canonical "gaps and islands" interview question at FAANG, fintech, and product-analytics roles. The four CTEs apply LAG, flag new sessions, take a running sum, and aggregate. The same logic works in BigQuery, Redshift, Snowflake, and Spark SQL; only the date and interval functions change.`,
     hint: "CTE 1: LAG(login_at) OVER (PARTITION BY customer_id ORDER BY login_at). CTE 2: CASE WHEN prev IS NULL OR login_at - prev > INTERVAL '30 minutes' THEN 1 ELSE 0 END. CTE 3: SUM(is_new_session) OVER (...) AS session_id. CTE 4: GROUP BY customer_id, session_id → ROUND(EXTRACT(EPOCH FROM MAX(login_at) - MIN(login_at)) / 60)::INTEGER. Final: COUNT + MAX per customer.",
     seedQuery: `WITH lag_applied AS (
   SELECT customer_id,
@@ -1383,12 +1385,12 @@ SELECT loan_year,
     title: 'Loan Product Acquisition Funnel',
     description: `Product Strategy needs a multi-stage acquisition funnel showing how many LCB customers progress through each stage of the loan product journey. Build a **vertical funnel** with four stages and a conversion percentage:
 
-| stage | customer_count | conversion_pct |
-|---|---|---|
-| All Customers | 20 | 100.0 |
-| Loan Applicants | 15 | 75.0 |
-| Active Loan Holders | 12 | 60.0 |
-| Active Home Loan Holders | 5 | 25.0 |
+| step | stage | customer_count | conversion_pct |
+|---|---|---|---|
+| 1 | All Customers | 20 | 100.0 |
+| 2 | Loan Applicants | 15 | 75.0 |
+| 3 | Active Loan Holders | 12 | 60.0 |
+| 4 | Active Home Loan Holders | 5 | 25.0 |
 
 Use **two CTEs**:
 1. **\`funnel\`**: a \`UNION ALL\` of four scalar aggregate queries, each tagged with an \`ord\` (1–4) and a \`stage\` label — one row per funnel stage. The four stages:
@@ -1398,10 +1400,10 @@ Use **two CTEs**:
    - \`ord=4\`: \`COUNT(DISTINCT l.customer_id) FROM loans l JOIN products p ON l.product_id = p.product_id WHERE l.status = 'Active' AND p.product_name = 'LCB HDB Home Loan'\`. Join to the product by name rather than hard-coding its id: ids differ between environments, names are what the business means.
 2. **\`total\`**: \`SELECT customer_count AS total_customers FROM funnel WHERE ord = 1\` — a scalar CTE for the denominator.
 
-Final SELECT: \`CROSS JOIN funnel f\` with \`total t\`, compute \`ROUND(100.0 * f.customer_count / t.total_customers, 1) AS conversion_pct\`. \`ORDER BY f.customer_count DESC\` — the four counts are distinct (20 → 15 → 12 → 5), so descending count order matches funnel stage order.
+Final SELECT: \`CROSS JOIN funnel f\` with \`total t\`, compute \`ROUND(100.0 * f.customer_count / t.total_customers, 1) AS conversion_pct\`. Return \`f.ord AS step\` as the first column and \`ORDER BY step\`. Order a funnel by its stage number, never by its counts: two stages with equal counts would come out in arbitrary order.
 
 This UNION ALL + CROSS JOIN scalar CTE pattern is the standard SQL funnel in BigQuery, Redshift, and Snowflake product-analytics pipelines at FAANG, digital banks, and MAS-regulated fintechs.`,
-    hint: 'CTE funnel: SELECT 1 AS ord, \'All Customers\' AS stage, COUNT(*) AS customer_count FROM customers UNION ALL SELECT 2, \'Loan Applicants\', COUNT(DISTINCT customer_id) FROM loans UNION ALL ... (stage 3 adds WHERE status=\'Active\'; stage 4 joins products and also filters p.product_name=\'LCB HDB Home Loan\'). CTE total: SELECT customer_count AS total_customers FROM funnel WHERE ord=1. Final: f.stage, f.customer_count, ROUND(100.0 * f.customer_count / t.total_customers, 1) AS conversion_pct FROM funnel f CROSS JOIN total t ORDER BY f.customer_count DESC.',
+    hint: 'CTE funnel: SELECT 1 AS ord, \'All Customers\' AS stage, COUNT(*) AS customer_count FROM customers UNION ALL SELECT 2, \'Loan Applicants\', COUNT(DISTINCT customer_id) FROM loans UNION ALL ... (stage 3 adds WHERE status=\'Active\'; stage 4 joins products and also filters p.product_name=\'LCB HDB Home Loan\'). CTE total: SELECT customer_count AS total_customers FROM funnel WHERE ord=1. Final: f.ord AS step, f.stage, f.customer_count, ROUND(100.0 * f.customer_count / t.total_customers, 1) AS conversion_pct FROM funnel f CROSS JOIN total t ORDER BY step.',
     seedQuery: `WITH funnel AS (
   SELECT 1 AS ord, 'All Customers'        AS stage,
          COUNT(*)                          AS customer_count
@@ -1428,12 +1430,13 @@ total AS (
     FROM funnel
    WHERE ord = 1
 )
-SELECT f.stage,
+SELECT f.ord AS step,
+       f.stage,
        f.customer_count,
        ROUND(100.0 * f.customer_count /       , 1) AS conversion_pct
   FROM funnel f
   CROSS JOIN total t
- ORDER BY f.customer_count DESC`,
+ ORDER BY step`,
     solutionQuery: `WITH funnel AS (
   SELECT 1 AS ord, 'All Customers'        AS stage,
          COUNT(*)                          AS customer_count
@@ -1460,12 +1463,13 @@ total AS (
     FROM funnel
    WHERE ord = 1
 )
-SELECT f.stage,
+SELECT f.ord AS step,
+       f.stage,
        f.customer_count,
        ROUND(100.0 * f.customer_count / t.total_customers, 1) AS conversion_pct
   FROM funnel f
   CROSS JOIN total t
- ORDER BY f.customer_count DESC`,
+ ORDER BY step`,
     epoch: 'Expert',
     difficulty: 4,
   },
@@ -1555,7 +1559,7 @@ SELECT account_id, customer_name, amount, first_salary_date
   {
     id: 74,
     title: 'Active Loan Interest Accrual',
-    description: `The MAS Liquidity Coverage Ratio report requires LCB to quantify total interest outstanding on every active loan as of today (2026-07-06). Using simple-interest accrual — the standard approximation for MAS regulatory reporting — compute how much interest has accumulated on each active loan from its start date to the reference date.
+    description: `The MAS Liquidity Coverage Ratio report requires LCB to quantify the simple interest accrued since origination on every active loan (on the original principal, ignoring repayments) as of today (2026-07-06). Using simple-interest accrual — the standard approximation for MAS regulatory reporting — compute how much interest has accumulated on each active loan from its start date to the reference date.
 
 Formula: accrued_interest = principal × (rate / 100) × days_elapsed / 365
 
@@ -1604,15 +1608,15 @@ The design is a 50/50 split. SRM is tested with a **chi-square goodness-of-fit t
 
 χ² = Σ (actual_n − expected_n)² / expected_n, summed over both groups
 
-With two groups there is 1 degree of freedom. The industry convention is to declare SRM at p < 0.001, which is χ² > 10.83.
+With two groups there is 1 degree of freedom. The industry convention is to declare SRM at p < 0.001, which is χ² > 10.828.
 
 Build a multi-CTE query:
  1. \`counts\` — actual group sizes (GROUP BY ab_test_group)
  2. \`expected\` — each group's expected_n = 0.5 × the grand total, using \`0.5 * SUM(actual_n) OVER ()\` so you don't need a separate totals CTE
  3. \`chi\` — the χ² statistic on every row: \`SUM((actual_n − expected_n) * (actual_n − expected_n) / expected_n) OVER ()\`
 
-Return \`ab_test_group\`, \`actual_n\`, \`expected_n\` (1 dp), \`deviation_pct\` (ROUND(100*(actual−expected)/expected, 1)), \`chi_square\` (2 dp), and \`srm_check\` ('FAIL — SRM detected' when χ² > 10.83, else 'PASS'), ordered by ab_test_group.`,
-    hint: "WITH counts AS (SELECT ab_test_group, COUNT(*) AS actual_n FROM customers GROUP BY ab_test_group), expected AS (SELECT ab_test_group, actual_n, 0.5 * SUM(actual_n) OVER () AS expected_n FROM counts), chi AS (SELECT *, SUM((actual_n - expected_n) * (actual_n - expected_n) / expected_n) OVER () AS chi_square FROM expected). Outer: round the columns and CASE WHEN chi_square > 10.83 THEN 'FAIL — SRM detected' ELSE 'PASS' END AS srm_check.",
+Return \`ab_test_group\`, \`actual_n\`, \`expected_n\` (1 dp), \`deviation_pct\` (ROUND(100*(actual−expected)/expected, 1)), \`chi_square\` (2 dp), and \`srm_check\` ('FAIL — SRM detected' when χ² > 10.828, else 'PASS'), ordered by ab_test_group.`,
+    hint: "WITH counts AS (SELECT ab_test_group, COUNT(*) AS actual_n FROM customers GROUP BY ab_test_group), expected AS (SELECT ab_test_group, actual_n, 0.5 * SUM(actual_n) OVER () AS expected_n FROM counts), chi AS (SELECT *, SUM((actual_n - expected_n) * (actual_n - expected_n) / expected_n) OVER () AS chi_square FROM expected). Outer: round the columns and CASE WHEN chi_square > 10.828 THEN 'FAIL — SRM detected' ELSE 'PASS' END AS srm_check.",
     seedQuery: `WITH counts AS (
   SELECT ab_test_group,
          COUNT(*) AS actual_n
@@ -1668,7 +1672,7 @@ SELECT ab_test_group,
        ROUND(100.0 * (actual_n - expected_n) / expected_n, 1) AS deviation_pct,
        ROUND(chi_square, 2)                                    AS chi_square,
        CASE
-         WHEN chi_square > 10.83 THEN 'FAIL — SRM detected'
+         WHEN chi_square > 10.828 THEN 'FAIL — SRM detected'
          ELSE 'PASS'
        END                                                     AS srm_check
   FROM chi
@@ -1697,7 +1701,7 @@ WITH RECURSIVE months(month) AS (
 \`\`\`
 \`WITH RECURSIVE\` is the standard SQL mechanism for iterative computation. Each step parses the month with \`TO_DATE\`, adds \`INTERVAL '1 month'\`, and formats the result back to YYYY-MM with \`TO_CHAR\`. The \`WHERE\` clause stops the recursion.
 
-In PostgreSQL day to day, the built-in \`generate_series(DATE '2024-01-01', DATE '2024-06-01', INTERVAL '1 month')\` produces the same spine in one call. The recursive CTE is the portable version, and the one to know for dialects without generate_series.
+In PostgreSQL day to day, the built-in \`generate_series(DATE '2024-01-01', DATE '2024-06-01', INTERVAL '1 month')\` produces the same months in one call. It returns timestamps, not 'YYYY-MM' text, so wrap it in TO_CHAR(..., 'YYYY-MM') before joining. The recursive CTE is the portable version, and the one to know for dialects without generate_series.
 
 **Step 2 — Aggregate actual revenue by month**, then LEFT JOIN the spine to it.
 

@@ -144,7 +144,7 @@ Return \`account_id\`, \`customer_id\`, and \`balance\`, ordered by balance desc
     description: `The Collections team needs the names and details of customers with a loan status of \`Default\` for immediate follow-up.
 
 Return \`customer_name\`, \`segment\`, \`principal_amount\`, and \`risk_grade\` for defaulted loans.`,
-    hint: 'JOIN customers to loans on customer_id, filtering WHERE l.status = Default.',
+    hint: 'JOIN customers to loans on customer_id, filtering WHERE l.status = \'Default\'.',
     seedQuery: `SELECT
   FROM customers c
   JOIN loans l ON
@@ -189,7 +189,7 @@ Return \`month\` (as YYYY-MM), \`total_amount\`, and \`transaction_count\`, orde
 Return a single column, \`customer_id\`, listing each such customer once, ordered by customer_id.
 
 UNION stacks two result sets and removes duplicate rows, so a customer with both a loan and an Investment account appears once. UNION ALL keeps duplicates and skips that dedupe work: use it when the two sides cannot overlap. When both sides read the same table, you don't need either: one WHERE with OR or IN does it in a single scan.`,
-    hint: 'First SELECT: customer_id FROM loans. Second SELECT: a.customer_id FROM accounts a JOIN products p ON a.product_id = p.product_id WHERE p.product_type = Investment. Join them with UNION (not UNION ALL), and put one ORDER BY at the very end.',
+    hint: 'First SELECT: customer_id FROM loans. Second SELECT: a.customer_id FROM accounts a JOIN products p ON a.product_id = p.product_id WHERE p.product_type = \'Investment\'. Join them with UNION (not UNION ALL), and put one ORDER BY at the very end.',
     seedQuery: `SELECT
   FROM loans
 UNION
@@ -327,7 +327,7 @@ Order by credit_score descending.`,
     description: `Marketing Analytics needs to know where customers are spending the most on debit transactions per merchant category, to target rewards promotions.
 
 Return \`customer_name\`, \`merchant_category\`, and \`total_spend\` for all Debit transactions, grouped by customer and category, ordered by total_spend descending. Limit 10 rows.`,
-    hint: 'Three-table JOIN (transactions → accounts → customers) filtered by transaction_type = Debit, then GROUP BY customer and category.',
+    hint: 'Three-table JOIN (transactions → accounts → customers) filtered by transaction_type = \'Debit\', then GROUP BY customer and category.',
     seedQuery: `SELECT
   FROM transactions t
   JOIN accounts a  ON

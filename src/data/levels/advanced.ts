@@ -148,7 +148,7 @@ SELECT segment,
     description: `Using a CTE, isolate loans that are in Default or carry a risk grade of D, then return the full customer and loan detail for immediate escalation.
 
 Return \`customer_name\`, \`segment\`, \`principal_amount\`, \`interest_rate\`, \`risk_grade\`, and \`status\`, ordered by principal_amount descending.`,
-    hint: 'Build a WITH at_risk AS (...) CTE joining loans and customers, filtering by status = Default OR risk_grade = D.',
+    hint: 'Build a WITH at_risk AS (...) CTE joining loans and customers, filtering by status = \'Default\' OR risk_grade = \'D\'.',
     seedQuery: `WITH at_risk AS (
   SELECT
     FROM loans l
@@ -403,7 +403,7 @@ Return \`vessel_name\`, \`vessel_type\`, \`flag_state\`, and \`dwt_tonnes\` from
     description: `Operations Control has flagged all shipments currently showing a \`Delayed\` status — the bank needs to assess cargo insurance exposure immediately.
 
 Return \`shipment_id\`, \`vessel_name\`, \`origin_port\`, \`destination_port\`, and \`cargo_value_usd\` for delayed shipments, ordered by \`cargo_value_usd\` descending.`,
-    hint: 'JOIN cargo_shipments to vessels on vessel_id, filter WHERE status = Delayed.',
+    hint: 'JOIN cargo_shipments to vessels on vessel_id, filter WHERE status = \'Delayed\'.',
     seedQuery: `SELECT
   FROM cargo_shipments s
   JOIN vessels v ON
@@ -428,7 +428,7 @@ Return \`shipment_id\`, \`vessel_name\`, \`origin_port\`, \`destination_port\`, 
     description: `Risk Management monitors how much of each customer's active trade finance facilities are drawn down. High utilisation (>85%) signals liquidity pressure.
 
 Using a CTE, aggregate active \`trade_finance_facilities\` per customer. Return \`customer_name\`, \`segment\`, \`facility_count\`, \`total_facility\`, \`total_utilised\`, and \`utilisation_pct\` (1dp), ordered by \`utilisation_pct\` descending.`,
-    hint: 'CTE: SUM facility_amount and utilised_amount per customer_id WHERE status = Active. Outer query: JOIN to customers, compute ROUND(utilised*100.0/facility, 1).',
+    hint: 'CTE: SUM facility_amount and utilised_amount per customer_id WHERE status = \'Active\'. Outer query: JOIN to customers, compute ROUND(utilised*100.0/facility, 1).',
     seedQuery: `WITH facility_summary AS (
   SELECT customer_id,
          COUNT(*)                              AS facility_count,

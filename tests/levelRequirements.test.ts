@@ -85,7 +85,7 @@ describe('level answers meet their task text', () => {
     }
   });
 
-  it('56: revenue_7d_avg_usd averages the departure days within the 7 calendar days ending on the row date', async () => {
+  it('56: revenue_7d_avg_usd is the 7-calendar-day revenue total divided by 7 (no-sailing days count as 0)', async () => {
     const daily = await table(
       "SELECT TO_CHAR(departure_date, 'YYYY-MM-DD') AS d, ROUND(SUM(cargo_value_usd), 0) AS revenue FROM cargo_shipments GROUP BY departure_date"
     );
@@ -95,18 +95,18 @@ describe('level answers meet their task text', () => {
         const age = daysBetween(x.d as string, day);
         return age >= 0 && age <= 6;
       });
-      const mean = window.reduce((s, x) => s + (x.revenue as number), 0) / window.length;
+      const mean = window.reduce((s, x) => s + (x.revenue as number), 0) / 7;
       expect(row.revenue_7d_avg_usd).toBeCloseTo(round(mean, 0), 0);
     }
   });
 
-  it('75: flags SRM by chi-square against a 50/50 split at p < 0.001', async () => {
+  it('75: flags SRM by chi-square against a 50/50 split at p < 0.001 (chi-square > 10.828, 1 df)', async () => {
     const groups = await table('SELECT ab_test_group, COUNT(*) AS n FROM customers GROUP BY ab_test_group');
     const total = groups.reduce((s, g) => s + (g.n as number), 0);
     const chi = groups.reduce((s, g) => s + ((g.n as number) - total / 2) ** 2 / (total / 2), 0);
     for (const row of await solution(75)) {
       expect(row.chi_square).toBeCloseTo(chi, 2);
-      expect(row.srm_check).toBe(chi > 10.83 ? 'FAIL — SRM detected' : 'PASS');
+      expect(row.srm_check).toBe(chi > 10.828 ? 'FAIL — SRM detected' : 'PASS');
     }
   });
 });
