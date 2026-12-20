@@ -132,6 +132,21 @@ const acceptedAlternatives: { id: number; technique: string; query: string }[] =
    )
  ORDER BY c.credit_score DESC`,
   },
+  {
+    id: 54,
+    technique: 'one scalar subquery per KPI',
+    query: `SELECT
+  (SELECT COUNT(*) FROM customers) AS total_customers,
+  (SELECT COUNT(*) FROM accounts WHERE status = 'Active') AS active_accounts,
+  (SELECT ROUND(SUM(balance), 0) FROM accounts WHERE status = 'Active') AS total_deposits_sgd,
+  (SELECT ROUND(SUM(principal_amount), 0) FROM loans WHERE status = 'Active') AS total_loans_sgd,
+  ROUND((SELECT SUM(balance) FROM accounts WHERE status = 'Active')
+      - (SELECT SUM(principal_amount) FROM loans WHERE status = 'Active'), 0) AS net_position_sgd,
+  (SELECT COUNT(*) FROM transactions
+    WHERE transaction_date >= '2024-06-01' AND transaction_date < '2024-07-01') AS june_transactions,
+  (SELECT ROUND(SUM(amount), 0) FROM transactions
+    WHERE merchant_category = 'Salary Credit') AS salary_inflow_sgd`,
+  },
 ];
 
 describe.each(acceptedAlternatives)('level $id accepts the $technique', ({ id, query }) => {
