@@ -1316,40 +1316,59 @@ exports[`level 23 — 'Monthly Transaction Totals' > solution output matches the
 }
 `;
 
-exports[`level 24 — 'Savings and Investment Products' > solution output matches the snapshot 1`] = `
+exports[`level 24 — 'Lending or Investment Customers' > solution output matches the snapshot 1`] = `
 {
   "columns": [
-    "product_name",
-    "product_type",
+    "customer_id",
   ],
   "values": [
     [
-      "LCB CPF Investment Account",
-      "Investment",
+      1,
     ],
     [
-      "LCB SRS Account",
-      "Investment",
+      2,
     ],
     [
-      "LCB Trade Finance",
-      "Investment",
+      3,
     ],
     [
-      "LCB Wealth Management",
-      "Investment",
+      4,
     ],
     [
-      "LCB EasySave Account",
-      "Savings",
+      5,
     ],
     [
-      "LCB Junior Savings",
-      "Savings",
+      6,
     ],
     [
-      "LCB Premier Savings",
-      "Savings",
+      7,
+    ],
+    [
+      8,
+    ],
+    [
+      9,
+    ],
+    [
+      10,
+    ],
+    [
+      11,
+    ],
+    [
+      12,
+    ],
+    [
+      13,
+    ],
+    [
+      14,
+    ],
+    [
+      15,
+    ],
+    [
+      17,
     ],
   ],
 }
