@@ -10,6 +10,7 @@ import { getExpectedShape } from '@/lib/validator';
 import { levels } from '@/data/levels';
 import { epochOf, EPOCH_RANK } from '@/lib/progression';
 import { SCHEMA } from '@/lib/schema';
+import LevelDescription from './LevelDescription';
 
 // Serve Monaco from /public (synced from node_modules by
 // scripts/sync-vendor-assets.mjs) instead of the default jsdelivr CDN.
@@ -449,9 +450,7 @@ export default function SQLPanel({ onQueryRun }: SQLPanelProps) {
       </div>
 
       <div className="px-4 py-3" style={{ borderBottom: '1px solid var(--lcb-border)' }}>
-        <p className="text-xs leading-5" style={{ color: 'var(--lcb-white)', opacity: 0.8, fontFamily: 'var(--font-ibm-plex-mono)', whiteSpace: 'pre-wrap' }}>
-          {level?.description}
-        </p>
+        <LevelDescription text={level?.description ?? ''} />
         {failedAttempts > 0 && hintChunks.length > 0 && (
           <div className="mt-2">
             {hintChunkIdx > 0 && (
