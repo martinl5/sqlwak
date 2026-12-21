@@ -25,7 +25,6 @@ export default function HarbourStatus({ onOpenLevelNavigator }: HarbourStatusPro
       className="flex flex-wrap items-center gap-3 px-3 py-2"
       style={{ background: 'var(--lcb-panel)', border: '1px solid var(--lcb-border)', borderRadius: 6 }}
     >
-      {/* Nav buttons */}
       <div className="flex items-center gap-1">
         <button
           onClick={onOpenLevelNavigator}
@@ -56,7 +55,6 @@ export default function HarbourStatus({ onOpenLevelNavigator }: HarbourStatusPro
 
       <div style={{ width: 1, height: 24, background: 'var(--lcb-border)' }} />
 
-      {/* Level */}
       <div>
         <p className="text-xs uppercase tracking-widest" style={{ color: 'var(--lcb-muted)', fontFamily: 'var(--font-ibm-plex-mono)' }}>Level</p>
         <p className="text-xl font-bold" style={{ fontFamily: 'var(--font-playfair)', color: 'var(--lcb-white)', lineHeight: 1 }}>{currentLevel}</p>
@@ -64,7 +62,6 @@ export default function HarbourStatus({ onOpenLevelNavigator }: HarbourStatusPro
 
       <div style={{ width: 1, height: 24, background: 'var(--lcb-border)' }} />
 
-      {/* Fleet: one Ship per completed Level */}
       <div className="flex items-center gap-2">
         <Ship className="w-4 h-4" style={{ color: EPOCH_COLOR[epoch] }} />
         <div>
@@ -75,7 +72,6 @@ export default function HarbourStatus({ onOpenLevelNavigator }: HarbourStatusPro
 
       <div style={{ width: 1, height: 24, background: 'var(--lcb-border)' }} />
 
-      {/* Epoch */}
       <div
         className="flex-1 px-3 py-1.5"
         style={{ border: `1px solid ${EPOCH_COLOR[epoch]}30`, borderLeft: `2px solid ${EPOCH_COLOR[epoch]}`, background: `${EPOCH_COLOR[epoch]}0d`, borderRadius: 4 }}

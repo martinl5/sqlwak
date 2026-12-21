@@ -39,8 +39,6 @@ export default function LevelUpModal() {
   const { phase, completedLevels, acknowledgeSolve } = useGameStore();
   const [showSolution, setShowSolution] = useState(false);
 
-  // The store banked the Solve at grading; the modal only shows it and hands
-  // the player on to the next Level when closed.
   const solve   = phase.kind === 'solved' ? phase : null;
   const isOpen  = solve !== null;
   const levelId = solve?.levelId ?? 1;
@@ -60,7 +58,7 @@ export default function LevelUpModal() {
   }, [isOpen]);
 
   const handleClose = useCallback(() => {
-    setShowSolution(false); // collapsed again for the next Solve
+    setShowSolution(false);
     acknowledgeSolve();
   }, [acknowledgeSolve]);
 
@@ -76,7 +74,6 @@ export default function LevelUpModal() {
     <AnimatePresence>
       {solve && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          {/* Backdrop */}
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -86,7 +83,6 @@ export default function LevelUpModal() {
             onClick={handleClose}
           />
 
-          {/* Card */}
           <motion.div
             role="dialog"
             aria-modal="true"
@@ -98,9 +94,7 @@ export default function LevelUpModal() {
             className="relative w-full max-w-sm max-h-[90dvh] overflow-y-auto"
             style={{ background: 'var(--lcb-panel)', border: '1px solid var(--lcb-border)', borderRadius: 8, borderTop: '3px solid var(--lcb-gold)' }}
           >
-            {/* Top accent row */}
             <div className="px-6 pt-5 pb-4" style={{ borderBottom: '1px solid var(--lcb-border)' }}>
-              {/* Ship icon */}
               <motion.div
                 initial={{ scale: 0, rotate: -90 }}
                 animate={{ scale: 1, rotate: 0 }}
@@ -132,7 +126,6 @@ export default function LevelUpModal() {
               </motion.h2>
             </div>
 
-            {/* Ship docked badge */}
             <motion.div
               initial={{ opacity: 0, y: 6 }}
               animate={{ opacity: 1, y: 0 }}
@@ -148,7 +141,6 @@ export default function LevelUpModal() {
               </span>
             </motion.div>
 
-            {/* Stats */}
             <motion.div
               initial={{ opacity: 0, y: 6 }}
               animate={{ opacity: 1, y: 0 }}
@@ -170,7 +162,6 @@ export default function LevelUpModal() {
               ))}
             </motion.div>
 
-            {/* Career tier */}
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
@@ -186,7 +177,6 @@ export default function LevelUpModal() {
               </p>
             </motion.div>
 
-            {/* XP earned badge */}
             <motion.div
               initial={{ opacity: 0, scale: 0.75 }}
               animate={{ opacity: 1, scale: 1 }}
@@ -200,7 +190,6 @@ export default function LevelUpModal() {
               </span>
             </motion.div>
 
-            {/* Model answer — compare your approach with the house style */}
             {level && (
               <motion.div
                 initial={{ opacity: 0 }}
@@ -245,7 +234,6 @@ export default function LevelUpModal() {
               </motion.div>
             )}
 
-            {/* Next level hint */}
             {levelId < MAX_LEVEL && (
               <motion.div
                 initial={{ opacity: 0 }}
@@ -263,7 +251,6 @@ export default function LevelUpModal() {
               </motion.div>
             )}
 
-            {/* Continue button */}
             <motion.button
               autoFocus
               initial={{ opacity: 0, y: 6 }}
@@ -282,7 +269,6 @@ export default function LevelUpModal() {
               <ArrowRight className="w-3 h-3" />
             </motion.button>
 
-            {/* Close */}
             <button
               onClick={handleClose}
               aria-label="Close"

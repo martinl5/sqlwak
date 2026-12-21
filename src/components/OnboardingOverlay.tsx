@@ -52,7 +52,6 @@ export default function OnboardingOverlay() {
 
   useEffect(() => {
     if (!hasSeenOnboarding) {
-      // Small delay so the DB loading screen fully fades before overlay appears
       const t = setTimeout(() => setVisible(true), 600);
       return () => clearTimeout(t);
     }
@@ -77,7 +76,6 @@ export default function OnboardingOverlay() {
     <AnimatePresence>
       {visible && (
         <div className="fixed inset-0 z-[60] flex items-center justify-center p-4">
-          {/* Backdrop */}
           <motion.div
             className="absolute inset-0"
             initial={{ opacity: 0 }}
@@ -87,7 +85,6 @@ export default function OnboardingOverlay() {
             onClick={dismiss}
           />
 
-          {/* Card */}
           <motion.div
             key={step}
             initial={{ opacity: 0, y: 28, scale: 0.96 }}
@@ -102,7 +99,6 @@ export default function OnboardingOverlay() {
               boxShadow: '0 0 48px rgba(201,168,76,0.18), 0 8px 32px rgba(0,0,0,0.6)',
             }}
           >
-            {/* Gold top bar */}
             <div
               style={{
                 height: 3,
@@ -111,7 +107,6 @@ export default function OnboardingOverlay() {
               }}
             />
 
-            {/* Step indicator */}
             <div className="flex gap-1.5 justify-center pt-5">
               {STEPS.map((_, i) => (
                 <div
@@ -127,7 +122,6 @@ export default function OnboardingOverlay() {
               ))}
             </div>
 
-            {/* Icon */}
             <div className="flex justify-center mt-5 mb-3">
               <div
                 style={{
@@ -141,7 +135,6 @@ export default function OnboardingOverlay() {
               </div>
             </div>
 
-            {/* Text content */}
             <div className="px-7 pb-2 text-center">
               <h2
                 className="text-xl font-bold mb-3"
@@ -161,7 +154,6 @@ export default function OnboardingOverlay() {
               </p>
             </div>
 
-            {/* Actions */}
             <div className="flex items-center justify-between gap-3 px-7 py-5">
               <button
                 onClick={dismiss}
@@ -198,7 +190,6 @@ export default function OnboardingOverlay() {
               </button>
             </div>
 
-            {/* Step count */}
             <p
               className="text-center pb-4 text-xs"
               style={{ color: 'var(--lcb-border)', fontFamily: 'var(--font-ibm-plex-mono)' }}

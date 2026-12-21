@@ -4,12 +4,8 @@ import { useGameStore } from '@/store/useGameStore';
 import { Table, Database } from 'lucide-react';
 
 export default function DataPreview() {
-  // One feedback for the last Run or Attempt: its message (an error, or why
-  // an Attempt failed) and, when the query ran, its rows.
   const { feedback: { result: queryResult, message } } = useGameStore();
 
-  // Re-mount tbody whenever result shape changes to re-trigger row animations.
-  // Derived from content — no refs or effects needed (React Compiler safe).
   const resultKey = queryResult
     ? `${queryResult.columns.join('|')}:${queryResult.values.length}`
     : 'empty';

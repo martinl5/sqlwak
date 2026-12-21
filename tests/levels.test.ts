@@ -51,7 +51,7 @@ describe.each(levels)('level $id — $title', (level) => {
     try {
       seedResult = await runReadOnlyQuery(db, level.seedQuery);
     } catch {
-      return; // seed scaffold doesn't even parse — that's fine
+      return;
     }
     const orderMatters = level.orderMatters ?? solutionRequiresOrder(level.solutionQuery);
     const orderKeys = orderMatters

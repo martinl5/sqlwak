@@ -38,7 +38,6 @@ async function solveAndContinue(levelId: number) {
   store().acknowledgeSolve();
 }
 
-/** Page reload: in-memory state is lost, then rebuilt from what was persisted. */
 async function reload() {
   const saved = localStorage.getItem(STORAGE_KEY);
   useGameStore.setState(useGameStore.getInitialState(), true);
@@ -213,7 +212,7 @@ describe('navigation', () => {
     store().goToPreviousLevel();
     expect(store().currentLevel).toBe(1);
 
-    store().goToPreviousLevel(); // history exhausted — no-op
+    store().goToPreviousLevel();
     expect(store().currentLevel).toBe(1);
   });
 

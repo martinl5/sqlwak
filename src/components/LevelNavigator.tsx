@@ -35,14 +35,12 @@ export default function LevelNavigator({ isOpen, onClose }: LevelNavigatorProps)
 
   return (
     <div className="fixed inset-0 z-50 flex">
-      {/* Backdrop */}
       <div
         className="absolute inset-0"
         style={{ background: 'rgba(0,0,0,0.6)' }}
         onClick={onClose}
       />
 
-      {/* Drawer */}
       <div
         role="dialog"
         aria-modal="true"
@@ -50,7 +48,6 @@ export default function LevelNavigator({ isOpen, onClose }: LevelNavigatorProps)
         className="absolute right-0 top-0 bottom-0 w-[360px] max-w-[92vw] flex flex-col"
         style={{ background: 'var(--lcb-panel)', borderLeft: '1px solid var(--lcb-border)' }}
       >
-        {/* Header */}
         <div
           className="flex items-center justify-between px-5 py-4"
           style={{ borderBottom: '1px solid var(--lcb-border)', background: 'var(--lcb-panel-2)' }}
@@ -74,7 +71,6 @@ export default function LevelNavigator({ isOpen, onClose }: LevelNavigatorProps)
           </button>
         </div>
 
-        {/* Progress bar */}
         <div className="px-5 py-3" style={{ borderBottom: '1px solid var(--lcb-border)' }}>
           <div className="flex justify-between text-xs mb-1.5" style={{ fontFamily: 'var(--font-ibm-plex-mono)', color: 'var(--lcb-muted)' }}>
             <span>Progress</span>
@@ -88,7 +84,6 @@ export default function LevelNavigator({ isOpen, onClose }: LevelNavigatorProps)
           </div>
         </div>
 
-        {/* Levels grouped by epoch */}
         <div className="flex-1 overflow-y-auto p-4 space-y-5">
           {epochs.map((epoch) => {
             const epochLevels = levels.filter((l) => l.epoch === epoch);

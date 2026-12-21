@@ -1,10 +1,6 @@
 import type { Level } from '@/types';
 
 export const expertLevels: Level[] = [
-  // ============================================================
-  // EXPERT BANKING (Levels 45–54)
-  // Recursive CTEs, Advanced Windows, Multi-CTE Analysis
-  // ============================================================
 
   {
     id: 45,
@@ -406,11 +402,6 @@ Return these columns:
     difficulty: 4,
   },
 
-  // ============================================================
-  // MARITIME TRADE FINANCE EXPERT (Levels 55–63)
-  // Complex analytics: UNION ALL, multi-CTE, advanced window functions
-  // ============================================================
-
   {
     id: 55,
     title: 'Port Throughput Analysis',
@@ -457,11 +448,6 @@ SELECT port,
     epoch: 'Expert',
     difficulty: 4,
   },
-
-  // ============================================================
-  // SENIOR DS PATTERNS (Levels 56–57)
-  // Moving average with explicit window frame; top-N per group
-  // ============================================================
 
   {
     id: 56,
@@ -552,11 +538,6 @@ SELECT cargo_type,
     epoch: 'Expert',
     difficulty: 4,
   },
-
-  // ============================================================
-  // SENIOR DS PATTERNS (Levels 58–59)
-  // A/B test conversion analysis; LAG-based MoM revenue growth
-  // ============================================================
 
   {
     id: 58,
@@ -650,11 +631,6 @@ SELECT month,
     epoch: 'Expert',
     difficulty: 4,
   },
-
-  // ============================================================
-  // SENIOR DS PATTERNS (Levels 60–61)
-  // LEAD look-ahead; window-based median (ROW_NUMBER + COUNT)
-  // ============================================================
 
   {
     id: 60,
@@ -750,11 +726,6 @@ SELECT segment,
     difficulty: 4,
   },
 
-  // ============================================================
-  // SENIOR DS PATTERNS (Levels 62–63)
-  // Conditional aggregation pivot; rolling population std-dev
-  // ============================================================
-
   {
     id: 62,
     title: 'Monthly Payment Channel Mix (Pivot)',
@@ -830,11 +801,6 @@ WINDOW w AS (ORDER BY month ROWS BETWEEN 2 PRECEDING AND CURRENT ROW)
     epoch: 'Expert',
     difficulty: 4,
   },
-
-  // ============================================================
-  // SENIOR DS PATTERNS (Levels 64–65)
-  // NTILE portfolio tranching; running cumulative cash-flow balance
-  // ============================================================
 
   {
     id: 64,
@@ -944,11 +910,6 @@ SELECT month,
     difficulty: 4,
   },
 
-  // ============================================================
-  // ANTI-JOIN PATTERNS (Levels 66–67)
-  // LEFT JOIN … IS NULL; correlated NOT EXISTS
-  // ============================================================
-
   {
     id: 66,
     title: 'Unfinanced Fleet Exposure (Anti-Join)',
@@ -1020,10 +981,6 @@ Prefer \`NOT EXISTS\` over \`NOT IN\` for anti-joins: if the \`NOT IN\` subquery
     epoch: 'Expert',
     difficulty: 4,
   },
-
-  // ============================================================
-  // COHORT RETENTION (Level 68)
-  // ============================================================
 
   {
     id: 68,
@@ -1185,10 +1142,6 @@ SELECT customer_id,
     difficulty: 5,
   },
 
-  // ============================================================
-  // RISK SCORECARD & YoY GROWTH (Levels 70–71)
-  // ============================================================
-
   {
     id: 70,
     title: 'Loan Book Risk Scorecard — Weighted Rate & Running Exposure',
@@ -1325,10 +1278,6 @@ SELECT loan_year,
     epoch: 'Expert',
     difficulty: 4,
   },
-
-  // ============================================================
-  // FUNNEL ANALYSIS & DEDUPLICATION (Levels 72–73)
-  // ============================================================
 
   {
     id: 72,
@@ -1497,7 +1446,6 @@ SELECT account_id, customer_name, amount, first_salary_date
     difficulty: 4,
   },
 
-  // ── Level 74 ── Interest Accrual (date arithmetic) ─────────────────────────
   {
     id: 74,
     title: 'Active Loan Interest Accrual',
@@ -1540,7 +1488,6 @@ ORDER BY accrued_interest_usd DESC`,
     difficulty: 4,
   },
 
-  // ── Level 75 ── A/B Test Sample-Ratio Mismatch ──────────────────────────────
   {
     id: 75,
     title: 'A/B Test Sample-Ratio Mismatch (SRM) Check',
@@ -1613,7 +1560,6 @@ ORDER BY ab_test_group`,
     difficulty: 4,
   },
 
-  // ── Level 76 ── WITH RECURSIVE date spine ──────────────────────────────────
   {
     id: 76,
     title: 'Monthly Revenue Completeness Check (WITH RECURSIVE)',
@@ -1689,7 +1635,6 @@ ORDER BY m.month`,
     difficulty: 4,
   },
 
-  // ── Level 77 ── FIRST_VALUE + LAST_VALUE ────────────────────────────────────
   {
     id: 77,
     title: 'Fleet Voyage Bookends (FIRST_VALUE + LAST_VALUE)',

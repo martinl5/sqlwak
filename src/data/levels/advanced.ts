@@ -309,12 +309,6 @@ Return \`customer_name\`, \`segment\`, and \`credit_score\`, ordered by credit_s
     difficulty: 3,
   },
 
-  // ============================================================
-  // MARITIME TRADE FINANCE INTRO (Levels 41–44)
-  // New tables: vessels, cargo_shipments, trade_finance_facilities
-  // Introductory difficulty before Expert-tier maritime analytics
-  // ============================================================
-
   {
     id: 41,
     title: 'LCB Fleet Registry',

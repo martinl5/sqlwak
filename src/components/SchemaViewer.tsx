@@ -176,7 +176,6 @@ export default function SchemaViewer() {
       className="h-full flex flex-col overflow-hidden fade-in-up"
       style={{ background: 'var(--lcb-panel)', border: '1px solid var(--lcb-border)', borderRadius: 6 }}
     >
-      {/* Header */}
       <div className="px-3 py-3" style={{ borderBottom: '1px solid var(--lcb-border)', background: 'var(--lcb-panel-2)' }}>
         <div className="flex items-center gap-2 mb-2 lcb-header">
           <Database className="w-3.5 h-3.5" style={{ color: 'var(--lcb-gold)' }} />
@@ -204,7 +203,6 @@ export default function SchemaViewer() {
         </div>
       </div>
 
-      {/* Tables */}
       <div className="flex-1 overflow-auto p-2">
         {filtered.map(([tableName, info]) => (
           <div key={tableName} className="mb-1">
@@ -297,7 +295,6 @@ export default function SchemaViewer() {
         </ul>
       </details>
 
-      {/* Footer */}
       <div
         className="px-3 py-2 text-xs"
         style={{ borderTop: '1px solid var(--lcb-border)', color: 'var(--lcb-muted)', fontFamily: 'var(--font-ibm-plex-mono)', background: 'var(--lcb-panel-2)' }}

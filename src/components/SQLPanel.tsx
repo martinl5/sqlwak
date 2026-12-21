@@ -3,6 +3,7 @@
 import { useState, useCallback, useRef, useEffect, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import Editor, { Monaco, loader } from '@monaco-editor/react';
+import type { editor, languages, Position } from 'monaco-editor';
 import { Play, Lightbulb, X, Anchor, Check, HelpCircle, Compass } from 'lucide-react';
 import { useGameStore, type Feedback } from '@/store/useGameStore';
 import { getExpectedShape } from '@/lib/validator';
@@ -10,11 +11,10 @@ import { levels } from '@/data/levels';
 import { epochOf, EPOCH_RANK } from '@/lib/progression';
 
 // Serve Monaco from /public (synced from node_modules by
-// scripts/sync-vendor-assets.mjs) instead of the default jsdelivr CDN — the
-// editor is the product, so it must not depend on a third party being up.
+// scripts/sync-vendor-assets.mjs) instead of the default jsdelivr CDN.
+// The editor is the product, so it must not depend on a third party being up.
 loader.config({ paths: { vs: '/vendor/monaco/vs' } });
 
-// LCB schema for SQL auto-complete — registered once per page load.
 let lcbCompletionsRegistered = false;
 const LCB_SCHEMA: Record<string, string[]> = {
   customers:                ['customer_id', 'customer_name', 'segment', 'credit_score', 'join_date', 'email', 'ab_test_group'],
@@ -39,13 +39,11 @@ const SQL_SNIPPETS = [
   { label: 'LIMIT',    insert: '\nLIMIT '   },
 ];
 
-// Schema-aware SQL completions, registered once per page load.
 function registerLcbCompletions(monaco: Monaco) {
   if (!lcbCompletionsRegistered) {
     lcbCompletionsRegistered = true;
     monaco.languages.registerCompletionItemProvider('sql', {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      provideCompletionItems(model: any, position: any) {
+      provideCompletionItems(model: editor.ITextModel, position: Position) {
         const word = model.getWordUntilPosition(position);
         const range = {
           startLineNumber: position.lineNumber,
@@ -53,8 +51,7 @@ function registerLcbCompletions(monaco: Monaco) {
           startColumn:     word.startColumn,
           endColumn:       word.endColumn,
         };
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        const suggestions: any[] = [
+        const suggestions: languages.CompletionItem[] = [
           ...Object.keys(LCB_SCHEMA).map(tbl => ({
             label:      tbl,
             kind:       monaco.languages.CompletionItemKind.Class,
@@ -79,11 +76,9 @@ function registerLcbCompletions(monaco: Monaco) {
 }
 
 interface SQLPanelProps {
-  /** Called whenever a query produced output (or an error) worth looking at. */
   onQueryRun?: () => void;
 }
 
-/** Split a hint string into up to 3 progressive reveal chunks. */
 function splitHint(hint: string): string[] {
   const raw = hint.split('. ');
   const parts = raw.map((p, i) => (i < raw.length - 1 ? p + '.' : p));
@@ -130,7 +125,7 @@ export default function SQLPanel({ onQueryRun }: SQLPanelProps) {
   const toggleShortcuts = useCallback(() => {
     setShortcutsBox((box) => (box ? null : shortcutsBoxBelow(shortcutsButtonRef.current)));
   }, []);
-  const editorRef                   = useRef<unknown>(null);
+  const editorRef                   = useRef<editor.IStandaloneCodeEditor | null>(null);
   const monacoRef                   = useRef<Monaco | null>(null);
   // Monaco swallows ⌘↵/Ctrl↵ before they reach the window listener, so the
   // editor needs its own keybindings; routed through a ref to stay current.
@@ -138,21 +133,17 @@ export default function SQLPanel({ onQueryRun }: SQLPanelProps) {
 
   const { currentLevel, phase, feedback, failedAttempts, run, submit } = useGameStore();
   const isRunning = phase.kind === 'running';
-  // The toast is the editor's view of the feedback; dismissing it leaves the
-  // Results panel's copy in place.
   const [dismissedFeedback, setDismissedFeedback] = useState<Feedback | null>(null);
   const toastMessage = feedback !== dismissedFeedback ? feedback.message : null;
 
   const level = levels.find((l) => l.id === currentLevel);
 
-  // ⌘ on Mac, Ctrl everywhere else — shown on the buttons.
   const modKey = useSyncExternalStore(
     subscribeNever,
     () => (/Mac|iP(hone|ad|od)/.test(navigator.platform) ? '⌘' : 'Ctrl'),
     () => '⌘',
   );
 
-  // ? key toggles the shortcuts panel (ignored when editor textarea has focus).
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
       if ((e.target as HTMLElement).tagName === 'TEXTAREA') return;
@@ -186,19 +177,19 @@ export default function SQLPanel({ onQueryRun }: SQLPanelProps) {
     () => false,
   );
 
-  const handleEditorMount = (editor: unknown, monaco: Monaco) => {
-    editorRef.current  = editor;
+  const handleEditorMount = (mountedEditor: editor.IStandaloneCodeEditor, monaco: Monaco) => {
+    editorRef.current  = mountedEditor;
     monacoRef.current  = monaco;
 
     monaco.editor.defineTheme('lcb-terminal', {
       base: 'vs-dark',
       inherit: true,
       rules: [
-        { token: 'keyword',  foreground: 'c9a84c', fontStyle: 'bold' }, // gold
-        { token: 'string',   foreground: '4ade80' },                     // green
-        { token: 'number',   foreground: 'f87171' },                     // red
+        { token: 'keyword',  foreground: 'c9a84c', fontStyle: 'bold' },
+        { token: 'string',   foreground: '4ade80' },
+        { token: 'number',   foreground: 'f87171' },
         { token: 'comment',  foreground: '4b5563', fontStyle: 'italic' },
-        { token: 'operator', foreground: '93c5fd' },                     // blue
+        { token: 'operator', foreground: '93c5fd' },
       ],
       colors: {
         'editor.background':              '#0a1117',
@@ -212,46 +203,34 @@ export default function SQLPanel({ onQueryRun }: SQLPanelProps) {
     });
     monaco.editor.setTheme('lcb-terminal');
 
-    const ed = editor as {
-      focus?: () => void;
-      addCommand?: (keybinding: number, handler: () => void) => void;
-    };
-    ed.addCommand?.(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter, () => handlersRef.current.run());
-    ed.addCommand?.(
+    mountedEditor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter, () => handlersRef.current.run());
+    mountedEditor.addCommand(
       monaco.KeyMod.CtrlCmd | monaco.KeyMod.Shift | monaco.KeyCode.Enter,
       () => handlersRef.current.submit()
     );
 
     registerLcbCompletions(monaco);
 
-    ed.focus?.();
+    mountedEditor.focus();
   };
 
   const handleSnippetClick = useCallback((insert: string) => {
-    const editor = editorRef.current as {
-      executeEdits?: (src: string, edits: unknown[]) => void;
-      getPosition?: () => { lineNumber: number; column: number };
-    } | null;
+    const editor = editorRef.current;
     if (!editor) return;
-    const pos = editor.getPosition?.();
+    const pos = editor.getPosition();
     if (pos) {
-      editor.executeEdits?.('snippets', [{
+      editor.executeEdits('snippets', [{
         range: { startLineNumber: pos.lineNumber, startColumn: pos.column, endLineNumber: pos.lineNumber, endColumn: pos.column },
         text: insert,
       }]);
     }
   }, []);
 
-  // The editor model is the source of truth: React's onChange state can lag
-  // a fast type-then-⌘↵ by a beat, which would silently run stale SQL.
   const getEditorText = useCallback(() => {
-    const ed = editorRef.current as { getValue?: () => string } | null;
-    return ed?.getValue?.() ?? query;
+    // Monaco's model is the source of truth: React state can lag a fast type-then-run by a beat.
+    return editorRef.current?.getValue() ?? query;
   }, [query]);
 
-  // Run is free exploration; Submit is an Attempt graded against the Level.
-  // The store ignores both while a Run or Attempt is in flight or a Solve
-  // awaits acknowledgement.
   const handleRun = useCallback(async () => {
     await run(getEditorText());
     onQueryRun?.();
@@ -277,14 +256,12 @@ export default function SQLPanel({ onQueryRun }: SQLPanelProps) {
     return () => window.removeEventListener('keydown', onKey);
   }, [handleRun, handleSubmit]);
 
-  // Auto-dismiss the toast after 7s
   useEffect(() => {
     if (!feedback.message) return;
     const timer = setTimeout(() => setDismissedFeedback(feedback), 7000);
     return () => clearTimeout(timer);
   }, [feedback]);
 
-  // A new Level starts from its seed query with the hint folded away.
   const [seededLevel, setSeededLevel] = useState<number | null>(null);
   if (seededLevel !== currentLevel) {
     setSeededLevel(currentLevel);
@@ -293,13 +270,11 @@ export default function SQLPanel({ onQueryRun }: SQLPanelProps) {
   }
 
   useEffect(() => {
-    const editor = editorRef.current as { focus?: () => void } | null;
-    if (editor?.focus) setTimeout(() => editor.focus?.(), 50);
+    const editor = editorRef.current;
+    if (editor) setTimeout(() => editor.focus(), 50);
   }, [currentLevel]);
 
   const epoch = epochOf(currentLevel);
-  // Escalating disclosure: after three failed attempts, reveal the expected
-  // result's shape (columns + row count) without revealing its values.
   const [shapeFor, setShapeFor] = useState<{
     solution: string;
     shape: { columns: string[]; rows: number } | null;
@@ -323,7 +298,6 @@ export default function SQLPanel({ onQueryRun }: SQLPanelProps) {
       className="h-full flex flex-col overflow-hidden fade-in-up"
       style={{ background: 'var(--lcb-panel)', border: '1px solid var(--lcb-border)', borderRadius: 6 }}
     >
-      {/* ── Panel header ────────────────────────────────────────────────── */}
       <div
         className="flex items-center justify-between gap-2 px-4 py-3"
         style={{ borderBottom: '1px solid var(--lcb-border)', background: 'var(--lcb-panel-2)' }}
@@ -349,7 +323,6 @@ export default function SQLPanel({ onQueryRun }: SQLPanelProps) {
             </div>
           )}
 
-          {/* ── Keyboard Shortcuts Help ───────────────────────────── */}
           <div className="relative">
             <button
               ref={shortcutsButtonRef}
@@ -486,7 +459,6 @@ export default function SQLPanel({ onQueryRun }: SQLPanelProps) {
         </div>
       </div>
 
-      {/* ── Level description ────────────────────────────────────────────── */}
       <div className="px-4 py-3" style={{ borderBottom: '1px solid var(--lcb-border)' }}>
         <p className="text-xs leading-5" style={{ color: 'var(--lcb-white)', opacity: 0.8, fontFamily: 'var(--font-ibm-plex-mono)', whiteSpace: 'pre-wrap' }}>
           {level?.description}
@@ -553,7 +525,6 @@ export default function SQLPanel({ onQueryRun }: SQLPanelProps) {
         )}
       </div>
 
-      {/* ── Quick snippets ───────────────────────────────────────────────── */}
       <div
         className="flex flex-wrap gap-1 px-3 py-2"
         style={{ borderBottom: '1px solid var(--lcb-border)', background: 'rgba(255,255,255,0.01)' }}
@@ -569,7 +540,6 @@ export default function SQLPanel({ onQueryRun }: SQLPanelProps) {
         ))}
       </div>
 
-      {/* ── Monaco Editor ────────────────────────────────────────────────── */}
       <div className="flex-1 min-h-0">
         <Editor
           height="100%"
@@ -593,7 +563,6 @@ export default function SQLPanel({ onQueryRun }: SQLPanelProps) {
         />
       </div>
 
-      {/* ── Harbour Master Report toast ──────────────────────────────────── */}
       {toastMessage && (
         <div
           className="harbour-toast mx-3 mb-3"

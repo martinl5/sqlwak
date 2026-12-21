@@ -1,9 +1,6 @@
 import { levels } from '@/data/levels';
 import type { Epoch } from '@/types';
 
-// Single source of truth for level progression. Everything here derives from
-// the level data itself so adding a level never requires touching the UI.
-
 export const MAX_LEVEL = levels[levels.length - 1].id;
 
 const epochByLevel = new Map<number, Epoch>(levels.map((l) => [l.id, l.epoch]));
@@ -41,7 +38,6 @@ export function shipFor(levelId: number): { species: string; color: string; size
   return SHIP_BY_EPOCH[epochOf(levelId)];
 }
 
-/** Contiguous level ranges per epoch, in play order. */
 export const EPOCH_RANGES: { name: Epoch; min: number; max: number }[] = levels.reduce(
   (ranges, level) => {
     const last = ranges[ranges.length - 1];
@@ -55,17 +51,10 @@ export const EPOCH_RANGES: { name: Epoch; min: number; max: number }[] = levels.
   [] as { name: Epoch; min: number; max: number }[]
 );
 
-/** Level ids that begin a new epoch (used for divider markers). */
 export const EPOCH_STARTS = new Set(EPOCH_RANGES.slice(1).map((r) => r.min));
 
-/** Total XP available across every level (replays never award XP). */
 export const TOTAL_XP = levels.reduce((sum, l) => sum + xpFor(l.id), 0);
 
-/**
- * Header career ladder. Each epoch's rank is reached by banking the XP of
- * all epochs before it, so — unlike a hardcoded table — every rank is
- * genuinely attainable within the game's total XP budget.
- */
 export const RANK_LADDER: { name: string; minXp: number }[] = (() => {
   let cumulative = 0;
   const ladder: { name: string; minXp: number }[] = [];
@@ -81,7 +70,6 @@ export const RANK_LADDER: { name: string; minXp: number }[] = (() => {
 interface RankInfo {
   name: string;
   nextName: string | null;
-  /** 0–1 progress towards the next rank (1 at the top rank). */
   progress: number;
   xpToNext: number;
 }

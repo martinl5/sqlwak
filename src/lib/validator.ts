@@ -9,7 +9,6 @@ interface ValidationResult {
 }
 
 interface ValidateOptions {
-  /** Overrides the ORDER BY inference; see solutionRequiresOrder. */
   orderMatters?: boolean;
 }
 
@@ -55,10 +54,6 @@ export async function validateQuery(
   return { success: false, message: failure, userResult, expectedResult };
 }
 
-/**
- * Shape of a level's expected result (columns and row count) for escalating
- * hints — reveals structure without revealing values.
- */
 export async function getExpectedShape(
   solutionQuery: string
 ): Promise<{ columns: string[]; rows: number } | null> {
@@ -116,7 +111,6 @@ export function extractOrderKeyIndices(
       indices.push(idx);
       continue;
     }
-    // Strip a table/alias qualifier so e.g. `c.segment` matches `segment`.
     const name = term.includes('.') ? term.slice(term.lastIndexOf('.') + 1) : term;
     if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(name)) return null;
     const idx = columns.findIndex((c) => c.toLowerCase() === name.toLowerCase());
@@ -132,7 +126,7 @@ export function extractOrderKeyIndices(
  * When orderMatters is false, rows are compared as a multiset so any row
  * order is accepted. When orderMatters is true and orderKeys (column indices
  * of the solution's ORDER BY terms) are given, rows that tie on those keys
- * are compared as a multiset — an ORDER BY only constrains relative order
+ * are compared as a multiset. An ORDER BY only constrains relative order
  * between rows with different key values, so any tie order is correct.
  */
 export function compareResults(
@@ -145,8 +139,6 @@ export function compareResults(
     return `Expected ${expected.columns.length} column(s) (${expected.columns.join(', ')}) but your query returned ${user.columns.length} (${user.columns.join(', ') || 'none'}).`;
   }
 
-  // SQL identifiers are case-insensitive, so accept any casing of the
-  // expected column names/aliases.
   for (let i = 0; i < user.columns.length; i++) {
     if (user.columns[i].toLowerCase() !== expected.columns[i].toLowerCase()) {
       return `Column ${i + 1} should be named \`${expected.columns[i]}\` but your query returned \`${user.columns[i]}\`. Check your column order and aliases (AS).`;
@@ -158,8 +150,6 @@ export function compareResults(
   }
 
   if (orderMatters && orderKeys && orderKeys.length > 0) {
-    // Within each run of expected rows tied on the ORDER BY keys, accept the
-    // user's rows in any order by comparing both slices canonically sorted.
     let start = 0;
     while (start < expected.values.length) {
       let end = start + 1;
@@ -203,7 +193,6 @@ function firstDifference(
   return null;
 }
 
-/** Canonical row ordering for order-insensitive comparison. */
 function sortedForComparison(rows: unknown[][]): unknown[][] {
   return [...rows].sort((a, b) => {
     const ka = rowKey(a);
@@ -216,7 +205,6 @@ function rowKey(row: unknown[]): string {
   return row
     .map((v) => {
       if (v === null || v === undefined) return '\u0000null';
-      // Fixed precision so float noise doesn't change the sort key.
       if (typeof v === 'number') return `n:${v.toFixed(6)}`;
       return `s:${String(v)}`;
     })
@@ -227,8 +215,6 @@ export function valuesEqual(a: unknown, b: unknown): boolean {
   if (a === b) return true;
   if (a === null || b === null || a === undefined || b === undefined) return false;
   if (typeof a === 'number' && typeof b === 'number') {
-    // Relative tolerance: absorbs float arithmetic noise without letting
-    // large monetary aggregates drift (an absolute epsilon would).
     const scale = Math.max(Math.abs(a), Math.abs(b));
     return Math.abs(a - b) <= Math.max(1e-9, scale * 1e-9);
   }

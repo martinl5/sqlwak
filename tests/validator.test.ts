@@ -81,7 +81,6 @@ describe('compareResults', () => {
 });
 
 describe('compareResults with ORDER BY tie groups', () => {
-  // ORDER BY cnt DESC: 'Ann'/'Bob' tie on cnt, 'Cy' does not.
   const expected = result(['name', 'cnt'], [['Bob', 2], ['Ann', 2], ['Cy', 1]]);
 
   it('accepts any order among rows tied on the ORDER BY keys', () => {

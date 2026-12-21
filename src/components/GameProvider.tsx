@@ -34,12 +34,9 @@ export default function GameProvider() {
   const rightPanelRef = useRef<HTMLDivElement>(null);
   const { currentLevel, totalXp, solveStreak } = useGameStore();
 
-  // Career-rank ladder derived from the level data (see progression.ts),
-  // so every rank up to Managing Director is actually reachable.
   const rank = rankInfo(totalXp);
 
-  // Detect rank promotions and surface the banner. State is adjusted during
-  // render (not in an effect) per https://react.dev/learn/you-might-not-need-an-effect
+  // Adjusted during render, not in an effect (react-hooks/set-state-in-effect).
   if (prevRank !== rank.name) {
     if (prevRank !== null) {
       setPromotionRank(rank.name);
@@ -53,8 +50,6 @@ export default function GameProvider() {
       .catch((err) => setDbError(err instanceof Error ? err.message : 'Failed to initialise database'));
   }, []);
 
-  // Whenever a query runs, surface its output: switch the right panel to the
-  // Results tab and, on stacked (mobile) layouts, bring it into view.
   const handleQueryRun = useCallback(() => {
     setActiveRightTab('data');
     if (window.innerWidth < 1024) {
@@ -69,7 +64,6 @@ export default function GameProvider() {
     return () => window.removeEventListener('resize', onResize);
   }, []);
 
-  // ── Error state ────────────────────────────────────────────────────────────
   if (dbError) {
     return (
       <div className="fixed inset-0 flex items-center justify-center" style={{ background: 'var(--lcb-black)' }}>
@@ -91,12 +85,10 @@ export default function GameProvider() {
     );
   }
 
-  // ── Loading state ──────────────────────────────────────────────────────────
   if (!isDbReady) {
     const SPOKE_ANGLES = [0, 45, 90, 135, 180, 225, 270, 315];
     return (
       <div className="fixed inset-0 flex flex-col items-center justify-center gap-6" style={{ background: 'var(--lcb-black)' }}>
-        {/* Ship-wheel spinner */}
         <svg
           width="60"
           height="60"
@@ -105,9 +97,7 @@ export default function GameProvider() {
           style={{ animation: 'spinWheel 3s linear infinite', flexShrink: 0 }}
           aria-hidden="true"
         >
-          {/* Outer rim */}
           <circle cx="28" cy="28" r="24" stroke="var(--lcb-gold)" strokeWidth="2" opacity="0.55" />
-          {/* 8 spokes hub→rim */}
           {SPOKE_ANGLES.map((deg) => {
             const rad = (deg * Math.PI) / 180;
             return (
@@ -123,7 +113,6 @@ export default function GameProvider() {
               />
             );
           })}
-          {/* Handle knobs at spoke tips */}
           {SPOKE_ANGLES.map((deg) => {
             const rad = (deg * Math.PI) / 180;
             return (
@@ -136,7 +125,6 @@ export default function GameProvider() {
               />
             );
           })}
-          {/* Hub */}
           <circle cx="28" cy="28" r="5.5" stroke="var(--lcb-gold)" strokeWidth="1.5" fill="rgba(201,168,76,0.15)" />
           <circle cx="28" cy="28" r="2" fill="var(--lcb-gold)" />
         </svg>
@@ -161,7 +149,6 @@ export default function GameProvider() {
 
   return (
     <div className="fixed inset-0 overflow-hidden flex flex-col">
-      {/* ── LCB Brand Header ──────────────────────────────────────────────── */}
       <div style={{ background: 'var(--lcb-gold)', height: 3, flexShrink: 0 }} />
       <div
         className="flex items-center justify-between px-5 py-2"
@@ -183,7 +170,6 @@ export default function GameProvider() {
         <div className="flex items-center gap-4 text-xs" style={{ color: 'var(--lcb-muted)', fontFamily: 'var(--font-ibm-plex-mono)' }}>
           <span>LEVEL <span style={{ color: 'var(--lcb-gold)' }}>{currentLevel}</span> / {MAX_LEVEL}</span>
 
-          {/* Rank + XP progress bar */}
           <div className="hidden md:flex items-center gap-1.5" title={rank.xpToNext > 0 ? `${rank.xpToNext} XP to ${rank.nextName}` : 'Top rank reached'}>
             <span style={{ color: 'var(--lcb-muted)' }}>{rank.name}</span>
             <span style={{ color: 'var(--lcb-gold)' }}>{totalXp}</span>
@@ -202,7 +188,6 @@ export default function GameProvider() {
             )}
           </div>
 
-          {/* Solve streak */}
           {solveStreak > 0 && (
             <div
               className="flex items-center gap-1 px-1.5 py-0.5"
@@ -225,7 +210,6 @@ export default function GameProvider() {
         </div>
       </div>
 
-      {/* ── Epoch Breadcrumb Strip ───────────────────────────────────────── */}
       {(() => {
         const epochs = EPOCH_RANGES;
         return (
@@ -266,30 +250,23 @@ export default function GameProvider() {
         );
       })()}
 
-      {/* ── Level Progress Map ───────────────────────────────────────────── */}
       <LevelProgressMap />
 
-      {/* ── Main content area ─────────────────────────────────────────────── */}
       <div className="relative flex-1 min-h-0 overflow-hidden">
-        {/* Background harbour canvas */}
         {dimensions.width > 0 && dimensions.height > 0 && (
           <HarbourCanvas width={dimensions.width} height={dimensions.height} />
         )}
 
-        {/* UI overlay */}
         <div className="relative z-10 h-full flex flex-col lg:flex-row overflow-y-auto lg:overflow-hidden">
-          {/* Left: SQL Editor — grows to fill when right panel is collapsed */}
           <div className="w-full lg:flex-1 min-w-0 h-[75dvh] lg:h-full p-3 lg:pr-2">
             <SQLPanel onQueryRun={handleQueryRun} />
           </div>
 
-          {/* Right: Schema / Results + status — collapsible on desktop */}
           <div
             ref={rightPanelRef}
             className={`w-full h-[75dvh] lg:h-full flex-shrink-0 flex flex-col gap-2 transition-all duration-200 ease-in-out${isPanelCollapsed ? ' lg:w-10 p-1.5 lg:p-1.5' : ' lg:w-[420px] p-3 lg:pl-2'}`}
           >
             {isPanelCollapsed ? (
-              /* ── Collapsed rail (desktop only) ──────────────────────── */
               <div className="hidden lg:flex flex-col items-center gap-3 pt-1">
                 <button
                   onClick={() => setIsPanelCollapsed(false)}
@@ -319,7 +296,6 @@ export default function GameProvider() {
               </div>
             ) : (
               <>
-                {/* Tab bar */}
                 <div
                   className="flex items-center"
                   style={{ background: 'var(--lcb-panel)', border: '1px solid var(--lcb-border)', borderRadius: 6 }}
@@ -340,7 +316,6 @@ export default function GameProvider() {
                       {tab === 'schema' ? 'Schema' : 'Results'}
                     </button>
                   ))}
-                  {/* Desktop collapse toggle */}
                   <button
                     onClick={() => setIsPanelCollapsed(true)}
                     aria-label="Collapse panel"
@@ -357,12 +332,10 @@ export default function GameProvider() {
                   </button>
                 </div>
 
-                {/* Tab content */}
                 <div className="flex-1 min-h-0">
                   {activeRightTab === 'schema' ? <SchemaViewer /> : <DataPreview />}
                 </div>
 
-                {/* Harbour status bar */}
                 <HarbourStatus onOpenLevelNavigator={() => setShowLevelNavigator(true)} />
               </>
             )}
