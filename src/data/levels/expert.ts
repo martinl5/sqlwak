@@ -1440,29 +1440,11 @@ Return:
 
 **Pattern: ROW_NUMBER deduplication**
 
-Use a single CTE \`ranked\`:
-\`\`\`sql
-WITH ranked AS (
-  SELECT t.account_id, c.customer_name, t.amount,
-         t.transaction_date AS first_salary_date,
-         ROW_NUMBER() OVER (
-           PARTITION BY t.account_id
-           ORDER BY t.transaction_date, t.transaction_id
-         ) AS rn
-    FROM transactions t
-    JOIN accounts  a ON t.account_id  = a.account_id
-    JOIN customers c ON a.customer_id = c.customer_id
-   WHERE t.merchant_category = 'Salary Credit'
-)
-SELECT account_id, customer_name, amount, first_salary_date
-  FROM ranked
- WHERE rn = 1
- ORDER BY first_salary_date
-\`\`\`
+Number each account's salary credits from earliest to latest with \`ROW_NUMBER()\`, then keep only the first one per account. Do this in a single CTE named \`ranked\` and filter it in the outer query.
 
-\`PARTITION BY account_id ORDER BY transaction_date, transaction_id\` assigns \`rn = 1\` to the earliest salary transaction per account. \`WHERE rn = 1\` in the outer query selects exactly one row per account — the dedup step. The transaction_id tie-breaker matters: if two salary credits landed on the same first day, ordering by date alone would pick one arbitrarily, and reruns could disagree.
+Break ties on a unique column such as the transaction id. If two salary credits landed on the same first day, ordering by date alone would pick one arbitrarily, and reruns could disagree.
 
-In PostgreSQL, \`SELECT DISTINCT ON (t.account_id) ... ORDER BY t.account_id, t.transaction_date, t.transaction_id\` does the same dedup without the subquery; ROW_NUMBER is the portable form.
+In PostgreSQL, \`DISTINCT ON\` does the same dedup without the subquery; ROW_NUMBER is the portable form.
 
 This ROW_NUMBER PARTITION BY pattern is the universal deduplication and **latest/earliest record per group** technique used across every SQL dialect (BigQuery, Redshift, Snowflake, Spark SQL, PostgreSQL) in ETL pipelines, slowly-changing dimension snapshots, and data-quality remediations at FAANG, hedge funds, and GIC.`,
     hint: 'CTE ranked: SELECT t.account_id, c.customer_name, t.amount, t.transaction_date AS first_salary_date, ROW_NUMBER() OVER (PARTITION BY t.account_id ORDER BY t.transaction_date, t.transaction_id) AS rn FROM transactions t JOIN accounts a ON t.account_id=a.account_id JOIN customers c ON a.customer_id=c.customer_id WHERE t.merchant_category=\'Salary Credit\'. Outer: SELECT account_id, customer_name, amount, first_salary_date FROM ranked WHERE rn=1 ORDER BY first_salary_date.',
@@ -1639,19 +1621,9 @@ SELECT ab_test_group,
 
 The standard SQL technique is a **date spine**: a recursive CTE that generates every month in the range, then LEFT JOINs the actual data so zero-activity months show up explicitly.
 
-**Step 1 — Generate the date spine:**
-\`\`\`sql
-WITH RECURSIVE months(month) AS (
-  SELECT '2024-01'
-  UNION ALL
-  SELECT TO_CHAR(TO_DATE(month, 'YYYY-MM') + INTERVAL '1 month', 'YYYY-MM')
-  FROM months
-  WHERE month < '2024-06'
-)
-\`\`\`
-\`WITH RECURSIVE\` is the standard SQL mechanism for iterative computation. Each step parses the month with \`TO_DATE\`, adds \`INTERVAL '1 month'\`, and formats the result back to YYYY-MM with \`TO_CHAR\`. The \`WHERE\` clause stops the recursion.
+**Step 1 — Generate the date spine:** a \`WITH RECURSIVE\` CTE that starts at 2024-01 and adds one month per step until it reaches 2024-06. Work in 'YYYY-MM' text: parse each month with \`TO_DATE\`, add an interval, and format it back with \`TO_CHAR\`. The \`WHERE\` clause on the recursive step is what stops the recursion.
 
-In PostgreSQL day to day, the built-in \`generate_series(DATE '2024-01-01', DATE '2024-06-01', INTERVAL '1 month')\` produces the same months in one call. It returns timestamps, not 'YYYY-MM' text, so wrap it in TO_CHAR(..., 'YYYY-MM') before joining. The recursive CTE is the portable version, and the one to know for dialects without generate_series.
+In PostgreSQL day to day, \`generate_series\` produces the same months in one call. It returns timestamps, not 'YYYY-MM' text, so wrap it in TO_CHAR before joining. The recursive CTE is the portable version, and the one to know for dialects without generate_series.
 
 **Step 2 — Aggregate actual revenue by month**, then LEFT JOIN the spine to it.
 
@@ -1717,15 +1689,7 @@ ORDER BY m.month`,
 Use \`FIRST_VALUE\` and \`LAST_VALUE\` window functions partitioned by vessel, combined with a \`ROW_NUMBER\` dedup to return exactly one row per vessel.
 
 **Critical gotcha — LAST_VALUE and window frames:**
-With an ORDER BY, the *default* frame is \`RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW\`: it ends at the current row (and its ties), so \`LAST_VALUE\` returns the current row's value, not the partition's last. You must specify an explicit frame:
-\`\`\`sql
-LAST_VALUE(s.origin_port) OVER (
-  PARTITION BY v.vessel_id ORDER BY s.departure_date, s.shipment_id
-  ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING
-)
-\`\`\`
-
-Simpler alternative: \`FIRST_VALUE(s.origin_port) OVER (PARTITION BY v.vessel_id ORDER BY s.departure_date DESC, s.shipment_id DESC)\` gives the last port with the default frame.
+With an ORDER BY, the *default* frame is \`RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW\`: it ends at the current row (and its ties), so \`LAST_VALUE\` returns the current row's value, not the partition's last. You must specify an explicit frame that runs to the end of the partition, or order the other way round and take \`FIRST_VALUE\` instead.
 
 Add shipment_id after departure_date in every window's ORDER BY. If a vessel had two departures on the same date, the "first" and "last" would otherwise be arbitrary.
 
