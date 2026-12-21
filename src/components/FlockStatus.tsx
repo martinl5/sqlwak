@@ -11,7 +11,7 @@ interface HarbourStatusProps {
 export default function HarbourStatus({ onOpenLevelNavigator }: HarbourStatusProps) {
   const { currentLevel, completedLevels, goToPreviousLevel, levelHistory } = useGameStore();
   const epoch     = epochOf(currentLevel);
-  const canGoBack = levelHistory.length > 1;
+  const canGoBack = levelHistory.length > 1 || levelHistory.at(-1) !== currentLevel;
 
   return (
     <div

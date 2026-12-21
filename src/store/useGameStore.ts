@@ -59,12 +59,18 @@ function errorMessage(err: unknown): string {
 
 const LEVEL_HISTORY_LIMIT = 50;
 
+// Saves from before history became a stack may not end on the current Level.
+function trailTo(state: GameState): number[] {
+  return state.levelHistory.at(-1) === state.currentLevel
+    ? state.levelHistory
+    : [...state.levelHistory, state.currentLevel];
+}
+
 function visit(state: GameState, level: number): Partial<GameState> {
+  const trail = trailTo(state);
   return {
     currentLevel: level,
-    levelHistory: state.levelHistory.at(-1) === level
-      ? state.levelHistory
-      : [...state.levelHistory, level].slice(-LEVEL_HISTORY_LIMIT),
+    levelHistory: trail.at(-1) === level ? trail : [...trail, level].slice(-LEVEL_HISTORY_LIMIT),
     ...FRESH_LEVEL,
   };
 }
@@ -157,14 +163,12 @@ export const useGameStore = create<GameState>()(
       setCurrentLevel: (level) => set((state) => visit(state, level)),
 
       goToPreviousLevel: () => {
-        const state = get();
-        if (state.levelHistory.length > 1) {
-          const newHistory = [...state.levelHistory];
-          newHistory.pop();
-          const previousLevel = newHistory[newHistory.length - 1];
+        const trail = trailTo(get());
+        if (trail.length > 1) {
+          const history = trail.slice(0, -1);
           set({
-            currentLevel: previousLevel,
-            levelHistory: newHistory,
+            currentLevel: history[history.length - 1],
+            levelHistory: history,
             ...FRESH_LEVEL,
           });
         }

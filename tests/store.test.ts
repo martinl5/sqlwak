@@ -256,6 +256,51 @@ describe('navigation', () => {
   });
 });
 
+describe('saved history from before Back was a stack', () => {
+  async function loadSave(currentLevel: number, levelHistory: number[]) {
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({
+        state: { currentLevel, completedLevels: [], levelHistory, totalXp: 0, solveStreak: 0, hasSeenOnboarding: true },
+        version: 1,
+      })
+    );
+    await useGameStore.persist.rehydrate();
+  }
+
+  it('goes back to the last visited Level when the save is not on its last entry', async () => {
+    await loadSave(3, [1, 2, 3, 4, 5]);
+
+    store().goToPreviousLevel();
+    expect(store().currentLevel).toBe(5);
+    store().goToPreviousLevel();
+    expect(store().currentLevel).toBe(4);
+  });
+
+  it('leaves the current Level when it is the only other entry', async () => {
+    await loadSave(2, [1, 2, 3]);
+
+    store().goToPreviousLevel();
+    expect(store().currentLevel).toBe(3);
+  });
+
+  it('returns to where you were after a new visit', async () => {
+    await loadSave(3, [1, 2, 3, 4, 5]);
+
+    store().setCurrentLevel(6);
+    store().goToPreviousLevel();
+
+    expect(store().currentLevel).toBe(3);
+  });
+
+  it('enables Back for a save whose only entry is another Level', async () => {
+    await loadSave(1, [5]);
+
+    store().goToPreviousLevel();
+    expect(store().currentLevel).toBe(5);
+  });
+});
+
 describe('persisted progress from version 0', () => {
   it('drops the flockSize counter and starts the Solve streak afresh', async () => {
     localStorage.setItem(
