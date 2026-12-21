@@ -25,10 +25,10 @@ Return the \`customer_name\` and \`segment\` for every customer in the \`Priorit
     description: `Compliance requires the total number of unique customers registered in the LCB system for the MAS regulatory report.
 
 Return a single value aliased as \`total_customers\`.`,
-    hint: 'Use COUNT(DISTINCT customer_id) on the customers table.',
+    hint: 'customer_id is the primary key, so every row is already one unique customer: COUNT(*) is enough. Save COUNT(DISTINCT ...) for columns that can repeat.',
     seedQuery: `SELECT
   FROM customers`,
-    solutionQuery: `SELECT COUNT(DISTINCT customer_id) AS total_customers
+    solutionQuery: `SELECT COUNT(*) AS total_customers
   FROM customers`,
     epoch: 'Foundational',
     difficulty: 1,
@@ -57,7 +57,9 @@ Return \`branch_name\` and \`branch_type\`.`,
     title: 'CNY Period Transactions',
     description: `Risk Management wants to analyse spending patterns during the Chinese New Year festive period in February 2024.
 
-Return \`transaction_id\`, \`transaction_date\`, and \`merchant_category\` for all transactions between 1 Feb and 29 Feb 2024.`,
+Return \`transaction_id\`, \`transaction_date\`, and \`merchant_category\` for all transactions between 1 Feb and 29 Feb 2024.
+
+BETWEEN is inclusive at both ends, which is right for a DATE column. On a TIMESTAMP column it would drop everything after midnight on 29 Feb, so there the safe form is a half-open range: \`transaction_date >= '2024-02-01' AND transaction_date < '2024-03-01'\`.`,
     hint: 'Use BETWEEN on transaction_date in the transactions table.',
     seedQuery: `SELECT
   FROM transactions
@@ -96,7 +98,7 @@ Return \`transaction_id\`, \`amount\`, and \`transaction_date\`.`,
     description: `Treasury wants the aggregate value of all salary credits flowing into LCB accounts — a key indicator of customer payroll dependency.
 
 Return a single value aliased as \`total_salary_credits\` for all transactions where \`merchant_category\` is \`Salary Credit\`.`,
-    hint: 'SUM the amount column filtered by merchant_category = Salary Credit.',
+    hint: 'SUM the amount column filtered by merchant_category = \'Salary Credit\'.',
     seedQuery: `SELECT
   FROM transactions
  WHERE `,
