@@ -9,6 +9,7 @@ import { useGameStore, type Feedback } from '@/store/useGameStore';
 import { getExpectedShape } from '@/lib/validator';
 import { levels } from '@/data/levels';
 import { epochOf, EPOCH_RANK } from '@/lib/progression';
+import { SCHEMA } from '@/lib/schema';
 
 // Serve Monaco from /public (synced from node_modules by
 // scripts/sync-vendor-assets.mjs) instead of the default jsdelivr CDN.
@@ -16,18 +17,6 @@ import { epochOf, EPOCH_RANK } from '@/lib/progression';
 loader.config({ paths: { vs: '/vendor/monaco/vs' } });
 
 let lcbCompletionsRegistered = false;
-const LCB_SCHEMA: Record<string, string[]> = {
-  customers:                ['customer_id', 'customer_name', 'segment', 'credit_score', 'join_date', 'email', 'ab_test_group'],
-  accounts:                 ['account_id', 'customer_id', 'product_id', 'branch_id', 'balance', 'opened_date', 'status'],
-  transactions:             ['transaction_id', 'account_id', 'amount', 'transaction_type', 'transaction_date', 'merchant_category', 'channel'],
-  loans:                    ['loan_id', 'customer_id', 'product_id', 'principal_amount', 'interest_rate', 'term_months', 'start_date', 'status', 'risk_grade'],
-  products:                 ['product_id', 'product_name', 'product_type', 'interest_rate', 'min_balance'],
-  branches:                 ['branch_id', 'branch_name', 'city', 'region', 'branch_type'],
-  vessels:                  ['vessel_id', 'vessel_name', 'vessel_type', 'flag_state', 'dwt_tonnes', 'year_built', 'owner_customer_id'],
-  cargo_shipments:          ['shipment_id', 'vessel_id', 'origin_port', 'destination_port', 'cargo_type', 'cargo_value_usd', 'departure_date', 'arrival_date', 'status'],
-  trade_finance_facilities: ['facility_id', 'customer_id', 'vessel_id', 'facility_type', 'facility_amount', 'utilised_amount', 'expiry_date', 'status'],
-  portal_logins:            ['login_id', 'customer_id', 'login_at'],
-};
 
 const SQL_SNIPPETS = [
   { label: 'SELECT',   insert: 'SELECT '    },
@@ -52,15 +41,15 @@ function registerLcbCompletions(monaco: Monaco) {
           endColumn:       word.endColumn,
         };
         const suggestions: languages.CompletionItem[] = [
-          ...Object.keys(LCB_SCHEMA).map(tbl => ({
+          ...Object.keys(SCHEMA).map(tbl => ({
             label:      tbl,
             kind:       monaco.languages.CompletionItemKind.Class,
             insertText: tbl,
             range,
             detail:     'LCB table',
           })),
-          ...Object.entries(LCB_SCHEMA).flatMap(([tbl, cols]) =>
-            cols.map(col => ({
+          ...Object.entries(SCHEMA).flatMap(([tbl, info]) =>
+            info.columns.map(({ name: col }) => ({
               label:      col,
               kind:       monaco.languages.CompletionItemKind.Field,
               insertText: col,

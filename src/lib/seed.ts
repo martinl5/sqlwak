@@ -31,7 +31,6 @@ export function buildSeedSql(): string {
       segment       TEXT    NOT NULL,
       credit_score  INTEGER NOT NULL,
       join_date     DATE    NOT NULL,
-      email         TEXT,
       ab_test_group TEXT    NOT NULL DEFAULT 'A'
     );
   `);
