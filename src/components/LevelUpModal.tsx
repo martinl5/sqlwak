@@ -5,35 +5,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 import confetti from 'canvas-confetti';
 import { useGameStore } from '@/store/useGameStore';
 import { levels } from '@/data/levels';
-import { epochOf, shipFor, EPOCH_RANK, MAX_LEVEL } from '@/lib/progression';
+import { epochOf, shipFor, nextLevel, EPOCH_RANK } from '@/lib/progression';
 import { X, Anchor, ArrowRight, ChevronDown, ChevronRight } from 'lucide-react';
-
-const EPOCH_NEXT_HINT: Record<number, string> = {
-  10: 'Continue mastering SELECT and WHERE filters',
-  20: 'Unlock JOINs and multi-table aggregation',
-  30: 'Master GROUP BY, HAVING and subqueries',
-  40: 'Tackle the Maritime Trade Finance division',
-  44: 'Command Expert-level banking CTEs and window functions',
-  54: 'Master complex Maritime Trade Finance analytics',
-  57: 'Senior DS patterns: A/B test analysis, LAG window functions',
-  59: 'LEAD function: next-event lookahead and gap analysis for vessel scheduling',
-  61: 'Conditional aggregation pivot: COUNT(CASE WHEN ...) — the standard SQL pivot pattern for any dialect',
-  63: 'Rolling volatility: STDDEV_POP() OVER w — population std dev as a window function',
-  64: 'NTILE bucketing: equal-count portfolio tranching for Basel III capital adequacy reporting',
-  65: 'Running balance: SUM() OVER (ROWS UNBOUNDED PRECEDING) — the universal treasury ledger pattern',
-  66: 'Anti-joins: LEFT JOIN … IS NULL — finding the rows that have no match',
-  67: 'NOT EXISTS: the correlated anti-join without the NOT IN NULL trap',
-  68: 'Cohort retention: first-login cohort month → Month-1 return rate — the core product-growth metric',
-  69: 'Sessionization / gaps & islands: LAG → flag → SUM() OVER → aggregate — the universal session-detection pattern',
-  70: 'Risk scorecard: weighted-average rate via SUM(x*w)/SUM(w), CROSS JOIN scalar CTE for denominators, running exposure window function',
-  71: 'Year-over-Year growth: TO_CHAR(date, \'YYYY\') → GROUP BY year → LAG(total) OVER → CASE WHEN NULL — the canonical period-over-period growth pattern',
-  72: 'Funnel analysis: UNION ALL multi-stage aggregation + CROSS JOIN scalar CTE for conversion rates — the standard product-analytics funnel pattern',
-  73: 'Deduplication: ROW_NUMBER() OVER (PARTITION BY ... ORDER BY ...) + WHERE rn = 1 — pick exactly one row per group, the universal dedup / latest-record-per-entity pattern',
-  74: 'Simple-interest accrual: principal × (rate/100) × (DATE \'2026-07-06\' − start_date) / 365 — the standard MAS regulatory loan-book reporting formula',
-  75: 'A/B test SRM check: multi-CTE counts → CROSS JOIN total → deviation_pct → CASE srm_check — the Experimentation platform guard used at every FAANG-scale company',
-  76: 'WITH RECURSIVE date spine: iterative CTE + LEFT JOIN zero-fill — the universal gap-filling pattern for contiguous time-series in every BI pipeline',
-  77: 'FIRST_VALUE + LAST_VALUE: always specify ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING for LAST_VALUE — the default frame only looks back to the current row',
-};
 
 export default function LevelUpModal() {
   const { phase, completedLevels, acknowledgeSolve } = useGameStore();
@@ -68,7 +41,7 @@ export default function LevelUpModal() {
     return () => window.removeEventListener('keydown', onKey);
   }, [isOpen, handleClose]);
 
-  const nextHintKey = [10, 20, 30, 40, 44, 54, 57, 59, 61, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77].find((k) => levelId < k) ?? 77;
+  const upNext = nextLevel(levelId);
 
   return (
     <AnimatePresence>
@@ -234,7 +207,7 @@ export default function LevelUpModal() {
               </motion.div>
             )}
 
-            {levelId < MAX_LEVEL && (
+            {upNext && (
               <motion.div
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
@@ -243,10 +216,10 @@ export default function LevelUpModal() {
                 style={{ borderLeft: '2px solid var(--lcb-border)', background: 'rgba(255,255,255,0.02)' }}
               >
                 <p className="text-xs" style={{ color: 'var(--lcb-muted)', fontFamily: 'var(--font-ibm-plex-mono)' }}>
-                  Next → Level {levelId + 1}
+                  Next → Level {upNext.id}
                 </p>
                 <p className="text-xs mt-0.5" style={{ color: 'var(--lcb-white)', opacity: 0.7, fontFamily: 'var(--font-ibm-plex-mono)' }}>
-                  {EPOCH_NEXT_HINT[nextHintKey]}
+                  {upNext.title}
                 </p>
               </motion.div>
             )}

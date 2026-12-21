@@ -3,19 +3,13 @@
 import { useEffect } from 'react';
 import { useGameStore } from '@/store/useGameStore';
 import { levels } from '@/data/levels';
+import { EPOCHS, EPOCH_COLOR } from '@/lib/progression';
 import { Check, X } from 'lucide-react';
 
 interface LevelNavigatorProps {
   isOpen: boolean;
   onClose: () => void;
 }
-
-const EPOCH_COLOR: Record<string, string> = {
-  Foundational: '#c9a84c',
-  Intermediate: '#60a5fa',
-  Advanced:     '#34d399',
-  Expert:       '#f59e0b',
-};
 
 export default function LevelNavigator({ isOpen, onClose }: LevelNavigatorProps) {
   const { currentLevel, completedLevels, setCurrentLevel } = useGameStore();
@@ -30,8 +24,6 @@ export default function LevelNavigator({ isOpen, onClose }: LevelNavigatorProps)
   }, [isOpen, onClose]);
 
   if (!isOpen) return null;
-
-  const epochs = ['Foundational', 'Intermediate', 'Advanced', 'Expert'] as const;
 
   return (
     <div className="fixed inset-0 z-50 flex">
@@ -85,7 +77,7 @@ export default function LevelNavigator({ isOpen, onClose }: LevelNavigatorProps)
         </div>
 
         <div className="flex-1 overflow-y-auto p-4 space-y-5">
-          {epochs.map((epoch) => {
+          {EPOCHS.map((epoch) => {
             const epochLevels = levels.filter((l) => l.epoch === epoch);
             const color = EPOCH_COLOR[epoch];
             return (

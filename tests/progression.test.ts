@@ -6,6 +6,11 @@ import {
   rankInfo,
   xpFor,
   EPOCH_RANGES,
+  EPOCHS,
+  EPOCH_COLOR,
+  EPOCH_BLURB,
+  nextLevel,
+  shipFor,
 } from '@/lib/progression';
 import { levels } from '@/data/levels';
 
@@ -55,5 +60,34 @@ describe('rankInfo', () => {
   it('finishing the whole game makes Managing Director', () => {
     const allXp = Array.from({ length: MAX_LEVEL }, (_, i) => xpFor(i + 1)).reduce((a, b) => a + b, 0);
     expect(rankInfo(allXp).name).toBe('Managing Director');
+  });
+});
+
+describe('epoch content', () => {
+  it('lists the epochs in play order, once each', () => {
+    expect(EPOCHS).toEqual(['Foundational', 'Intermediate', 'Advanced', 'Expert']);
+  });
+
+  it('gives every epoch a colour and a blurb', () => {
+    for (const epoch of EPOCHS) {
+      expect(EPOCH_COLOR[epoch]).toMatch(/^#[0-9a-f]{6}$/i);
+      expect(EPOCH_BLURB[epoch].length).toBeGreaterThan(0);
+    }
+  });
+
+  it('draws each level\'s ship in its epoch colour', () => {
+    for (const level of levels) {
+      expect(shipFor(level.id).color).toBe(EPOCH_COLOR[level.epoch]);
+    }
+  });
+});
+
+describe('nextLevel', () => {
+  it('is the level after this one, with its own title', () => {
+    expect(nextLevel(58)).toBe(levels.find((l) => l.id === 59));
+  });
+
+  it('is undefined after the last level', () => {
+    expect(nextLevel(MAX_LEVEL)).toBeUndefined();
   });
 });

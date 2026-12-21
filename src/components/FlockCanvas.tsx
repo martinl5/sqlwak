@@ -2,7 +2,10 @@
 
 import { useEffect, useRef, useCallback } from 'react';
 import { useGameStore } from '@/store/useGameStore';
-import { epochOf, shipFor } from '@/lib/progression';
+import { EPOCHS, epochOf, shipFor, type ShipKind } from '@/lib/progression';
+
+const SKY_CYCLE_LEVELS = 50;
+const LIT_WINDOWS_FROM_LEVEL = 10;
 
 interface ShipEntity {
   id: number;
@@ -10,7 +13,7 @@ interface ShipEntity {
   y: number;
   vx: number;
   heading: 1 | -1;
-  type: 'tugboat' | 'cargo' | 'container' | 'supertanker' | 'ambient';
+  type: ShipKind | 'ambient';
   color: string;
   size: number;
   lane: number;
@@ -107,7 +110,7 @@ export default function HarbourCanvas({ width, height }: HarbourCanvasProps) {
         y: laneY,
         vx: 0.4 + Math.random() * 0.3,
         heading: 1,
-        type: levelToShipType(levelId),
+        type: info.kind,
         color: info.color,
         size: info.size,
         lane,
@@ -120,7 +123,7 @@ export default function HarbourCanvas({ width, height }: HarbourCanvasProps) {
   }, [completedLevels, width, height]);
 
   const getSkyColors = useCallback(() => {
-    const p = currentLevel / 50;
+    const p = currentLevel / SKY_CYCLE_LEVELS;
     const dawn  = { r: 255, g: 200, b: 100 };
     const day   = { r: 100, g: 160, b: 230 };
     const dusk  = { r:  60, g:  60, b: 130 };
@@ -151,7 +154,7 @@ export default function HarbourCanvas({ width, height }: HarbourCanvasProps) {
       ctx.fillStyle = skyGrad;
       ctx.fillRect(0, 0, width, hz);
 
-      if (currentLevel > 30) {
+      if (EPOCHS.indexOf(epochOf(currentLevel)) >= EPOCHS.indexOf('Advanced')) {
         const alpha = Math.min(1, (currentLevel - 30) / 20) * 0.85;
         ctx.fillStyle = `rgba(255,255,255,${alpha})`;
         for (let i = 0; i < 60; i++) {
@@ -236,15 +239,6 @@ export default function HarbourCanvas({ width, height }: HarbourCanvasProps) {
       style={{ zIndex: 0 }}
     />
   );
-}
-
-function levelToShipType(level: number): ShipEntity['type'] {
-  switch (epochOf(level)) {
-    case 'Foundational': return 'tugboat';
-    case 'Intermediate': return 'cargo';
-    case 'Advanced':     return 'container';
-    default:             return 'supertanker';
-  }
 }
 
 function hullWidth(type: ShipEntity['type'], size: number): number {
@@ -440,7 +434,7 @@ function drawSkyline(
   ctx.fillStyle = baseColor;
   ctx.fillRect(0.43 * width, horizonY - 0.66 * horizonY, 0.075 * width, 0.06 * horizonY);
 
-  if (level > 10) {
+  if (level > LIT_WINDOWS_FROM_LEVEL) {
     const winAlpha = Math.min(0.8, (level - 10) / 20);
     ctx.fillStyle = `rgba(201,168,76,${winAlpha * 0.5})`;
     buildings.forEach(b => {

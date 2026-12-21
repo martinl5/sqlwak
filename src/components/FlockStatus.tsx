@@ -1,19 +1,12 @@
 'use client';
 
 import { useGameStore } from '@/store/useGameStore';
-import { epochOf } from '@/lib/progression';
+import { epochOf, EPOCH_COLOR, EPOCH_BLURB } from '@/lib/progression';
 import { Ship, ChevronLeft, List } from 'lucide-react';
 
 interface HarbourStatusProps {
   onOpenLevelNavigator: () => void;
 }
-
-const EPOCH_COLOR: Record<string, string> = {
-  Foundational: 'var(--lcb-gold)',
-  Intermediate: '#60a5fa',
-  Advanced:     '#34d399',
-  Expert:       '#f59e0b',
-};
 
 export default function HarbourStatus({ onOpenLevelNavigator }: HarbourStatusProps) {
   const { currentLevel, completedLevels, goToPreviousLevel, levelHistory } = useGameStore();
@@ -78,10 +71,7 @@ export default function HarbourStatus({ onOpenLevelNavigator }: HarbourStatusPro
       >
         <p className="text-xs uppercase tracking-widest" style={{ color: EPOCH_COLOR[epoch], fontFamily: 'var(--font-ibm-plex-mono)' }}>{epoch}</p>
         <p className="text-xs mt-0.5" style={{ color: 'var(--lcb-white)', opacity: 0.7, fontFamily: 'var(--font-ibm-plex-mono)' }}>
-          {epoch === 'Foundational' && 'Basic SQL Foundations'}
-          {epoch === 'Intermediate' && 'Aggregation & Joins'}
-          {epoch === 'Advanced'     && 'CTEs & Window Functions'}
-          {epoch === 'Expert'       && 'Advanced Analytics'}
+          {EPOCH_BLURB[epoch]}
         </p>
       </div>
     </div>
