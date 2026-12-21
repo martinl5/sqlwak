@@ -216,11 +216,34 @@ describe('navigation', () => {
     expect(store().currentLevel).toBe(1);
   });
 
-  it('does not duplicate Levels in history when a Solve advances', async () => {
+  it('goes back to where you were after revisiting a Level', () => {
     store().setCurrentLevel(2);
+    store().setCurrentLevel(3);
+    store().setCurrentLevel(2);
+
+    store().goToPreviousLevel();
+    expect(store().currentLevel).toBe(3);
+    store().goToPreviousLevel();
+    expect(store().currentLevel).toBe(2);
+    store().goToPreviousLevel();
+    expect(store().currentLevel).toBe(1);
+  });
+
+  it('pushes the next Level once when a Solve advances', async () => {
     await solveAndContinue(1);
-    const history = store().levelHistory;
-    expect(new Set(history).size).toBe(history.length);
+    expect(store().levelHistory).toEqual([1, 2]);
+  });
+
+  it('does not push the Level you are already on', () => {
+    store().setCurrentLevel(1);
+    store().setCurrentLevel(1);
+    expect(store().levelHistory).toEqual([1]);
+  });
+
+  it('keeps only the latest 50 Levels of history', () => {
+    for (let level = 2; level <= 80; level++) store().setCurrentLevel(level);
+    expect(store().levelHistory).toHaveLength(50);
+    expect(store().levelHistory.at(-1)).toBe(80);
   });
 
   it('discards a Run that finishes after the player left the Level', async () => {

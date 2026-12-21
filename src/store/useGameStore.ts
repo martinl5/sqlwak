@@ -57,12 +57,14 @@ function errorMessage(err: unknown): string {
   return err instanceof Error ? err.message : 'Query execution failed';
 }
 
+const LEVEL_HISTORY_LIMIT = 50;
+
 function visit(state: GameState, level: number): Partial<GameState> {
   return {
     currentLevel: level,
-    levelHistory: state.levelHistory.includes(level)
+    levelHistory: state.levelHistory.at(-1) === level
       ? state.levelHistory
-      : [...state.levelHistory, level],
+      : [...state.levelHistory, level].slice(-LEVEL_HISTORY_LIMIT),
     ...FRESH_LEVEL,
   };
 }
