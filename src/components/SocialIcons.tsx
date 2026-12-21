@@ -1,5 +1,4 @@
-// Brand icons as inline SVGs — lucide-react no longer ships brand icons.
-// fill="currentColor" so they inherit the link's text colour.
+// Brand icons as inline SVGs, because lucide-react no longer ships them.
 
 export function GitHubIcon({ size = 16 }: { size?: number }) {
   return (

@@ -3,10 +3,6 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { motion, useMotionValue, useSpring, useReducedMotion } from 'framer-motion';
 
-// Line-art portrait in the LCB terminal palette: off-white strokes on the
-// dark panel, near-black side-swept hair, navy polo. Pupils follow the
-// cursor, the eyes blink idly, and hovering earns you a wink.
-
 const LINE = 'var(--lcb-white)';
 const FACE = '#161e2c';
 const HAIR = '#0a0d13';
@@ -16,13 +12,12 @@ const EYES = {
   left:  { cx: 79,  cy: 105 },
   right: { cx: 123, cy: 105 },
 };
-// Lens-shaped sclera per eye: flatter sloped top, rounder bottom, pointed corners.
 const SCLERA = {
   left:  'M 68,105 C 71,98.5 86,97 90,104 C 87,111.5 72,112 68,105 Z',
   right: 'M 134,105 C 131,98.5 116,97 112,104 C 115,111.5 130,112 134,105 Z',
 };
-const PUPIL_RANGE_X = 3.5; // max pupil travel in viewBox px
-const PUPIL_RANGE_Y = 2;   // shallower eyes — less vertical travel
+const PUPIL_RANGE_X = 3.5;
+const PUPIL_RANGE_Y = 2;
 
 const eyeTransition = { duration: 0.12, ease: 'easeOut' as const };
 
@@ -37,8 +32,6 @@ export default function CharacterAvatar({ size = 260 }: { size?: number }) {
   const springX = useSpring(pupilX, { stiffness: 260, damping: 22 });
   const springY = useSpring(pupilY, { stiffness: 260, damping: 22 });
 
-  // Pupils track the cursor anywhere on the page (motion values only — no
-  // React state is written here).
   useEffect(() => {
     if (reduceMotion) return;
     const onMove = (e: PointerEvent) => {
@@ -54,7 +47,6 @@ export default function CharacterAvatar({ size = 260 }: { size?: number }) {
     return () => window.removeEventListener('pointermove', onMove);
   }, [reduceMotion, pupilX, pupilY]);
 
-  // Idle blink every 4-6 seconds.
   useEffect(() => {
     if (reduceMotion) return;
     let blinkTimer: ReturnType<typeof setTimeout>;
@@ -95,7 +87,6 @@ export default function CharacterAvatar({ size = 260 }: { size?: number }) {
           <path d={SCLERA[which]} />
         </clipPath>
         <path d={SCLERA[which]} fill={LINE} stroke={LINE} strokeWidth={2.5} />
-        {/* Pupil + glint, clipped so cursor tracking never leaves the lens */}
         <g clipPath={`url(#${clipId})`}>
           <motion.g style={{ x: springX, y: springY }}>
             <circle cx={cx} cy={cy + 0.5} r={5.5} fill={HAIR} />
@@ -119,14 +110,11 @@ export default function CharacterAvatar({ size = 260 }: { size?: number }) {
       style={{ display: 'block', cursor: 'default' }}
     >
       <g strokeLinecap="round" strokeLinejoin="round">
-        {/* Ears */}
         <ellipse cx={49} cy={100} rx={9} ry={13} fill={FACE} stroke={LINE} strokeWidth={5} />
         <ellipse cx={153} cy={100} rx={9} ry={13} fill={FACE} stroke={LINE} strokeWidth={5} />
 
-        {/* Neck */}
         <rect x={86} y={140} width={30} height={26} rx={6} fill={FACE} stroke={LINE} strokeWidth={5} />
 
-        {/* Polo shoulders + collar */}
         <path
           d="M 36,202 C 38,176 56,162 80,157 L 101,164 L 122,157 C 146,162 164,176 166,202 Z"
           fill={POLO}
@@ -139,7 +127,6 @@ export default function CharacterAvatar({ size = 260 }: { size?: number }) {
         <path d="M 80,157 L 98,162 L 87,175 Z" fill={POLO} stroke={LINE} strokeWidth={4} />
         <path d="M 122,157 L 104,162 L 115,175 Z" fill={POLO} stroke={LINE} strokeWidth={4} />
 
-        {/* Head */}
         <path
           d="M 50,95
              C 50,52 72,32 101,32
@@ -154,7 +141,6 @@ export default function CharacterAvatar({ size = 260 }: { size?: number }) {
           strokeWidth={5}
         />
 
-        {/* Side-swept hair, fringe sweeping to the viewer's right */}
         <path
           d="M 48,100
              C 44,42 74,26 103,26
@@ -172,7 +158,6 @@ export default function CharacterAvatar({ size = 260 }: { size?: number }) {
           strokeWidth={5}
         />
 
-        {/* Brows */}
         <path d="M 70,93 Q 79,88 88,92" fill="none" stroke={LINE} strokeWidth={4} />
         <motion.path
           d="M 114,92 Q 123,88 132,93"
@@ -183,11 +168,9 @@ export default function CharacterAvatar({ size = 260 }: { size?: number }) {
           transition={eyeTransition}
         />
 
-        {/* Eyes (right one winks on hover) */}
         {eye('left', leftEyeScale)}
         {eye('right', rightEyeScale)}
 
-        {/* Mouth: smile ↔ grin crossfade */}
         <motion.path
           d="M 84,128 Q 101,140 118,128"
           fill="none"

@@ -371,12 +371,6 @@ Avoid NOT IN for "has none of these". If its subquery ever returns a NULL, NOT I
     difficulty: 3,
   },
 
-  // ============================================================
-  // MARITIME TRADE FINANCE INTRO (Levels 41–44)
-  // New tables: vessels, cargo_shipments, trade_finance_facilities
-  // Introductory difficulty before Expert-tier maritime analytics
-  // ============================================================
-
   {
     id: 41,
     title: 'LCB Fleet Registry',

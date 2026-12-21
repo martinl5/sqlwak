@@ -13,10 +13,9 @@ import type { QueryResult } from '@/types';
  */
 export type AttemptPhase =
   | { kind: 'idle' }
-  | { kind: 'running' } // a Run, or an Attempt being graded
+  | { kind: 'running' }
   | { kind: 'solved'; levelId: number; replay: boolean; xpAwarded: number };
 
-/** The last Run's or Attempt's outcome, shown in the editor toast and the Results panel. */
 export interface Feedback {
   result: QueryResult | null;
   message: string | null;
@@ -24,13 +23,12 @@ export interface Feedback {
 
 interface GameState {
   currentLevel: number;
-  completedLevels: number[]; // the Fleet: one Ship per entry
-  levelHistory: number[]; // visited Levels, for back navigation
+  completedLevels: number[];
+  levelHistory: number[];
   totalXp: number;
   solveStreak: number;
   hasSeenOnboarding: boolean;
 
-  // Play on the current Level; reset whenever the Level changes.
   phase: AttemptPhase;
   feedback: Feedback;
   failedAttempts: number;
@@ -59,12 +57,20 @@ function errorMessage(err: unknown): string {
   return err instanceof Error ? err.message : 'Query execution failed';
 }
 
+const LEVEL_HISTORY_LIMIT = 50;
+
+// Saves from before history became a stack may not end on the current Level.
+function trailTo(state: GameState): number[] {
+  return state.levelHistory.at(-1) === state.currentLevel
+    ? state.levelHistory
+    : [...state.levelHistory, state.currentLevel];
+}
+
 function visit(state: GameState, level: number): Partial<GameState> {
+  const trail = trailTo(state);
   return {
     currentLevel: level,
-    levelHistory: state.levelHistory.includes(level)
-      ? state.levelHistory
-      : [...state.levelHistory, level],
+    levelHistory: trail.at(-1) === level ? trail : [...trail, level].slice(-LEVEL_HISTORY_LIMIT),
     ...FRESH_LEVEL,
   };
 }
@@ -80,7 +86,6 @@ export const useGameStore = create<GameState>()(
       hasSeenOnboarding: false,
       ...FRESH_LEVEL,
 
-      // A Run shows the query's output with no grading and no consequence.
       run: async (sql) => {
         if (get().phase.kind !== 'idle') return;
         const query = sql.trim();
@@ -96,13 +101,9 @@ export const useGameStore = create<GameState>()(
         } catch (err) {
           feedback = { result: null, message: errorMessage(err) };
         }
-        // The player may have left the Level while the Run was in flight.
         if (get().phase === running) set({ phase: IDLE, feedback });
       },
 
-      // An Attempt grades the query against the current Level. A Solve of a
-      // Level not yet completed banks completion, XP and the Solve streak
-      // right away, so a reload before acknowledging cannot lose it.
       submit: async (sql) => {
         const { phase, currentLevel } = get();
         if (phase.kind !== 'idle') return;
@@ -119,7 +120,6 @@ export const useGameStore = create<GameState>()(
         try {
           verdict = await validateQuery(query, level.solutionQuery, { orderMatters: level.orderMatters });
         } catch (err) {
-          // Grading itself failed, not the player's query: no Attempt is recorded.
           if (get().phase === running) set({ phase: IDLE, feedback: { result: null, message: errorMessage(err) } });
           return;
         }
@@ -133,7 +133,6 @@ export const useGameStore = create<GameState>()(
               phase: IDLE,
               feedback: { result, message: verdict.message },
               failedAttempts: state.failedAttempts + 1,
-              // Replays neither extend nor break the Solve streak.
               solveStreak: alreadyCompleted ? state.solveStreak : 0,
             };
           }
@@ -154,7 +153,6 @@ export const useGameStore = create<GameState>()(
         });
       },
 
-      // Closing the level-up modal moves the player on to the next Level.
       acknowledgeSolve: () =>
         set((state) =>
           state.phase.kind === 'solved'
@@ -165,14 +163,12 @@ export const useGameStore = create<GameState>()(
       setCurrentLevel: (level) => set((state) => visit(state, level)),
 
       goToPreviousLevel: () => {
-        const state = get();
-        if (state.levelHistory.length > 1) {
-          const newHistory = [...state.levelHistory];
-          newHistory.pop(); // Remove current level
-          const previousLevel = newHistory[newHistory.length - 1];
+        const trail = trailTo(get());
+        if (trail.length > 1) {
+          const history = trail.slice(0, -1);
           set({
-            currentLevel: previousLevel,
-            levelHistory: newHistory,
+            currentLevel: history[history.length - 1],
+            levelHistory: history,
             ...FRESH_LEVEL,
           });
         }
@@ -183,9 +179,6 @@ export const useGameStore = create<GameState>()(
     {
       name: 'lcb-analytics-storage',
       version: 1,
-      // Version 0 stored a flockSize counter that drifted on Replays (the
-      // Fleet now derives from completedLevels) and a streak that never
-      // reset, so drop the counter and start the Solve streak afresh.
       migrate: (persisted) => {
         const progress: Record<string, unknown> = { ...(persisted as object), solveStreak: 0 };
         delete progress.flockSize;

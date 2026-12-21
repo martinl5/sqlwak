@@ -24,10 +24,8 @@ const LINKS = [
 ];
 
 export default function AboutPage() {
-  // The root layout pins body to overflow:hidden, so this page owns its scroll.
   return (
     <div className="fixed inset-0 overflow-y-auto" style={{ background: 'var(--lcb-black)' }}>
-      {/* ── Brand header ─────────────────────────────────────────────────── */}
       <div style={{ background: 'var(--lcb-gold)', height: 3 }} />
       <div
         className="flex items-center justify-between px-5 py-2"
@@ -55,7 +53,6 @@ export default function AboutPage() {
         </Link>
       </div>
 
-      {/* ── Content ──────────────────────────────────────────────────────── */}
       <div className="max-w-2xl mx-auto px-6 py-10">
         <div
           className="flex flex-col items-center text-center px-8 py-10 fade-in-up"
@@ -90,7 +87,6 @@ export default function AboutPage() {
             SELECT as a Graduate Analyst to window functions on the Maritime Trade Finance desk.
           </p>
 
-          {/* Links */}
           <div className="flex flex-wrap items-center justify-center gap-3 mt-7">
             {LINKS.map((link) => (
               <a

@@ -3,19 +3,13 @@
 import { useEffect } from 'react';
 import { useGameStore } from '@/store/useGameStore';
 import { levels } from '@/data/levels';
+import { EPOCHS, EPOCH_COLOR } from '@/lib/progression';
 import { Check, X } from 'lucide-react';
 
 interface LevelNavigatorProps {
   isOpen: boolean;
   onClose: () => void;
 }
-
-const EPOCH_COLOR: Record<string, string> = {
-  Foundational: '#c9a84c',
-  Intermediate: '#60a5fa',
-  Advanced:     '#34d399',
-  Expert:       '#f59e0b',
-};
 
 export default function LevelNavigator({ isOpen, onClose }: LevelNavigatorProps) {
   const { currentLevel, completedLevels, setCurrentLevel } = useGameStore();
@@ -31,18 +25,14 @@ export default function LevelNavigator({ isOpen, onClose }: LevelNavigatorProps)
 
   if (!isOpen) return null;
 
-  const epochs = ['Foundational', 'Intermediate', 'Advanced', 'Expert'] as const;
-
   return (
     <div className="fixed inset-0 z-50 flex">
-      {/* Backdrop */}
       <div
         className="absolute inset-0"
         style={{ background: 'rgba(0,0,0,0.6)' }}
         onClick={onClose}
       />
 
-      {/* Drawer */}
       <div
         role="dialog"
         aria-modal="true"
@@ -50,7 +40,6 @@ export default function LevelNavigator({ isOpen, onClose }: LevelNavigatorProps)
         className="absolute right-0 top-0 bottom-0 w-[360px] max-w-[92vw] flex flex-col"
         style={{ background: 'var(--lcb-panel)', borderLeft: '1px solid var(--lcb-border)' }}
       >
-        {/* Header */}
         <div
           className="flex items-center justify-between px-5 py-4"
           style={{ borderBottom: '1px solid var(--lcb-border)', background: 'var(--lcb-panel-2)' }}
@@ -74,7 +63,6 @@ export default function LevelNavigator({ isOpen, onClose }: LevelNavigatorProps)
           </button>
         </div>
 
-        {/* Progress bar */}
         <div className="px-5 py-3" style={{ borderBottom: '1px solid var(--lcb-border)' }}>
           <div className="flex justify-between text-xs mb-1.5" style={{ fontFamily: 'var(--font-ibm-plex-mono)', color: 'var(--lcb-muted)' }}>
             <span>Progress</span>
@@ -88,9 +76,8 @@ export default function LevelNavigator({ isOpen, onClose }: LevelNavigatorProps)
           </div>
         </div>
 
-        {/* Levels grouped by epoch */}
         <div className="flex-1 overflow-y-auto p-4 space-y-5">
-          {epochs.map((epoch) => {
+          {EPOCHS.map((epoch) => {
             const epochLevels = levels.filter((l) => l.epoch === epoch);
             const color = EPOCH_COLOR[epoch];
             return (

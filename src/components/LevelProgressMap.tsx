@@ -3,14 +3,7 @@
 import { Fragment } from 'react';
 import { useGameStore } from '@/store/useGameStore';
 import { levels } from '@/data/levels';
-import { EPOCH_STARTS } from '@/lib/progression';
-
-const EPOCH_DOT_COLOR: Record<string, string> = {
-  Foundational: '#c9a84c',
-  Intermediate: '#60a5fa',
-  Advanced:     '#34d399',
-  Expert:       '#f59e0b',
-};
+import { EPOCH_COLOR, EPOCH_STARTS } from '@/lib/progression';
 
 export default function LevelProgressMap() {
   const { currentLevel, completedLevels, setCurrentLevel } = useGameStore();
@@ -31,7 +24,7 @@ export default function LevelProgressMap() {
       {levels.map((level) => {
         const isCompleted = completedLevels.includes(level.id);
         const isCurrent   = currentLevel === level.id;
-        const dotColor    = EPOCH_DOT_COLOR[level.epoch] ?? '#c9a84c';
+        const dotColor    = EPOCH_COLOR[level.epoch];
 
         return (
           <Fragment key={level.id}>

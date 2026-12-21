@@ -1,8 +1,5 @@
 import { levels } from '@/data/levels';
-import type { Epoch } from '@/types';
-
-// Single source of truth for level progression. Everything here derives from
-// the level data itself so adding a level never requires touching the UI.
+import type { Epoch, Level } from '@/types';
 
 export const MAX_LEVEL = levels[levels.length - 1].id;
 
@@ -30,18 +27,46 @@ export const EPOCH_RANK: Record<Epoch, string> = {
   Expert: 'Managing Director',
 };
 
-const SHIP_BY_EPOCH: Record<Epoch, { species: string; color: string; size: number }> = {
-  Foundational: { species: 'Tugboat',        color: '#c9a84c', size: 14 },
-  Intermediate: { species: 'Cargo Ship',     color: '#60a5fa', size: 22 },
-  Advanced:     { species: 'Container Ship', color: '#34d399', size: 30 },
-  Expert:       { species: 'Supertanker',    color: '#f59e0b', size: 38 },
+export const EPOCH_COLOR: Record<Epoch, string> = {
+  Foundational: '#c9a84c',
+  Intermediate: '#60a5fa',
+  Advanced:     '#34d399',
+  Expert:       '#f59e0b',
 };
 
-export function shipFor(levelId: number): { species: string; color: string; size: number } {
+export const EPOCH_BLURB: Record<Epoch, string> = {
+  Foundational: 'Basic SQL Foundations',
+  Intermediate: 'Aggregation & Joins',
+  Advanced:     'CTEs & Window Functions',
+  Expert:       'Advanced Analytics',
+};
+
+export type ShipKind = 'tugboat' | 'cargo' | 'container' | 'supertanker';
+
+export interface Ship {
+  species: string;
+  kind: ShipKind;
+  color: string;
+  size: number;
+}
+
+const SHIP_BY_EPOCH: Record<Epoch, Ship> = {
+  Foundational: { species: 'Tugboat',        kind: 'tugboat',     color: EPOCH_COLOR.Foundational, size: 14 },
+  Intermediate: { species: 'Cargo Ship',     kind: 'cargo',       color: EPOCH_COLOR.Intermediate, size: 22 },
+  Advanced:     { species: 'Container Ship', kind: 'container',   color: EPOCH_COLOR.Advanced,     size: 30 },
+  Expert:       { species: 'Supertanker',    kind: 'supertanker', color: EPOCH_COLOR.Expert,       size: 38 },
+};
+
+export function shipFor(levelId: number): Ship {
   return SHIP_BY_EPOCH[epochOf(levelId)];
 }
 
-/** Contiguous level ranges per epoch, in play order. */
+const levelById = new Map<number, Level>(levels.map((l) => [l.id, l]));
+
+export function nextLevel(levelId: number): Level | undefined {
+  return levelById.get(levelId + 1);
+}
+
 export const EPOCH_RANGES: { name: Epoch; min: number; max: number }[] = levels.reduce(
   (ranges, level) => {
     const last = ranges[ranges.length - 1];
@@ -55,17 +80,12 @@ export const EPOCH_RANGES: { name: Epoch; min: number; max: number }[] = levels.
   [] as { name: Epoch; min: number; max: number }[]
 );
 
-/** Level ids that begin a new epoch (used for divider markers). */
+export const EPOCHS: Epoch[] = EPOCH_RANGES.map((r) => r.name);
+
 export const EPOCH_STARTS = new Set(EPOCH_RANGES.slice(1).map((r) => r.min));
 
-/** Total XP available across every level (replays never award XP). */
 export const TOTAL_XP = levels.reduce((sum, l) => sum + xpFor(l.id), 0);
 
-/**
- * Header career ladder. Each epoch's rank is reached by banking the XP of
- * all epochs before it, so — unlike a hardcoded table — every rank is
- * genuinely attainable within the game's total XP budget.
- */
 export const RANK_LADDER: { name: string; minXp: number }[] = (() => {
   let cumulative = 0;
   const ladder: { name: string; minXp: number }[] = [];
@@ -81,7 +101,6 @@ export const RANK_LADDER: { name: string; minXp: number }[] = (() => {
 interface RankInfo {
   name: string;
   nextName: string | null;
-  /** 0–1 progress towards the next rank (1 at the top rank). */
   progress: number;
   xpToNext: number;
 }

@@ -70,11 +70,9 @@ export default function RankPromotionBanner({ rankName, onDismiss }: Props) {
               overflow: 'hidden',
             }}
           >
-            {/* Gold top stripe */}
             <div style={{ height: 3, background: 'var(--lcb-gold)', width: '100%' }} />
 
             <div className="flex items-start gap-4 px-5 py-4">
-              {/* Icon with compass spin animation */}
               <motion.span
                 initial={{ rotate: 0 }}
                 animate={{ rotate: 720 }}
@@ -143,7 +141,6 @@ export default function RankPromotionBanner({ rankName, onDismiss }: Props) {
               </button>
             </div>
 
-            {/* Auto-dismiss countdown bar */}
             <motion.div
               initial={{ width: '100%' }}
               animate={{ width: '0%' }}

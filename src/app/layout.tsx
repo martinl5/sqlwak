@@ -18,8 +18,6 @@ const ibmPlexMono = IBM_Plex_Mono({
   display: "swap",
 });
 
-// viewportFit: 'cover' lets the fixed terminal layout extend under notches;
-// the brand theme colour keeps iOS/Android chrome matching the header.
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,

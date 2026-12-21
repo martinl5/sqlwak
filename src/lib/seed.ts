@@ -1,5 +1,4 @@
-// Builds the Lion City Bank schema and data as one PostgreSQL script. Pure:
-// no DOM, no globals, so the browser game and the Node tests seed the same way.
+// Pure (no DOM, no globals), so the browser game and the Node tests seed identically.
 function literal(v: unknown): string {
   if (v === null || v === undefined) return 'NULL';
   if (typeof v === 'number') return String(v);
@@ -15,7 +14,6 @@ export function buildSeedSql(): string {
     },
   };
 
-  // ── Products ──────────────────────────────────────────────────────────────
   database.run(`
     CREATE TABLE products (
       product_id    INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
@@ -26,7 +24,6 @@ export function buildSeedSql(): string {
     );
   `);
 
-  // ── Customers ─────────────────────────────────────────────────────────────
   database.run(`
     CREATE TABLE customers (
       customer_id   INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
@@ -34,12 +31,10 @@ export function buildSeedSql(): string {
       segment       TEXT    NOT NULL,
       credit_score  INTEGER NOT NULL,
       join_date     DATE    NOT NULL,
-      email         TEXT,
       ab_test_group TEXT    NOT NULL DEFAULT 'A'
     );
   `);
 
-  // ── Branches ──────────────────────────────────────────────────────────────
   database.run(`
     CREATE TABLE branches (
       branch_id   INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
@@ -50,7 +45,6 @@ export function buildSeedSql(): string {
     );
   `);
 
-  // ── Accounts ──────────────────────────────────────────────────────────────
   database.run(`
     CREATE TABLE accounts (
       account_id  INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
@@ -66,7 +60,6 @@ export function buildSeedSql(): string {
     );
   `);
 
-  // ── Transactions ──────────────────────────────────────────────────────────
   database.run(`
     CREATE TABLE transactions (
       transaction_id    INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
@@ -80,7 +73,6 @@ export function buildSeedSql(): string {
     );
   `);
 
-  // ── Loans ─────────────────────────────────────────────────────────────────
   database.run(`
     CREATE TABLE loans (
       loan_id          INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
@@ -97,7 +89,6 @@ export function buildSeedSql(): string {
     );
   `);
 
-  // ── Seed: Products ────────────────────────────────────────────────────────
   const products = [
     { name: 'LCB EasySave Account',        type: 'Savings',       rate: 0.50,  min: 500    },
     { name: 'LCB Premier Savings',          type: 'Savings',       rate: 1.20,  min: 5000   },
@@ -122,7 +113,6 @@ export function buildSeedSql(): string {
     )
   );
 
-  // ── Seed: Customers ───────────────────────────────────────────────────────
   const customers = [
     { name: 'Tan Wei Ling',       segment: 'Priority', score: 780, join: '2019-03-15', ab: 'A' },
     { name: 'Rajesh Nair',        segment: 'Mass',     score: 650, join: '2020-07-22', ab: 'B' },
@@ -155,7 +145,6 @@ export function buildSeedSql(): string {
     )
   );
 
-  // ── Seed: Branches ────────────────────────────────────────────────────────
   const branches = [
     { name: 'LCB Marina Bay HQ',        region: 'Central', type: 'HQ'              },
     { name: 'LCB Orchard Road',         region: 'Central', type: 'High Street'     },
@@ -177,9 +166,6 @@ export function buildSeedSql(): string {
     )
   );
 
-  // ── Seed: Accounts ────────────────────────────────────────────────────────
-  // 2 accounts per customer 1–20 (40 total; customer 21's one account follows). Primary product varies by segment; secondary is often
-  // a PayNow Wallet or Fixed Deposit. A handful are Dormant / Closed.
   const primaryProducts = [2, 1, 2, 13, 1, 11, 1, 2, 11, 1, 2, 13, 1, 11, 1, 2, 13, 1, 11, 2];
   const secondaryProducts = [4, 14, 6, 10, 14, 3, 14, 4, 3, 14, 4, 6, 14, 3, 14, 4, 6, 14, 3, 4];
   const primaryBalances = [
@@ -206,19 +192,16 @@ export function buildSeedSql(): string {
     'Active','Active','Dormant','Active','Active',
     'Active','Active','Dormant','Active','Active',
   ];
-  // Secondary statuses: a few Closed
-  const closedSecondary = new Set([3, 9, 14]); // 0-indexed
+  const closedSecondary = new Set([3, 9, 14]);
 
   for (let i = 0; i < 20; i++) {
     const cid = i + 1;
     const primaryBranch = (i % 10) + 1;
     const secondaryBranch = ((i + 3) % 10) + 1;
-    // primary account
     database.run(
       `INSERT INTO accounts (customer_id, product_id, branch_id, balance, opened_date, status) VALUES (?, ?, ?, ?, ?, ?)`,
       [cid, primaryProducts[i], primaryBranch, primaryBalances[i], openDates[i], primaryStatuses[i]]
     );
-    // secondary account
     const secondaryDate = openDates[i].replace(/^(\d{4})/, (y) => String(parseInt(y) + 1));
     const secondaryStatus = closedSecondary.has(i) ? 'Closed' : 'Active';
     database.run(
@@ -235,8 +218,6 @@ export function buildSeedSql(): string {
     [21, 1, 5, 5000.00, '2024-05-20', 'Active']
   );
 
-  // ── Seed: Transactions ────────────────────────────────────────────────────
-  // 150 transactions spread across Jan–Jun 2024 (accounts 1–40), plus two below
   const categories = [
     'Hawker Centre','MRT Top-up','Grab','HDB Town Council','Salary Credit',
     'NTUC FairPrice','Overseas','Dining','Retail','Utilities',
@@ -284,8 +265,6 @@ export function buildSeedSql(): string {
     )
   );
 
-  // ── Seed: Loans ───────────────────────────────────────────────────────────
-  // 15 loans for customers 1–15 only; customers 16–21 have no loan
   const loanProductIds  = [7, 8, 9, 7, 8, 9, 7, 8, 9, 7, 8, 9, 7, 8, 9];
   const principals      = [380000,85000,15000,420000,70000,25000,350000,60000,10000,450000,95000,20000,280000,55000,8000];
   const loanRates       = [2.50,2.78,5.50,2.50,2.78,5.50,2.50,2.78,5.50,2.50,2.78,5.50,2.50,2.78,5.50];
@@ -305,7 +284,6 @@ export function buildSeedSql(): string {
     );
   }
 
-  // ── Vessels ───────────────────────────────────────────────────────────────
   database.run(`
     CREATE TABLE vessels (
       vessel_id         INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
@@ -319,7 +297,6 @@ export function buildSeedSql(): string {
     );
   `);
 
-  // ── Cargo Shipments ───────────────────────────────────────────────────────
   database.run(`
     CREATE TABLE cargo_shipments (
       shipment_id      INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
@@ -335,7 +312,6 @@ export function buildSeedSql(): string {
     );
   `);
 
-  // ── Trade Finance Facilities ──────────────────────────────────────────────
   database.run(`
     CREATE TABLE trade_finance_facilities (
       facility_id     INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
@@ -351,7 +327,6 @@ export function buildSeedSql(): string {
     );
   `);
 
-  // ── Seed: Vessels ──────────────────────────────────────────────────────────
   const vesselData = [
     { name: 'MV Lion Prosperity',  type: 'Container',    flag: 'SGP', dwt: 45000, built: 2018, owner: 6  },
     { name: 'MV Straits Eagle',    type: 'Bulk Carrier', flag: 'SGP', dwt: 75000, built: 2015, owner: 9  },
@@ -373,7 +348,6 @@ export function buildSeedSql(): string {
     )
   );
 
-  // ── Seed: Cargo Shipments ─────────────────────────────────────────────────
   type ShipmentRow = [number, string, string, string, number, string, string | null, string];
   const shipmentData: ShipmentRow[] = [
     [1,  'Singapore',        'Rotterdam',      'Electronics',    2500000, '2024-01-05', '2024-02-15', 'Arrived'   ],
@@ -413,7 +387,6 @@ export function buildSeedSql(): string {
     )
   );
 
-  // ── Seed: Trade Finance Facilities ────────────────────────────────────────
   type FacilityRow = [number, number | null, string, number, number, string, string];
   const facilityData: FacilityRow[] = [
     [6,  1,    'Letter of Credit',   5000000, 4200000, '2024-12-31', 'Active'  ],
@@ -439,9 +412,6 @@ export function buildSeedSql(): string {
     )
   );
 
-  // ── Portal Logins ─────────────────────────────────────────────────────────
-  // 36 rows across 11 customers (IDs 1–11), Jan–Jun 2024. Timestamps enable
-  // cohort-retention analysis (Level 68) and session-gap detection (Level 69).
   database.run(`
     CREATE TABLE portal_logins (
       login_id    INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
@@ -453,30 +423,19 @@ export function buildSeedSql(): string {
 
   type LoginRow = [number, string];
   const loginData: LoginRow[] = [
-    // Customer 1 — Jan cohort; sessions: (09:00-09:18), (10:05), (Feb 03), (Mar 08)
     [1, '2024-01-15 09:00:00'], [1, '2024-01-15 09:18:00'], [1, '2024-01-15 10:05:00'],
     [1, '2024-02-03 11:00:00'], [1, '2024-03-08 15:30:00'],
-    // Customer 2 — Jan cohort; sessions: (14:00-14:22), (Feb 18)
     [2, '2024-01-20 14:00:00'], [2, '2024-01-20 14:22:00'], [2, '2024-02-18 09:30:00'],
-    // Customer 3 — Jan cohort; sessions: (Jan 25), (Feb 07 16:00), (Feb 07 16:40), (Apr 12)
     [3, '2024-01-25 08:45:00'], [3, '2024-02-07 16:00:00'],
     [3, '2024-02-07 16:40:00'], [3, '2024-04-12 10:20:00'],
-    // Customer 4 — Jan cohort, churned Feb; sessions: (10:00-10:25), (May 20)
     [4, '2024-01-10 10:00:00'], [4, '2024-01-10 10:25:00'], [4, '2024-05-20 08:00:00'],
-    // Customer 5 — Feb cohort; sessions: (09:00), (09:45), (Mar 10)
     [5, '2024-02-05 09:00:00'], [5, '2024-02-05 09:45:00'], [5, '2024-03-10 14:30:00'],
-    // Customer 6 — Feb cohort; sessions: (Feb 14), (09:00-09:12 Mar 22)
     [6, '2024-02-14 11:00:00'], [6, '2024-03-22 09:00:00'], [6, '2024-03-22 09:12:00'],
-    // Customer 7 — Feb cohort, churned Mar; sessions: (Feb 28), (Jun 01)
     [7, '2024-02-28 16:00:00'], [7, '2024-06-01 10:00:00'],
-    // Customer 8 — Mar cohort; sessions: (Mar 01), (13:00-13:20 Apr 15), (13:55 Apr 15)
     [8, '2024-03-01 08:00:00'], [8, '2024-04-15 13:00:00'],
     [8, '2024-04-15 13:20:00'], [8, '2024-04-15 13:55:00'],
-    // Customer 9 — Mar cohort, churned Apr; sessions: (10:00-10:10 Mar 18), (May 30)
     [9, '2024-03-18 10:00:00'], [9, '2024-03-18 10:10:00'], [9, '2024-05-30 09:00:00'],
-    // Customer 10 — Apr cohort; sessions: (09:00-09:08 Apr 02), (Jun 10)
     [10, '2024-04-02 09:00:00'], [10, '2024-04-02 09:08:00'], [10, '2024-06-10 14:00:00'],
-    // Customer 11 — Apr cohort; sessions: (15:00-15:15 Apr 20), (16:00 Apr 20)
     [11, '2024-04-20 15:00:00'], [11, '2024-04-20 15:15:00'], [11, '2024-04-20 16:00:00'],
   ];
   loginData.forEach(([cid, lat]) =>
@@ -486,7 +445,6 @@ export function buildSeedSql(): string {
     )
   );
 
-  // ── Indexes ───────────────────────────────────────────────────────────────
   database.run('CREATE INDEX idx_accounts_customer  ON accounts(customer_id)');
   database.run('CREATE INDEX idx_accounts_product   ON accounts(product_id)');
   database.run('CREATE INDEX idx_accounts_branch    ON accounts(branch_id)');

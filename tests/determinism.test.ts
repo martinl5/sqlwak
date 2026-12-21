@@ -4,14 +4,6 @@ import { levels } from '@/data/levels';
 import { createSeededDatabase, runReadOnlyQuery } from '@/lib/sqlRunner';
 import { extractOrderKeyIndices, solutionRequiresOrder, valuesEqual } from '@/lib/validator';
 
-// A level can falsely reject a correct answer when its expected result is not
-// fully determined by the task: ties on the ORDER BY keys (fixed by the
-// tie-aware compare, but only when the keys resolve), a LIMIT that cuts
-// through a tie (so the returned row *set* is ambiguous), or a window
-// function whose output depends on the arbitrary order of tied rows. These
-// tests pin the invariants that keep every level deterministic, so a future
-// level or seed-data change that reintroduces the hazard fails loudly here.
-
 let db: PGlite;
 
 beforeAll(async () => {
@@ -26,9 +18,6 @@ const orderedLevels = levels.filter(
 
 describe.each(orderedLevels)('level $id — $title', (level) => {
   it('ORDER BY keys resolve to result columns (tie-aware compare applies)', async () => {
-    // If this fails, validateQuery falls back to strict positional comparison
-    // and any tie on the sort keys becomes a false rejection (the level 20
-    // bug). Order by selected columns/aliases, not bare expressions.
     const expected = await runReadOnlyQuery(db, level.solutionQuery);
     expect(extractOrderKeyIndices(level.solutionQuery, expected.columns)).not.toBeNull();
   });
@@ -38,13 +27,10 @@ describe.each(levels.filter((l) => /\blimit\s+\d+\s*$/i.test(l.solutionQuery)))(
   'level $id — $title',
   (level) => {
     it('LIMIT does not cut through a tie on the ORDER BY keys', async () => {
-      // If rows N and N+1 tie on the sort keys, which of them makes the
-      // cut is arbitrary, so two correct queries can return different row
-      // sets. Break the tie in the data or add a tie-breaker to the task.
       const match = level.solutionQuery.match(/^([\s\S]*)\blimit\s+(\d+)\s*$/i)!;
       const limit = Number(match[2]);
       const full = await runReadOnlyQuery(db, match[1]);
-      if (full.values.length <= limit) return; // LIMIT never truncates
+      if (full.values.length <= limit) return;
       const keys = extractOrderKeyIndices(level.solutionQuery, full.columns);
       expect(keys).not.toBeNull();
       const boundaryTie = keys!.every((k) =>

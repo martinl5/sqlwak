@@ -38,7 +38,6 @@ async function solveAndContinue(levelId: number) {
   store().acknowledgeSolve();
 }
 
-/** Page reload: in-memory state is lost, then rebuilt from what was persisted. */
 async function reload() {
   const saved = localStorage.getItem(STORAGE_KEY);
   useGameStore.setState(useGameStore.getInitialState(), true);
@@ -213,15 +212,38 @@ describe('navigation', () => {
     store().goToPreviousLevel();
     expect(store().currentLevel).toBe(1);
 
-    store().goToPreviousLevel(); // history exhausted — no-op
+    store().goToPreviousLevel();
     expect(store().currentLevel).toBe(1);
   });
 
-  it('does not duplicate Levels in history when a Solve advances', async () => {
+  it('goes back to where you were after revisiting a Level', () => {
     store().setCurrentLevel(2);
+    store().setCurrentLevel(3);
+    store().setCurrentLevel(2);
+
+    store().goToPreviousLevel();
+    expect(store().currentLevel).toBe(3);
+    store().goToPreviousLevel();
+    expect(store().currentLevel).toBe(2);
+    store().goToPreviousLevel();
+    expect(store().currentLevel).toBe(1);
+  });
+
+  it('pushes the next Level once when a Solve advances', async () => {
     await solveAndContinue(1);
-    const history = store().levelHistory;
-    expect(new Set(history).size).toBe(history.length);
+    expect(store().levelHistory).toEqual([1, 2]);
+  });
+
+  it('does not push the Level you are already on', () => {
+    store().setCurrentLevel(1);
+    store().setCurrentLevel(1);
+    expect(store().levelHistory).toEqual([1]);
+  });
+
+  it('keeps only the latest 50 Levels of history', () => {
+    for (let level = 2; level <= 80; level++) store().setCurrentLevel(level);
+    expect(store().levelHistory).toHaveLength(50);
+    expect(store().levelHistory.at(-1)).toBe(80);
   });
 
   it('discards a Run that finishes after the player left the Level', async () => {
@@ -231,6 +253,51 @@ describe('navigation', () => {
 
     expect(store().feedback).toEqual({ result: null, message: null });
     expect(store().phase).toEqual({ kind: 'idle' });
+  });
+});
+
+describe('saved history from before Back was a stack', () => {
+  async function loadSave(currentLevel: number, levelHistory: number[]) {
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({
+        state: { currentLevel, completedLevels: [], levelHistory, totalXp: 0, solveStreak: 0, hasSeenOnboarding: true },
+        version: 1,
+      })
+    );
+    await useGameStore.persist.rehydrate();
+  }
+
+  it('goes back to the last visited Level when the save is not on its last entry', async () => {
+    await loadSave(3, [1, 2, 3, 4, 5]);
+
+    store().goToPreviousLevel();
+    expect(store().currentLevel).toBe(5);
+    store().goToPreviousLevel();
+    expect(store().currentLevel).toBe(4);
+  });
+
+  it('leaves the current Level when it is the only other entry', async () => {
+    await loadSave(2, [1, 2, 3]);
+
+    store().goToPreviousLevel();
+    expect(store().currentLevel).toBe(3);
+  });
+
+  it('returns to where you were after a new visit', async () => {
+    await loadSave(3, [1, 2, 3, 4, 5]);
+
+    store().setCurrentLevel(6);
+    store().goToPreviousLevel();
+
+    expect(store().currentLevel).toBe(3);
+  });
+
+  it('enables Back for a save whose only entry is another Level', async () => {
+    await loadSave(1, [5]);
+
+    store().goToPreviousLevel();
+    expect(store().currentLevel).toBe(5);
   });
 });
 
