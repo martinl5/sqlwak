@@ -75,6 +75,14 @@ describe('epoch content', () => {
     }
   });
 
+  it('keeps epoch colours as plain hex so components can append an alpha', () => {
+    // FlockStatus builds `${color}30` and `${color}0d`. A var() colour made those invalid CSS,
+    // which silently dropped the Foundational card's border and tint.
+    for (const epoch of EPOCHS) {
+      expect(`${EPOCH_COLOR[epoch]}30`).toMatch(/^#[0-9a-f]{8}$/i);
+    }
+  });
+
   it('draws each level\'s ship in its epoch colour', () => {
     for (const level of levels) {
       expect(shipFor(level.id).color).toBe(EPOCH_COLOR[level.epoch]);
